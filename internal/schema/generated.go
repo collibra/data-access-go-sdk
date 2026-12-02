@@ -8772,11 +8772,14 @@ const (
 	DataComparisonExpressionEntityTypeDataobject DataComparisonExpressionEntityType = "DataObject"
 	// Reference will happen through the column name.
 	DataComparisonExpressionEntityTypeColumnreferencebyname DataComparisonExpressionEntityType = "ColumnReferenceByName"
+	// Reference will happen through a tag: the column of each table that carries the tag key (and value, when set). A table where no column, or more than one column, carries it does not get the rule.
+	DataComparisonExpressionEntityTypeColumnreferencebytag DataComparisonExpressionEntityType = "ColumnReferenceByTag"
 )
 
 var AllDataComparisonExpressionEntityType = []DataComparisonExpressionEntityType{
 	DataComparisonExpressionEntityTypeDataobject,
 	DataComparisonExpressionEntityTypeColumnreferencebyname,
+	DataComparisonExpressionEntityTypeColumnreferencebytag,
 }
 
 // Input object to create a comparison expression. Exactly one of the fields should be specific, depending on the type.
@@ -8860,8 +8863,12 @@ func (v *DataComparisonExpressionOperandInput) GetLiteral() *DataComparisonExpre
 type DataComparisonExpressionReferenceInput struct {
 	// The way you want to reference the data object.
 	EntityType DataComparisonExpressionEntityType `json:"entityType" doc:"The way you want to reference the data object."`
-	// The data object ID or column name.
-	EntityId string `json:"entityId" doc:"The data object ID or column name."`
+	// The data object ID or column name. Not used for a reference by tag.
+	EntityId *string `json:"entityId,omitempty" doc:"The data object ID or column name. Not used for a reference by tag."`
+	// Required for a reference by tag: the tag key of the column.
+	TagKey *string `json:"tagKey,omitempty" doc:"Required for a reference by tag: the tag key of the column."`
+	// For a reference by tag: when set, the column must carry this value for the key; when empty, any value matches.
+	TagValue *string `json:"tagValue,omitempty" doc:"For a reference by tag: when set, the column must carry this value for the key; when empty, any value matches."`
 }
 
 // GetEntityType returns DataComparisonExpressionReferenceInput.EntityType, and is useful for accessing the field via an interface.
@@ -8870,7 +8877,13 @@ func (v *DataComparisonExpressionReferenceInput) GetEntityType() DataComparisonE
 }
 
 // GetEntityId returns DataComparisonExpressionReferenceInput.EntityId, and is useful for accessing the field via an interface.
-func (v *DataComparisonExpressionReferenceInput) GetEntityId() string { return v.EntityId }
+func (v *DataComparisonExpressionReferenceInput) GetEntityId() *string { return v.EntityId }
+
+// GetTagKey returns DataComparisonExpressionReferenceInput.TagKey, and is useful for accessing the field via an interface.
+func (v *DataComparisonExpressionReferenceInput) GetTagKey() *string { return v.TagKey }
+
+// GetTagValue returns DataComparisonExpressionReferenceInput.TagValue, and is useful for accessing the field via an interface.
+func (v *DataComparisonExpressionReferenceInput) GetTagValue() *string { return v.TagValue }
 
 // Input object to create a unary expression (e.g. `NOT X`).
 type DataComparisonExpressionUnaryExpressionInput struct {
@@ -24618,6 +24631,8 @@ type GrantCategoryInput struct {
 	DefaultTypePerDataSource []GrantCategoryTypeForDataSourceInput `json:"defaultTypePerDataSource,omitempty" doc:"For each data source, a default access control type can be specified."`
 	// If true, no local exceptions for masks and filters are calculated for corresponding access controls. Regular global exceptions will be used instead.
 	GlobalExceptions *bool `json:"globalExceptions,omitempty" doc:"If true, no local exceptions for masks and filters are calculated for corresponding access controls. Regular global exceptions will be used instead."`
+	// If true, a from-target import takes WHO changes made directly in the data source over into the graph, instead of the next export reverting them. Applies to named types only.
+	AcceptDirectSourceChanges *bool `json:"acceptDirectSourceChanges,omitempty" doc:"If true, a from-target import takes WHO changes made directly in the data source over into the graph, instead of the next export reverting them. Applies to named types only."`
 	// Specifies which types can be put as WHO items for access controls in this category.
 	AllowedWhoItems *GrantCategoryAllowedWhoItemsInput `json:"allowedWhoItems,omitempty" doc:"Specifies which types can be put as WHO items for access controls in this category."`
 	// Specifies which types can be put as WHAT items for access controls in this category.
@@ -24668,6 +24683,9 @@ func (v *GrantCategoryInput) GetDefaultTypePerDataSource() []GrantCategoryTypeFo
 
 // GetGlobalExceptions returns GrantCategoryInput.GlobalExceptions, and is useful for accessing the field via an interface.
 func (v *GrantCategoryInput) GetGlobalExceptions() *bool { return v.GlobalExceptions }
+
+// GetAcceptDirectSourceChanges returns GrantCategoryInput.AcceptDirectSourceChanges, and is useful for accessing the field via an interface.
+func (v *GrantCategoryInput) GetAcceptDirectSourceChanges() *bool { return v.AcceptDirectSourceChanges }
 
 // GetAllowedWhoItems returns GrantCategoryInput.AllowedWhoItems, and is useful for accessing the field via an interface.
 func (v *GrantCategoryInput) GetAllowedWhoItems() *GrantCategoryAllowedWhoItemsInput {
