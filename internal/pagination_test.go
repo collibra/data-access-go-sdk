@@ -282,6 +282,47 @@ func TestFetchPage_NilPageInfoIsLastPage(t *testing.T) {
 	assert.Nil(t, page.NextCursor)
 }
 
+func TestFetchPage_NextPageWithoutEdgesIsError(t *testing.T) {
+	loader := func(context.Context, *string) (*types.PageInfo, []int, error) {
+		return &types.PageInfo{HasNextPage: new(true)}, nil, nil
+	}
+
+	_, err := FetchPage(t.Context(), nil, loader, intEdge)
+	require.ErrorIs(t, err, types.ErrMissingPageCursor)
+}
+
+func TestFetchPage_NextPageWithoutCursorsIsError(t *testing.T) {
+	loader := func(context.Context, *string) (*types.PageInfo, []int, error) {
+		return &types.PageInfo{HasNextPage: new(true)}, []int{0, 1}, nil
+	}
+
+	edgeFn := func(edge *int) (*string, *string, error) {
+		item := fmt.Sprintf("item %d", *edge)
+
+		return nil, &item, nil
+	}
+
+	_, err := FetchPage(t.Context(), nil, loader, edgeFn)
+	require.ErrorIs(t, err, types.ErrMissingPageCursor)
+}
+
+func TestFetchPage_LastPageWithoutCursorsIsFine(t *testing.T) {
+	loader := func(context.Context, *string) (*types.PageInfo, []int, error) {
+		return &types.PageInfo{HasNextPage: new(false)}, []int{0}, nil
+	}
+
+	edgeFn := func(edge *int) (*string, *string, error) {
+		item := fmt.Sprintf("item %d", *edge)
+
+		return nil, &item, nil
+	}
+
+	page, err := FetchPage(t.Context(), nil, loader, edgeFn)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"item 0"}, pageItems(page))
+	assert.Nil(t, page.NextCursor)
+}
+
 func TestFetchPage_SkipsNilItemsButKeepsCursor(t *testing.T) {
 	loader := func(context.Context, *string) (*types.PageInfo, []int, error) {
 		return &types.PageInfo{HasNextPage: new(true)}, []int{0, 1, 2}, nil

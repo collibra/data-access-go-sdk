@@ -78,6 +78,8 @@ func PaginationExecutor[T any, E any](ctx context.Context, loadPageFn func(ctx c
 
 // FetchPage loads a single page starting after the given cursor.
 // The returned NextCursor is the cursor of the last edge on the page, or nil if there is no next page.
+// If the server reports a next page but no edge on the page carries a cursor, types.ErrMissingPageCursor is returned,
+// so a truncated result is not mistaken for the last page.
 func FetchPage[T any, E any](ctx context.Context, after *string, loadPageFn func(ctx context.Context, cursor *string) (*types.PageInfo, []E, error), edgeFn func(edge *E) (*string, *T, error)) (types.Page[T], error) {
 	if err := ctx.Err(); err != nil {
 		return types.Page[T]{}, err //nolint:wrapcheck
@@ -111,6 +113,10 @@ func FetchPage[T any, E any](ctx context.Context, after *string, loadPageFn func
 
 	hasNext := pageInfo != nil && pageInfo.HasNextPage != nil && *pageInfo.HasNextPage
 	if hasNext {
+		if lastCursor == nil {
+			return types.Page[T]{}, types.ErrMissingPageCursor
+		}
+
 		page.NextCursor = lastCursor
 	}
 

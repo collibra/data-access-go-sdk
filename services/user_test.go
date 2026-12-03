@@ -246,12 +246,29 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 	})
 
 	suite.Run("List Users Page By Page", func() {
+		// Both listings use the same filter and a total order on email, so the result order does not depend on the
+		// page size. Only the first maxUsers users are compared, which keeps the test fast on large instances.
+		const (
+			pageSize = 2
+			maxUsers = 10
+		)
+
+		humanType := schema.UserTypeHuman
+		emailAsc := schema.SortAsc
+		listOps := []func(*services.UserListOptions){
+			services.WithUserListFilter(&schema.UserFilterInput{Type: &humanType}),
+			services.WithUserListOrder(schema.UserOrderByInput{Email: &emailAsc}),
+		}
+
 		var iteratorIds []string
 
-		for user, err := range userClient.ListUsers(ctx) {
+		for user, err := range userClient.ListUsers(ctx, listOps...) {
 			suite.Require().NoError(err, "Error while iterating users")
 
 			iteratorIds = append(iteratorIds, user.Id)
+			if len(iteratorIds) == maxUsers {
+				break
+			}
 		}
 
 		var (
@@ -260,12 +277,14 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 			pageCount int
 		)
 
-		for range len(iteratorIds) + 1 {
+		for len(pagedIds) < len(iteratorIds) {
+			suite.Require().Less(pageCount, maxUsers, "Paging did not finish within the expected number of pages")
+
 			pageCount++
 
-			page, err := userClient.ListUsersPage(ctx, cursor, 2)
+			page, err := userClient.ListUsersPage(ctx, cursor, pageSize, listOps...)
 			suite.Require().NoError(err, "Error while fetching users page")
-			suite.LessOrEqual(len(page.Items), 2, "Page should not exceed the limit")
+			suite.LessOrEqual(len(page.Items), pageSize, "Page should not exceed the limit")
 
 			for _, user := range page.Items {
 				pagedIds = append(pagedIds, user.Id)
@@ -278,10 +297,11 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 			cursor = page.NextCursor
 		}
 
-		if len(iteratorIds) > 2 {
+		if len(iteratorIds) > pageSize {
 			suite.Greater(pageCount, 1, "Expected more than one page")
 		}
 
+		pagedIds = pagedIds[:min(len(pagedIds), len(iteratorIds))]
 		suite.Equal(iteratorIds, pagedIds, "Paging should return the same users as the iterator")
 	})
 
