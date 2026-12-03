@@ -70,8 +70,7 @@ func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(opti
 // ListDataObjectsPage returns a single page of DataObjects, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
-// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
-// Use NextCursor, not the number of items, to detect the last page.
+// A page may hold fewer than limit items; use NextCursor to detect the last page.
 // The same options as ListDataObjects are supported.
 func (c *DataObjectClient) ListDataObjectsPage(ctx context.Context, after *string, limit int, ops ...func(options *DataObjectListOptions)) (types.Page[types.DataObject], error) {
 	options := applyOptions(ops)
