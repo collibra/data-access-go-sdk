@@ -45,13 +45,17 @@ func WithJobListFilter(filter *types.JobsFilter) func(options *JobListOptions) {
 
 // ListJobs returns a channel that will receive the list of jobs.
 func (c *JobClient) ListJobs(ctx context.Context, ops ...func(*JobListOptions)) iter.Seq2[*types.Job, error] {
-	options := JobListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.Job], error) {
+		return c.ListJobsPage(ctx, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.JobConnectionEdgesJobEdge, error) {
-		output, err := schema.ListJobs(ctx, c.client, options.filter, cursor, new(internal.MaxPageSize))
+// ListJobsPage returns one page of the jobs listed by ListJobs.
+func (c *JobClient) ListJobsPage(ctx context.Context, request types.PageRequest, ops ...func(*JobListOptions)) (types.Page[types.Job], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.JobConnectionEdgesJobEdge, error) {
+		output, err := schema.ListJobs(ctx, c.client, options.filter, cursor, new(limit))
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -78,7 +82,7 @@ func (c *JobClient) ListJobs(ctx context.Context, ops ...func(*JobListOptions)) 
 		return cursor, &edge.Node.Job, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
 // GetTask returns a task by its job ID and task type.
@@ -92,8 +96,15 @@ func (c *JobClient) GetTask(ctx context.Context, jobId string, taskType string) 
 
 // ListTasksOfJob returns a channel that will receive the list of tasks for a job.
 func (c *JobClient) ListTasksOfJob(ctx context.Context, jobId string) iter.Seq2[*types.Task, error] {
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.TaskConnectionEdgesTaskEdge, error) {
-		output, err := schema.ListTasksOfJob(ctx, c.client, jobId, cursor, new(internal.MaxPageSize))
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.Task], error) {
+		return c.ListTasksOfJobPage(ctx, jobId, request)
+	})
+}
+
+// ListTasksOfJobPage returns one page of the tasks listed by ListTasksOfJob.
+func (c *JobClient) ListTasksOfJobPage(ctx context.Context, jobId string, request types.PageRequest) (types.Page[types.Task], error) {
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.TaskConnectionEdgesTaskEdge, error) {
+		output, err := schema.ListTasksOfJob(ctx, c.client, jobId, cursor, new(limit))
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -120,7 +131,7 @@ func (c *JobClient) ListTasksOfJob(ctx context.Context, jobId string) iter.Seq2[
 		return cursor, &edge.Node.Task, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
 // GetSubtaskOfTask returns a subtask by its job ID, task type and subtask ID.

@@ -142,13 +142,21 @@ func WithUserListFilter(input *types.UserFilterInput) func(options *UserListOpti
 // An iterator is returned that can be used to receive the list of Users
 // To close the iterator ensure to cancel the context
 func (c *UserClient) ListUsers(ctx context.Context, ops ...func(options *UserListOptions)) iter.Seq2[*types.User, error] { //nolint:dupl
-	options := UserListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.User], error) {
+		return c.ListUsersPage(ctx, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.UserConnectionEdgesUserEdge, error) { //nolint:dupl
-		output, err := schema.ListUsers(ctx, c.client, cursor, new(internal.MaxPageSize), options.filter, options.order)
+// ListUsersPage returns one page of the Users listed by ListUsers.
+func (c *UserClient) ListUsersPage(ctx context.Context, request types.PageRequest, ops ...func(options *UserListOptions)) (types.Page[types.User], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, request, c.listUsersLoader(&options), userEdge)
+}
+
+func (c *UserClient) listUsersLoader(options *UserListOptions) internal.PageLoader[types.UserConnectionEdgesUserEdge] { //nolint:dupl
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.UserConnectionEdgesUserEdge, error) {
+		output, err := schema.ListUsers(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -166,14 +174,13 @@ func (c *UserClient) ListUsers(ctx context.Context, ops ...func(options *UserLis
 			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
 		}
 	}
+}
 
-	edgeFn := func(edge *types.UserConnectionEdgesUserEdge) (*string, *schema.User, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.User, nil
+func userEdge(edge *types.UserConnectionEdgesUserEdge) (*string, *schema.User, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.User, nil
 }

@@ -7,6 +7,8 @@ import (
 
 var ErrUnknownType = errors.New("unknown type")
 
+var ErrMissingPageCursor = errors.New("server reported a next page but returned no cursor to continue from")
+
 type ErrNotFound struct {
 	Type      *string
 	Id        string

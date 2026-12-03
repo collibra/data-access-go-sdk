@@ -10,6 +10,7 @@ import (
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
+	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 )
 
@@ -201,6 +202,106 @@ func (suite *RoleServiceTestSuite) TestUpdateAndListRoleAssigneesOnDataSource() 
 		}
 
 		suite.Require().True(found, "Test user not found when filtering role assignments on data source by user")
+	})
+}
+
+// TestRoleAssignmentPages pages through every role assignment list with limit 1.
+// The global list is filtered on the suite's data source, so it doesn't depend on the rest of the instance.
+func (suite *RoleServiceTestSuite) TestRoleAssignmentPages() {
+	ctx := suite.T().Context()
+	dataSourceId := suite.createdDataSource.Id
+
+	dataObjectId, err := suite.sdkClient.DataObject().GetDataObjectIdByName(ctx, "RAITO_DBT.DEFAULT.CUSTOMER", dataSourceId)
+	suite.Require().NoError(err, "Failed to get data object ID")
+
+	_, err = suite.roleClient.UpdateRoleAssigneesOnDataSource(ctx, dataSourceId, suite.roleId, suite.assigneeUserId)
+	suite.Require().NoError(err, "Setup: failed to assign role on data source")
+
+	_, err = suite.roleClient.UpdateRoleAssigneesOnDataObject(ctx, dataObjectId, suite.roleId, suite.assigneeUserId)
+	suite.Require().NoError(err, "Setup: failed to assign role on data object")
+
+	const limit = 1
+
+	roleAssignmentId := func(ra *types.RoleAssignment) string { return ra.Id }
+	onDataSource := services.WithRoleAssignmentListFilter(&schema.RoleAssignmentFilterInput{Resource: &dataSourceId})
+
+	suite.Run("List Role Assignments Page By Page", func() {
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.RoleAssignment], error) {
+				return suite.roleClient.ListRoleAssignmentsPage(ctx, types.PageRequest{After: after, Limit: limit}, onDataSource)
+			},
+			suite.roleClient.ListRoleAssignments(ctx, onDataSource),
+			roleAssignmentId,
+		)
+		suite.NotEmpty(ids, "Expected the role assignment on the data source")
+	})
+
+	suite.Run("List Role Assignments On Data Source Page By Page", func() {
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.RoleAssignment], error) {
+				return suite.roleClient.ListRoleAssignmentsOnDataSourcePage(ctx, dataSourceId, types.PageRequest{After: after, Limit: limit})
+			},
+			suite.roleClient.ListRoleAssignmentsOnDataSource(ctx, dataSourceId),
+			roleAssignmentId,
+		)
+		suite.NotEmpty(ids, "Expected the role assignment on the data source")
+	})
+
+	suite.Run("List Role Assignments On Data Object Page By Page", func() {
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.RoleAssignment], error) {
+				return suite.roleClient.ListRoleAssignmentsOnDataObjectPage(ctx, dataObjectId, types.PageRequest{After: after, Limit: limit})
+			},
+			suite.roleClient.ListRoleAssignmentsOnDataObject(ctx, dataObjectId),
+			roleAssignmentId,
+		)
+		suite.NotEmpty(ids, "Expected the role assignment on the data object")
+	})
+
+	suite.Run("List Role Assignments On Access Control Page By Page", func() {
+		if suite.createdAccessControl == nil {
+			suite.T().Skip("Skipping test because createdAccessControl is nil")
+		}
+
+		accessControlId := suite.createdAccessControl.Id
+
+		_, err := suite.roleClient.UpdateRoleAssigneesOnAccessControl(ctx, accessControlId, suite.roleId, suite.assigneeUserId)
+		suite.Require().NoError(err, "Setup: failed to assign role on access control")
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.RoleAssignment], error) {
+				return suite.roleClient.ListRoleAssignmentsOnAccessControlPage(ctx, accessControlId, types.PageRequest{After: after, Limit: limit})
+			},
+			suite.roleClient.ListRoleAssignmentsOnAccessControl(ctx, accessControlId),
+			roleAssignmentId,
+		)
+		suite.NotEmpty(ids, "Expected the role assignment on the access control")
+	})
+
+	suite.Run("List Role Assignments On User Page By Page", func() {
+		// The user query reads a Resource filter as a user id, so it can't be limited to the suite's data source,
+		// and the admin user's full list depends on the rest of the instance. Instead, check that two pages of 1
+		// return the same assignments as one page of 2. The setup above gives the user at least two assignments.
+		userId := suite.assigneeUserId
+
+		pageOfTwo, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{Limit: 2})
+		suite.Require().NoError(err, "Failed to fetch a page of 2")
+		suite.Require().Len(pageOfTwo.Items, 2, "Expected 2 role assignments on the user")
+
+		first, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{Limit: limit})
+		suite.Require().NoError(err, "Failed to fetch the first page of 1")
+		suite.Require().Len(first.Items, 1, "First page should hold 1 item")
+		suite.Require().NotNil(first.NextCursor, "First page should have a next cursor")
+
+		second, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{After: first.NextCursor, Limit: limit})
+		suite.Require().NoError(err, "Failed to fetch the second page of 1")
+		suite.Require().Len(second.Items, 1, "Second page should hold 1 item")
+
+		suite.Equal(
+			[]string{pageOfTwo.Items[0].Id, pageOfTwo.Items[1].Id},
+			[]string{first.Items[0].Id, second.Items[0].Id},
+			"Two pages of 1 should return the same assignments as one page of 2",
+		)
 	})
 }
 

@@ -7,6 +7,7 @@ import (
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
+	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/suite"
@@ -51,6 +52,44 @@ func createTestAccessControl(suite *AccessControlServiceTestSuite, accessControl
 	})
 
 	return accessControl, err
+}
+
+// createAccessControlWithWho creates an access control on the RAITO_DBT.DEFAULT.CUSTOMER data object with the given who items.
+func createAccessControlWithWho(suite *AccessControlServiceTestSuite, accessControlClient *services.AccessControlClient, whoItems []schema.WhoItemInput) *schema.AccessControl {
+	name := "Test Access Control " + uuid.NewString()
+	action := schema.AccessControlActionGrant
+	dataSource := suite.createdDataSource.Id
+
+	accessControl, err := accessControlClient.CreateAccessControl(suite.T().Context(), schema.AccessControlInput{
+		Name:   &name,
+		Action: &action,
+		DataSources: []schema.AccessControlDataSourceInput{
+			{DataSource: dataSource},
+		},
+		WhoItems: whoItems,
+		WhatDataObjects: []schema.AccessControlWhatInputDO{{
+			DataObjectByName: []schema.AccessControlWhatDoByNameInput{
+				{DataSource: dataSource, FullName: "RAITO_DBT.DEFAULT.CUSTOMER"},
+			},
+		}},
+	})
+	suite.Require().NoError(err, "Failed to create access control")
+	suite.Require().NotNil(accessControl, "Created access control is nil")
+
+	return accessControl
+}
+
+func whoItemKey(who *types.AccessWhoItem) string {
+	typename := ""
+	if t := who.Item.GetTypename(); t != nil {
+		typename = *t
+	}
+
+	if item, ok := who.Item.(interface{ GetId() string }); ok {
+		return typename + ":" + item.GetId()
+	}
+
+	return typename
 }
 
 func TestAccessControlServiceTestSuite(t *testing.T) {
@@ -135,6 +174,32 @@ func (suite *AccessControlServiceTestSuite) TestAccessControls() {
 		}
 
 		suite.Require().True(found, "Created access control not found in list")
+	})
+
+	suite.Run("List Access Controls Page By Page", func() {
+		if createdAccessControl == nil {
+			suite.T().Skip("Skipping test because createdAccessControl is nil")
+		}
+
+		// A second access control in the same data source makes sure there is more than one page.
+		secondAccessControl := createAccessControlWithWho(suite, accessControlClient, []schema.WhoItemInput{{User: &createdUser.Id}})
+
+		const limit = 1
+
+		filter := services.WithAccessControlListFilter(&schema.AccessControlFilterInput{
+			DataSource: &suite.createdDataSource.Id,
+		})
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.AccessControl], error) {
+				return accessControlClient.ListAccessControlsPage(ctx, types.PageRequest{After: after, Limit: limit}, filter)
+			},
+			accessControlClient.ListAccessControls(ctx, filter),
+			func(ac *types.AccessControl) string { return ac.Id },
+		)
+
+		suite.Contains(ids, createdAccessControl.Id, "Created access control not found in pages")
+		suite.Contains(ids, secondAccessControl.Id, "Second access control not found in pages")
 	})
 
 	suite.Run("Update Access Control", func() {
@@ -274,6 +339,34 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhoList() {
 
 		suite.True(sort.StringsAreSorted(availableNames), "Access control who names are not sorted in ascending order")
 	})
+
+	suite.Run("Get Access Control Who List Page By Page", func() {
+		if createdAccessControl == nil || createdUser == nil {
+			suite.T().Skip("Skipping test because createdAccessControl or createdUser is nil")
+		}
+
+		// Two who items make sure there is more than one page.
+		accessControl := createAccessControlWithWho(suite, accessControlClient, []schema.WhoItemInput{
+			{User: &createdUser.Id},
+			{AccessControl: &createdAccessControl.Id},
+		})
+
+		const limit = 1
+
+		sortOrder := schema.SortAsc
+		order := services.WithAccessControlWhoListOrder(schema.AccessControlWhoOrderByInput{Name: &sortOrder})
+
+		keys := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.AccessWhoItem], error) {
+				return accessControlClient.GetAccessControlWhoListPage(ctx, accessControl.Id, types.PageRequest{After: after, Limit: limit}, order)
+			},
+			accessControlClient.GetAccessControlWhoList(ctx, accessControl.Id, order),
+			whoItemKey,
+		)
+
+		suite.Contains(keys, "User:"+createdUser.Id, "Who user not found in pages")
+		suite.Contains(keys, "AccessControl:"+createdAccessControl.Id, "Who access control not found in pages")
+	})
 }
 
 func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatDataObjectList() {
@@ -324,6 +417,29 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatDataObjectL
 
 		suite.Require().Greater(len(availableItems), 1, "Not enough items to verify descending order")
 		suite.True(sort.IsSorted(sort.Reverse(sort.StringSlice(availableItems))), "Data source names are not sorted in descending order")
+	})
+
+	suite.Run("Get Access Control What Data Object List Page By Page", func() {
+		if createdAccessControl == nil {
+			suite.T().Skip("Skipping test because createdAccessControl is nil")
+		}
+
+		const limit = 1
+
+		sortOrder := schema.SortDesc
+		order := services.WithAccessControlWhatListOrder(schema.AccessWhatOrderByInput{Name: &sortOrder})
+
+		fullNames := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.AccessWhatDataObjectItem], error) {
+				return accessControlClient.GetAccessControlWhatDataObjectListPage(ctx, createdAccessControl.Id, types.PageRequest{After: after, Limit: limit}, order)
+			},
+			accessControlClient.GetAccessControlWhatDataObjectList(ctx, createdAccessControl.Id, order),
+			func(what *types.AccessWhatDataObjectItem) string { return what.DataObject.FullName },
+		)
+
+		// The access control holds the FIRSTNAME and LASTNAME columns.
+		suite.Len(fullNames, 2, "Expected both data objects of the access control")
+		suite.True(sort.IsSorted(sort.Reverse(sort.StringSlice(fullNames))), "Pages should keep the requested descending order")
 	})
 }
 
@@ -380,6 +496,30 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatAccessContr
 		}
 
 		suite.Require().True(found, "Expected access control not found in what access control list")
+	})
+
+	suite.Run("Get Access Control What Access Control List Page By Page", func() {
+		if createdAccessControl == nil {
+			suite.T().Skip("Skipping test because createdAccessControl is nil")
+		}
+
+		// Two access controls that have createdAccessControl as who item make sure there is more than one page.
+		whoItems := []schema.WhoItemInput{{AccessControl: &createdAccessControl.Id}}
+		first := createAccessControlWithWho(suite, accessControlClient, whoItems)
+		second := createAccessControlWithWho(suite, accessControlClient, whoItems)
+
+		const limit = 1
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.AccessWhatAccessControlItem], error) {
+				return accessControlClient.GetAccessControlWhatAccessControlListPage(ctx, createdAccessControl.Id, types.PageRequest{After: after, Limit: limit})
+			},
+			accessControlClient.GetAccessControlWhatAccessControlList(ctx, createdAccessControl.Id),
+			func(item *types.AccessWhatAccessControlItem) string { return item.AccessControl.Id },
+		)
+
+		suite.Contains(ids, first.Id, "First referencing access control not found in pages")
+		suite.Contains(ids, second.Id, "Second referencing access control not found in pages")
 	})
 }
 
@@ -560,6 +700,20 @@ func (suite *AccessControlServiceTestSuite) TestGetAccessControlABACWhatScope() 
 	}
 
 	suite.Require().True(found, "Expected ABAC what scope not found in access control")
+
+	suite.Run("Get Access Control ABAC What Scope Page By Page", func() {
+		const limit = 1
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.DataObject], error) {
+				return accessControlClient.GetAccessControlAbacWhatScopePage(ctx, accessControl.Id, "rule1", types.PageRequest{After: after, Limit: limit})
+			},
+			accessControlClient.GetAccessControlAbacWhatScope(ctx, accessControl.Id, "rule1"),
+			func(dataObject *types.DataObject) string { return dataObject.Id },
+		)
+
+		suite.NotEmpty(ids, "Expected data objects in the ABAC what scope")
+	})
 }
 
 func (suite *AccessControlServiceTestSuite) TestDataObjectAccessList() {
@@ -624,6 +778,20 @@ func (suite *AccessControlServiceTestSuite) TestDataObjectAccessList() {
 
 		suite.Require().True(foundUser, "Expected created user %s in access list of CUSTOMER data object", createdUser.Id)
 		suite.Require().True(foundAC, "Expected created AC %s among NearestAccessControls for user %s", createdAccessControl.Id, createdUser.Id)
+	})
+
+	suite.Run("GetDataObjectAccessList Page By Page", func() {
+		const limit = 1
+
+		userIds := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.GroupedDataAccessReturnItem], error) {
+				return dataObjectClient.GetDataObjectAccessListPage(ctx, tableID, types.PageRequest{After: after, Limit: limit})
+			},
+			dataObjectClient.GetDataObjectAccessList(ctx, tableID),
+			func(item *types.GroupedDataAccessReturnItem) string { return item.User.Id },
+		)
+
+		suite.Contains(userIds, createdUser.Id, "Expected created user in pages")
 	})
 
 	suite.Run("GetUserAccessToDataObject finds granted user", func() {

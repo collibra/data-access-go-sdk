@@ -4,4 +4,4 @@ const DataAccessApiPath = "dataAccess"
 
 const GqlApiPath = "query"
 
-const MaxPageSize = 25
+const DefaultPageSize = 25

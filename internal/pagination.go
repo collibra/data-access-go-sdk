@@ -7,71 +7,92 @@ import (
 	"github.com/collibra/data-access-go-sdk/types"
 )
 
-func PaginationExecutor[T any, E any](ctx context.Context, loadPageFn func(ctx context.Context, cursor *string) (*types.PageInfo, []E, error), edgeFn func(edge *E) (*string, *T, error)) iter.Seq2[*T, error] {
-	return func(yield func(*T, error) bool) {
-		var (
-			hasNext    = true
-			lastCursor *string
-			edges      []E
-			edgeIndex  int
-		)
+type PageLoader[E any] func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []E, error)
 
-		for {
-			if err := ctx.Err(); err != nil {
-				yield(nil, err)
-				return
-			}
+// EdgeMapper returns the cursor and item of an edge. FetchPage skips nil items.
+type EdgeMapper[T any, E any] func(edge *E) (*string, *T, error)
 
-			if edgeIndex >= len(edges) {
-				if !hasNext {
-					return
-				}
+// FetchPage takes NextCursor from the last edge on the page, because PageInfo has no end cursor.
+func FetchPage[T any, E any](ctx context.Context, request types.PageRequest, loadPage PageLoader[E], mapEdge EdgeMapper[T, E]) (types.Page[T], error) {
+	if err := ctx.Err(); err != nil {
+		return types.Page[T]{}, err //nolint:wrapcheck
+	}
 
-				// Fetch the next page of data.
-				pageInfo, newEdges, err := loadPageFn(ctx, lastCursor)
-				if err != nil {
-					yield(nil, err)
-					return
-				}
+	pageInfo, edges, err := loadPage(ctx, request.After, PageSize(request.Limit))
+	if err != nil {
+		return types.Page[T]{}, err
+	}
 
-				// Reset state for the new page.
-				edges = newEdges
-				edgeIndex = 0
+	items := make([]*T, 0, len(edges))
 
-				// Determine if there is a subsequent page.
-				hasNext = pageInfo != nil && pageInfo.HasNextPage != nil && *pageInfo.HasNextPage
+	var lastCursor *string
 
-				// If the new page is empty, loop again to fetch the next one or exit.
-				if len(edges) == 0 {
-					continue
-				}
-			}
+	for i := range edges {
+		cursor, item, err := mapEdge(&edges[i])
+		if err != nil {
+			return types.Page[T]{}, err
+		}
 
-			// Process the current item (edge) from the page.
-			edge := &edges[edgeIndex]
-			edgeIndex++ // Move to the next item for the next iteration.
+		if cursor != nil {
+			lastCursor = cursor
+		}
 
-			cursor, item, err := edgeFn(edge)
-			if err != nil {
-				yield(nil, err)
-				return
-			}
-
-			// Update the cursor for the next page load.
-			if cursor != nil {
-				lastCursor = cursor
-			}
-
-			// Skip nil items, as in the original function.
-			if item == nil {
-				continue
-			}
-
-			// Yield the processed item. If yield returns false, the consumer
-			// has stopped iterating, so we should stop as well.
-			if !yield(item, nil) {
-				return
-			}
+		if item != nil {
+			items = append(items, item)
 		}
 	}
+
+	page := types.Page[T]{Items: items}
+
+	if pageInfo != nil && pageInfo.HasNextPage != nil && *pageInfo.HasNextPage {
+		if lastCursor == nil {
+			return types.Page[T]{}, types.ErrMissingPageCursor
+		}
+
+		page.NextCursor = lastCursor
+	}
+
+	return page, nil
+}
+
+// Iterate yields the items of every page, following NextCursor.
+func Iterate[T any](ctx context.Context, fetchPage func(ctx context.Context, request types.PageRequest) (types.Page[T], error)) iter.Seq2[*T, error] {
+	return func(yield func(*T, error) bool) {
+		var request types.PageRequest
+
+		for {
+			page, err := fetchPage(ctx, request)
+			if err != nil {
+				yield(nil, err)
+
+				return
+			}
+
+			for _, item := range page.Items {
+				if err := ctx.Err(); err != nil {
+					yield(nil, err)
+
+					return
+				}
+
+				if !yield(item, nil) {
+					return
+				}
+			}
+
+			if page.NextCursor == nil {
+				return
+			}
+
+			request.After = page.NextCursor
+		}
+	}
+}
+
+func PageSize(limit int) int {
+	if limit <= 0 {
+		return DefaultPageSize
+	}
+
+	return limit
 }

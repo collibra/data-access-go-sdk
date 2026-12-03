@@ -121,6 +121,32 @@ func (suite *DataObjectServiceTestSuite) TestDataObjects() {
 		suite.True(sort.StringsAreSorted(fullNamesList), "Names should be sorted in ascending order")
 	})
 
+	suite.Run("List Data Objects Page By Page", func() {
+		const limit = 1
+
+		sortingOrder := schema.SortAsc
+		ops := []func(*services.DataObjectListOptions){
+			services.WithDataObjectListFilter(&schema.DataObjectFilterInput{
+				DataSources: []string{suite.createdDataSource.Id},
+			}),
+			services.WithDataObjectListOrder(schema.DataObjectOrderByInput{
+				FullName: &sortingOrder,
+			}),
+		}
+
+		fullNames := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.DataObject], error) {
+				return dataObjectClient.ListDataObjectsPage(ctx, types.PageRequest{After: after, Limit: limit}, ops...)
+			},
+			dataObjectClient.ListDataObjects(ctx, ops...),
+			func(dataObject *types.DataObject) string { return dataObject.FullName },
+		)
+
+		// The data source holds the 5 data objects imported in setup.
+		suite.Len(fullNames, 5, "Expected the data objects imported in setup")
+		suite.True(sort.StringsAreSorted(fullNames), "Pages should keep the requested ascending order")
+	})
+
 	suite.Run("Get Data Object By Name Then By Id And Compare Details", func() {
 		dataObjectName := "RAITO_DBT.DEFAULT"
 

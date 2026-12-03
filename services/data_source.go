@@ -210,12 +210,19 @@ func (o *DataSourceListOptions) listFilter() *types.DataSourceFilterInput {
 // A search can be specified with WithDataSourceListSearch.
 // A channel is returned that can be used to receive the list of DataSourceListItem.
 // To close the channel ensure to cancel the context.
-func (c *DataSourceClient) ListDataSources(ctx context.Context, ops ...func(*DataSourceListOptions)) iter.Seq2[*types.DataSource, error] { //nolint:dupl
+func (c *DataSourceClient) ListDataSources(ctx context.Context, ops ...func(*DataSourceListOptions)) iter.Seq2[*types.DataSource, error] {
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.DataSource], error) {
+		return c.ListDataSourcesPage(ctx, request, ops...)
+	})
+}
+
+// ListDataSourcesPage returns one page of the DataSources listed by ListDataSources.
+func (c *DataSourceClient) ListDataSourcesPage(ctx context.Context, request types.PageRequest, ops ...func(*DataSourceListOptions)) (types.Page[types.DataSource], error) { //nolint:dupl
 	options := newDataSourceListOptions(ops...)
 	filter := options.listFilter()
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataSourceConnectionEdgesDataSourceEdge, error) {
-		output, err := schema.ListDataSources(ctx, c.client, cursor, new(internal.MaxPageSize), filter, options.order)
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.DataSourceConnectionEdgesDataSourceEdge, error) {
+		output, err := schema.ListDataSources(ctx, c.client, cursor, new(limit), filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -240,7 +247,7 @@ func (c *DataSourceClient) ListDataSources(ctx context.Context, ops ...func(*Dat
 		return cursor, &edge.Node.DataSource, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
 func (c *DataSourceClient) SetDataSourceMetadata(ctx context.Context, id string, metadata types.DataSourceMetaDataInput) (*types.DataSource, error) {

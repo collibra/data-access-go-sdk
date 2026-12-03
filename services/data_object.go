@@ -62,13 +62,21 @@ func WithDataObjectListFilter(input *types.DataObjectFilterInput) func(options *
 // A channel is returned that can be used to receive the list of DataObjectListItem
 // To close the channel ensure to cancel the context
 func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(options *DataObjectListOptions)) iter.Seq2[*types.DataObject, error] { //nolint:dupl
-	options := DataObjectListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.DataObject], error) {
+		return c.ListDataObjectsPage(ctx, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) { //nolint:dupl
-		output, err := schema.ListDataObjects(ctx, c.client, cursor, new(internal.MaxPageSize), options.filter, options.order)
+// ListDataObjectsPage returns one page of the DataObjects listed by ListDataObjects.
+func (c *DataObjectClient) ListDataObjectsPage(ctx context.Context, request types.PageRequest, ops ...func(options *DataObjectListOptions)) (types.Page[types.DataObject], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, request, c.listDataObjectsLoader(&options), dataObjectEdge)
+}
+
+func (c *DataObjectClient) listDataObjectsLoader(options *DataObjectListOptions) internal.PageLoader[types.DataObjectConnectionEdgesDataObjectEdge] { //nolint:dupl
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
+		output, err := schema.ListDataObjects(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -86,16 +94,15 @@ func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(opti
 			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
 		}
 	}
+}
 
-	edgeFn := func(edge *types.DataObjectConnectionEdgesDataObjectEdge) (*string, *schema.DataObject, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.DataObject, nil
+func dataObjectEdge(edge *types.DataObjectConnectionEdgesDataObjectEdge) (*string, *schema.DataObject, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.DataObject, nil
 }
 
 type DataObjectByExternalIdOptions struct {
@@ -144,13 +151,17 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 	dataObjectID string,
 	ops ...func(*DataObjectAccessListOptions),
 ) iter.Seq2[*types.GroupedDataAccessReturnItem, error] {
-	options := DataObjectAccessListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.GroupedDataAccessReturnItem], error) {
+		return c.GetDataObjectAccessListPage(ctx, dataObjectID, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
-		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(internal.MaxPageSize), options.filter, options.order)
+// GetDataObjectAccessListPage returns one page of the access items listed by GetDataObjectAccessList.
+func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, dataObjectID string, request types.PageRequest, ops ...func(*DataObjectAccessListOptions)) (types.Page[types.GroupedDataAccessReturnItem], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
+		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			if msg, ok := notFoundGraphQLMessage(err); ok {
 				notFoundTypename := "NotFoundError"
@@ -182,7 +193,7 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 		return cursor, &edge.Node.GroupedDataAccessReturnItem, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
 // GetUserAccessToDataObject returns the access (permissions and granting AccessControls)

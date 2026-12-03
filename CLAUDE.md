@@ -34,6 +34,6 @@ This is a Go SDK (package `sdk`) for the Collibra Data Access GraphQL API. The m
 ### Key patterns
 
 - **Functional options**: `WithUsername`, `WithPassword`, `WithLogger`, `WithMaxRetries`, etc. on `NewClient`.
-- **Pagination**: Use `internal.PaginationExecutor` — takes a fetch function and returns an `iter.Seq2` iterator.
+- **Pagination**: Every list operation `ListX` has a page function `ListXPage(ctx, …, types.PageRequest, ops...)` that returns a `types.Page[T]` via `internal.FetchPage`. `ListX` is a thin wrapper: `internal.Iterate` over `ListXPage`. The cursor and limit contract is documented on `types.PageRequest` and `types.Page`.
 - **Error wrapping**: GraphQL client errors are wrapped in `ErrClient`. Check domain errors with `errors.Is`.
 - **Adding a new operation**: write `.graphql` file in `internal/schema/queries/`, run `make gql`, add method to the relevant service in `services/`.

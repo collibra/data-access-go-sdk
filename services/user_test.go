@@ -11,6 +11,7 @@ import (
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
+	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 )
 
@@ -243,6 +244,66 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 
 		suite.NotEmpty(listedIds, "Expected at least one user to be listed")
 		suite.Contains(listedIds, createdUser.Id, "Created user should be present in the list")
+	})
+
+	suite.Run("List Users Page By Page", func() {
+		// Both listings use the same filter and a total order on email, so the result order does not depend on the
+		// page size. Only the first maxUsers users are compared, which keeps the test fast on large instances.
+		const (
+			pageSize = 2
+			maxUsers = 10
+		)
+
+		humanType := schema.UserTypeHuman
+		emailAsc := schema.SortAsc
+		listOps := []func(*services.UserListOptions){
+			services.WithUserListFilter(&schema.UserFilterInput{Type: &humanType}),
+			services.WithUserListOrder(schema.UserOrderByInput{Email: &emailAsc}),
+		}
+
+		var iteratorIds []string
+
+		for user, err := range userClient.ListUsers(ctx, listOps...) {
+			suite.Require().NoError(err, "Error while iterating users")
+
+			iteratorIds = append(iteratorIds, user.Id)
+			if len(iteratorIds) == maxUsers {
+				break
+			}
+		}
+
+		var (
+			pagedIds  []string
+			cursor    *string
+			pageCount int
+		)
+
+		for len(pagedIds) < len(iteratorIds) {
+			suite.Require().Less(pageCount, maxUsers, "Paging did not finish within the expected number of pages")
+
+			pageCount++
+
+			page, err := userClient.ListUsersPage(ctx, types.PageRequest{After: cursor, Limit: pageSize}, listOps...)
+			suite.Require().NoError(err, "Error while fetching users page")
+			suite.LessOrEqual(len(page.Items), pageSize, "Page should not exceed the limit")
+
+			for _, user := range page.Items {
+				pagedIds = append(pagedIds, user.Id)
+			}
+
+			if page.NextCursor == nil {
+				break
+			}
+
+			cursor = page.NextCursor
+		}
+
+		if len(iteratorIds) > pageSize {
+			suite.Greater(pageCount, 1, "Expected more than one page")
+		}
+
+		pagedIds = pagedIds[:min(len(pagedIds), len(iteratorIds))]
+		suite.Equal(iteratorIds, pagedIds, "Paging should return the same users as the iterator")
 	})
 
 	suite.Run("List Users With Search Filter", func() {
