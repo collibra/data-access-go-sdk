@@ -206,7 +206,7 @@ func (suite *RoleServiceTestSuite) TestUpdateAndListRoleAssigneesOnDataSource() 
 }
 
 // TestRoleAssignmentPages pages through every role assignment list with limit 1.
-// The global and per-user lists are filtered on the suite's data source, so they don't depend on the rest of the instance.
+// The global list is filtered on the suite's data source, so it doesn't depend on the rest of the instance.
 func (suite *RoleServiceTestSuite) TestRoleAssignmentPages() {
 	ctx := suite.T().Context()
 	dataSourceId := suite.createdDataSource.Id
@@ -279,14 +279,29 @@ func (suite *RoleServiceTestSuite) TestRoleAssignmentPages() {
 	})
 
 	suite.Run("List Role Assignments On User Page By Page", func() {
-		ids := assertPagesMatchIterator(&suite.Suite, limit,
-			func(after *string) (types.Page[types.RoleAssignment], error) {
-				return suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, suite.assigneeUserId, types.PageRequest{After: after, Limit: limit}, onDataSource)
-			},
-			suite.roleClient.ListRoleAssignmentsOnUser(ctx, suite.assigneeUserId, onDataSource),
-			roleAssignmentId,
+		// The user query reads a Resource filter as a user id, so it can't be limited to the suite's data source,
+		// and the admin user's full list depends on the rest of the instance. Instead, check that two pages of 1
+		// return the same assignments as one page of 2. The setup above gives the user at least two assignments.
+		userId := suite.assigneeUserId
+
+		pageOfTwo, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{Limit: 2})
+		suite.Require().NoError(err, "Failed to fetch a page of 2")
+		suite.Require().Len(pageOfTwo.Items, 2, "Expected 2 role assignments on the user")
+
+		first, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{Limit: limit})
+		suite.Require().NoError(err, "Failed to fetch the first page of 1")
+		suite.Require().Len(first.Items, 1, "First page should hold 1 item")
+		suite.Require().NotNil(first.NextCursor, "First page should have a next cursor")
+
+		second, err := suite.roleClient.ListRoleAssignmentsOnUserPage(ctx, userId, types.PageRequest{After: first.NextCursor, Limit: limit})
+		suite.Require().NoError(err, "Failed to fetch the second page of 1")
+		suite.Require().Len(second.Items, 1, "Second page should hold 1 item")
+
+		suite.Equal(
+			[]string{pageOfTwo.Items[0].Id, pageOfTwo.Items[1].Id},
+			[]string{first.Items[0].Id, second.Items[0].Id},
+			"Two pages of 1 should return the same assignments as one page of 2",
 		)
-		suite.NotEmpty(ids, "Expected the user's role assignment on the data source")
 	})
 }
 
