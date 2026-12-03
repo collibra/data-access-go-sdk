@@ -79,7 +79,6 @@ func createAccessControlWithWho(suite *AccessControlServiceTestSuite, accessCont
 	return accessControl
 }
 
-// whoItemKey identifies a who item by its type name and id.
 func whoItemKey(who *types.AccessWhoItem) string {
 	typename := ""
 	if t := who.Item.GetTypename(); t != nil {
@@ -193,7 +192,7 @@ func (suite *AccessControlServiceTestSuite) TestAccessControls() {
 
 		ids := assertPagesMatchIterator(&suite.Suite, limit,
 			func(after *string) (types.Page[types.AccessControl], error) {
-				return accessControlClient.ListAccessControlsPage(ctx, after, limit, filter)
+				return accessControlClient.ListAccessControlsPage(ctx, types.PageRequest{After: after, Limit: limit}, filter)
 			},
 			accessControlClient.ListAccessControls(ctx, filter),
 			func(ac *types.AccessControl) string { return ac.Id },
@@ -359,7 +358,7 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhoList() {
 
 		keys := assertPagesMatchIterator(&suite.Suite, limit,
 			func(after *string) (types.Page[types.AccessWhoItem], error) {
-				return accessControlClient.GetAccessControlWhoListPage(ctx, accessControl.Id, after, limit, order)
+				return accessControlClient.GetAccessControlWhoListPage(ctx, accessControl.Id, types.PageRequest{After: after, Limit: limit}, order)
 			},
 			accessControlClient.GetAccessControlWhoList(ctx, accessControl.Id, order),
 			whoItemKey,
@@ -432,7 +431,7 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatDataObjectL
 
 		fullNames := assertPagesMatchIterator(&suite.Suite, limit,
 			func(after *string) (types.Page[types.AccessWhatDataObjectItem], error) {
-				return accessControlClient.GetAccessControlWhatDataObjectListPage(ctx, createdAccessControl.Id, after, limit, order)
+				return accessControlClient.GetAccessControlWhatDataObjectListPage(ctx, createdAccessControl.Id, types.PageRequest{After: after, Limit: limit}, order)
 			},
 			accessControlClient.GetAccessControlWhatDataObjectList(ctx, createdAccessControl.Id, order),
 			func(what *types.AccessWhatDataObjectItem) string { return what.DataObject.FullName },
@@ -513,7 +512,7 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatAccessContr
 
 		ids := assertPagesMatchIterator(&suite.Suite, limit,
 			func(after *string) (types.Page[types.AccessWhatAccessControlItem], error) {
-				return accessControlClient.GetAccessControlWhatAccessControlListPage(ctx, createdAccessControl.Id, after, limit)
+				return accessControlClient.GetAccessControlWhatAccessControlListPage(ctx, createdAccessControl.Id, types.PageRequest{After: after, Limit: limit})
 			},
 			accessControlClient.GetAccessControlWhatAccessControlList(ctx, createdAccessControl.Id),
 			func(item *types.AccessWhatAccessControlItem) string { return item.AccessControl.Id },

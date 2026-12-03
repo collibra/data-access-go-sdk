@@ -136,7 +136,7 @@ func (suite *DataObjectServiceTestSuite) TestDataObjects() {
 
 		fullNames := assertPagesMatchIterator(&suite.Suite, limit,
 			func(after *string) (types.Page[types.DataObject], error) {
-				return dataObjectClient.ListDataObjectsPage(ctx, after, limit, ops...)
+				return dataObjectClient.ListDataObjectsPage(ctx, types.PageRequest{After: after, Limit: limit}, ops...)
 			},
 			dataObjectClient.ListDataObjects(ctx, ops...),
 			func(dataObject *types.DataObject) string { return dataObject.FullName },

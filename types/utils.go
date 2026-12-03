@@ -33,11 +33,16 @@ func (l *ListItem[T]) MustGetItem() T {
 	return *l.item
 }
 
-// Page is a single page of results from a list operation.
+type PageRequest struct {
+	// After is the NextCursor of the previous page. Nil selects the first page.
+	After *string
+	// Limit is the page size. 0 or less uses a default of 25. The server caps it at 150 without an error.
+	Limit int
+}
+
+// A page can hold fewer items than requested while more pages follow, so use NextCursor, not the item count, to detect the last page.
 type Page[T any] struct {
-	// Items holds the items of this page.
 	Items []*T
-	// NextCursor can be passed as the `after` argument to fetch the next page.
-	// It is nil when this is the last page.
+	// NextCursor is nil on the last page.
 	NextCursor *string
 }

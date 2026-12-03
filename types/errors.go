@@ -7,7 +7,6 @@ import (
 
 var ErrUnknownType = errors.New("unknown type")
 
-// ErrMissingPageCursor is returned when the server reports a next page but the returned page holds no cursor to continue from.
 var ErrMissingPageCursor = errors.New("server reported a next page but returned no cursor to continue from")
 
 type ErrNotFound struct {

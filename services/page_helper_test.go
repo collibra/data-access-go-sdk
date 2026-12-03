@@ -11,9 +11,8 @@ import (
 // maxPagesInTest guards against a page function that keeps returning a NextCursor.
 const maxPagesInTest = 100
 
-// assertPagesMatchIterator follows NextCursor through all pages of fetchPage and checks that
-// every page respects limit and that, together, the pages return the same items as the iterator.
-// Items are compared by key. The paged keys are returned in page order.
+// assertPagesMatchIterator checks that the pages, followed through NextCursor, return the iterator's items
+// without exceeding limit. It returns the paged keys in page order.
 func assertPagesMatchIterator[T any, K comparable](s *suite.Suite, limit int, fetchPage func(after *string) (types.Page[T], error), all iter.Seq2[*T, error], key func(*T) K) []K {
 	s.T().Helper()
 

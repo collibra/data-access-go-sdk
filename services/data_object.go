@@ -62,24 +62,20 @@ func WithDataObjectListFilter(input *types.DataObjectFilterInput) func(options *
 // A channel is returned that can be used to receive the list of DataObjectListItem
 // To close the channel ensure to cancel the context
 func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(options *DataObjectListOptions)) iter.Seq2[*types.DataObject, error] { //nolint:dupl
-	options := applyOptions(ops)
-
-	return internal.PaginationExecutor(ctx, c.listDataObjectsLoader(&options, internal.DefaultPageSize), dataObjectEdge)
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.DataObject], error) {
+		return c.ListDataObjectsPage(ctx, request, ops...)
+	})
 }
 
-// ListDataObjectsPage returns a single page of DataObjects, starting after the given cursor.
-// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
-// If limit is not positive, a default page size is used.
-// A page may hold fewer than limit items; use NextCursor to detect the last page.
-// The same options as ListDataObjects are supported.
-func (c *DataObjectClient) ListDataObjectsPage(ctx context.Context, after *string, limit int, ops ...func(options *DataObjectListOptions)) (types.Page[types.DataObject], error) {
+// ListDataObjectsPage returns one page of the DataObjects listed by ListDataObjects.
+func (c *DataObjectClient) ListDataObjectsPage(ctx context.Context, request types.PageRequest, ops ...func(options *DataObjectListOptions)) (types.Page[types.DataObject], error) {
 	options := applyOptions(ops)
 
-	return internal.FetchPage(ctx, after, c.listDataObjectsLoader(&options, internal.PageSize(limit)), dataObjectEdge) //nolint:wrapcheck
+	return internal.FetchPage(ctx, request, c.listDataObjectsLoader(&options), dataObjectEdge)
 }
 
-func (c *DataObjectClient) listDataObjectsLoader(options *DataObjectListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) { //nolint:dupl
-	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
+func (c *DataObjectClient) listDataObjectsLoader(options *DataObjectListOptions) internal.PageLoader[types.DataObjectConnectionEdgesDataObjectEdge] { //nolint:dupl
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
 		output, err := schema.ListDataObjects(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)

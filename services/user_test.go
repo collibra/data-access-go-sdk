@@ -11,6 +11,7 @@ import (
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
+	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 )
 
@@ -282,7 +283,7 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 
 			pageCount++
 
-			page, err := userClient.ListUsersPage(ctx, cursor, pageSize, listOps...)
+			page, err := userClient.ListUsersPage(ctx, types.PageRequest{After: cursor, Limit: pageSize}, listOps...)
 			suite.Require().NoError(err, "Error while fetching users page")
 			suite.LessOrEqual(len(page.Items), pageSize, "Page should not exceed the limit")
 

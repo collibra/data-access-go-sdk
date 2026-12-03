@@ -142,24 +142,20 @@ func WithUserListFilter(input *types.UserFilterInput) func(options *UserListOpti
 // An iterator is returned that can be used to receive the list of Users
 // To close the iterator ensure to cancel the context
 func (c *UserClient) ListUsers(ctx context.Context, ops ...func(options *UserListOptions)) iter.Seq2[*types.User, error] { //nolint:dupl
-	options := applyOptions(ops)
-
-	return internal.PaginationExecutor(ctx, c.listUsersLoader(&options, internal.DefaultPageSize), userEdge)
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.User], error) {
+		return c.ListUsersPage(ctx, request, ops...)
+	})
 }
 
-// ListUsersPage returns a single page of Users, starting after the given cursor.
-// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
-// If limit is not positive, a default page size is used.
-// A page may hold fewer than limit items; use NextCursor to detect the last page.
-// The same options as ListUsers are supported.
-func (c *UserClient) ListUsersPage(ctx context.Context, after *string, limit int, ops ...func(options *UserListOptions)) (types.Page[types.User], error) {
+// ListUsersPage returns one page of the Users listed by ListUsers.
+func (c *UserClient) ListUsersPage(ctx context.Context, request types.PageRequest, ops ...func(options *UserListOptions)) (types.Page[types.User], error) {
 	options := applyOptions(ops)
 
-	return internal.FetchPage(ctx, after, c.listUsersLoader(&options, internal.PageSize(limit)), userEdge) //nolint:wrapcheck
+	return internal.FetchPage(ctx, request, c.listUsersLoader(&options), userEdge)
 }
 
-func (c *UserClient) listUsersLoader(options *UserListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.UserConnectionEdgesUserEdge, error) { //nolint:dupl
-	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.UserConnectionEdgesUserEdge, error) {
+func (c *UserClient) listUsersLoader(options *UserListOptions) internal.PageLoader[types.UserConnectionEdgesUserEdge] { //nolint:dupl
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.UserConnectionEdgesUserEdge, error) {
 		output, err := schema.ListUsers(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
