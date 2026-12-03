@@ -150,6 +150,8 @@ func (c *UserClient) ListUsers(ctx context.Context, ops ...func(options *UserLis
 // ListUsersPage returns a single page of Users, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
+// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
+// Use NextCursor, not the number of items, to detect the last page.
 // The same options as ListUsers are supported.
 func (c *UserClient) ListUsersPage(ctx context.Context, after *string, limit int, ops ...func(options *UserListOptions)) (types.Page[types.User], error) {
 	options := applyOptions(ops)

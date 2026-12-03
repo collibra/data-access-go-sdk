@@ -202,6 +202,8 @@ func (a *AccessControlClient) ListAccessControls(ctx context.Context, ops ...fun
 // ListAccessControlsPage returns a single page of AccessControls, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
+// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
+// Use NextCursor, not the number of items, to detect the last page.
 // The same options as ListAccessControls are supported.
 func (a *AccessControlClient) ListAccessControlsPage(ctx context.Context, after *string, limit int, ops ...func(*AccessControlListOptions)) (types.Page[types.AccessControl], error) {
 	options := applyOptions(ops)
@@ -260,6 +262,8 @@ func (a *AccessControlClient) GetAccessControlWhoList(ctx context.Context, id st
 // GetAccessControlWhoListPage returns a single page of who items of an AccessControl, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
+// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
+// Use NextCursor, not the number of items, to detect the last page.
 // The same options as GetAccessControlWhoList are supported.
 func (a *AccessControlClient) GetAccessControlWhoListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhoListOptions)) (types.Page[types.AccessWhoItem], error) {
 	options := applyOptions(ops)
@@ -335,6 +339,8 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectList(ctx context.Con
 // GetAccessControlWhatDataObjectListPage returns a single page of what data object items of an AccessControl, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
+// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
+// Use NextCursor, not the number of items, to detect the last page.
 // The same options as GetAccessControlWhatDataObjectList are supported.
 func (a *AccessControlClient) GetAccessControlWhatDataObjectListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhatListOptions)) (types.Page[types.AccessWhatDataObjectItem], error) {
 	options := applyOptions(ops)
@@ -408,6 +414,8 @@ func (a *AccessControlClient) GetAccessControlWhatAccessControlList(ctx context.
 // GetAccessControlWhatAccessControlListPage returns a single page of what access controls of an AccessControl, starting after the given cursor.
 // Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
 // If limit is not positive, a default page size is used.
+// The server caps the page size (currently at 150), so a page may hold fewer than limit items.
+// Use NextCursor, not the number of items, to detect the last page.
 // The same options as GetAccessControlWhatAccessControlList are supported.
 func (a *AccessControlClient) GetAccessControlWhatAccessControlListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhatAccessControlListOptions)) (types.Page[types.AccessWhatAccessControlItem], error) {
 	options := applyOptions(ops)
