@@ -32,3 +32,12 @@ func (l *ListItem[T]) MustGetItem() T {
 
 	return *l.item
 }
+
+// Page is a single page of results from a list operation.
+type Page[T any] struct {
+	// Items holds the items of this page.
+	Items []*T
+	// NextCursor can be passed as the `after` argument to fetch the next page.
+	// It is nil when this is the last page.
+	NextCursor *string
+}

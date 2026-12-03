@@ -245,6 +245,46 @@ func (suite *UserServiceTestSuite) TestListUsers() {
 		suite.Contains(listedIds, createdUser.Id, "Created user should be present in the list")
 	})
 
+	suite.Run("List Users Page By Page", func() {
+		var iteratorIds []string
+
+		for user, err := range userClient.ListUsers(ctx) {
+			suite.Require().NoError(err, "Error while iterating users")
+
+			iteratorIds = append(iteratorIds, user.Id)
+		}
+
+		var (
+			pagedIds  []string
+			cursor    *string
+			pageCount int
+		)
+
+		for range len(iteratorIds) + 1 {
+			pageCount++
+
+			page, err := userClient.ListUsersPage(ctx, cursor, 2)
+			suite.Require().NoError(err, "Error while fetching users page")
+			suite.LessOrEqual(len(page.Items), 2, "Page should not exceed the limit")
+
+			for _, user := range page.Items {
+				pagedIds = append(pagedIds, user.Id)
+			}
+
+			if page.NextCursor == nil {
+				break
+			}
+
+			cursor = page.NextCursor
+		}
+
+		if len(iteratorIds) > 2 {
+			suite.Greater(pageCount, 1, "Expected more than one page")
+		}
+
+		suite.Equal(iteratorIds, pagedIds, "Paging should return the same users as the iterator")
+	})
+
 	suite.Run("List Users With Search Filter", func() {
 		response := userClient.ListUsers(ctx, services.WithUserListFilter(&schema.UserFilterInput{
 			Search: &uuidString,

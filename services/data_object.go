@@ -62,13 +62,24 @@ func WithDataObjectListFilter(input *types.DataObjectFilterInput) func(options *
 // A channel is returned that can be used to receive the list of DataObjectListItem
 // To close the channel ensure to cancel the context
 func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(options *DataObjectListOptions)) iter.Seq2[*types.DataObject, error] { //nolint:dupl
-	options := DataObjectListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	options := applyOptions(ops)
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) { //nolint:dupl
-		output, err := schema.ListDataObjects(ctx, c.client, cursor, new(internal.MaxPageSize), options.filter, options.order)
+	return internal.PaginationExecutor(ctx, c.listDataObjectsLoader(&options, internal.MaxPageSize), dataObjectEdge)
+}
+
+// ListDataObjectsPage returns a single page of DataObjects, starting after the given cursor.
+// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
+// If limit is not positive, a default page size is used.
+// The same options as ListDataObjects are supported.
+func (c *DataObjectClient) ListDataObjectsPage(ctx context.Context, after *string, limit int, ops ...func(options *DataObjectListOptions)) (types.Page[types.DataObject], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, after, c.listDataObjectsLoader(&options, internal.PageSize(limit)), dataObjectEdge) //nolint:wrapcheck
+}
+
+func (c *DataObjectClient) listDataObjectsLoader(options *DataObjectListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) { //nolint:dupl
+	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
+		output, err := schema.ListDataObjects(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -86,16 +97,15 @@ func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(opti
 			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
 		}
 	}
+}
 
-	edgeFn := func(edge *types.DataObjectConnectionEdgesDataObjectEdge) (*string, *schema.DataObject, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.DataObject, nil
+func dataObjectEdge(edge *types.DataObjectConnectionEdgesDataObjectEdge) (*string, *schema.DataObject, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.DataObject, nil
 }
 
 type DataObjectByExternalIdOptions struct {

@@ -194,13 +194,24 @@ func WithAccessControlListFilter(input *types.AccessControlFilterInput) func(opt
 // A channel is returned that can be used to receive the list of AccessControls.
 // To close the channel ensure to cancel the context.
 func (a *AccessControlClient) ListAccessControls(ctx context.Context, ops ...func(*AccessControlListOptions)) iter.Seq2[*types.AccessControl, error] {
-	options := AccessControlListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	options := applyOptions(ops)
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*schema.PageInfo, []schema.AccessControlConnectionEdgesAccessControlEdge, error) {
-		output, err := schema.ListAccessControls(ctx, a.client, cursor, new(internal.MaxPageSize), options.filter, options.order)
+	return internal.PaginationExecutor(ctx, a.listAccessControlsLoader(&options, internal.MaxPageSize), accessControlEdge)
+}
+
+// ListAccessControlsPage returns a single page of AccessControls, starting after the given cursor.
+// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
+// If limit is not positive, a default page size is used.
+// The same options as ListAccessControls are supported.
+func (a *AccessControlClient) ListAccessControlsPage(ctx context.Context, after *string, limit int, ops ...func(*AccessControlListOptions)) (types.Page[types.AccessControl], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, after, a.listAccessControlsLoader(&options, internal.PageSize(limit)), accessControlEdge) //nolint:wrapcheck
+}
+
+func (a *AccessControlClient) listAccessControlsLoader(options *AccessControlListOptions, limit int) func(ctx context.Context, cursor *string) (*schema.PageInfo, []schema.AccessControlConnectionEdgesAccessControlEdge, error) {
+	return func(ctx context.Context, cursor *string) (*schema.PageInfo, []schema.AccessControlConnectionEdgesAccessControlEdge, error) {
+		output, err := schema.ListAccessControls(ctx, a.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -214,16 +225,15 @@ func (a *AccessControlClient) ListAccessControls(ctx context.Context, ops ...fun
 			return nil, nil, errors.New("unreachable")
 		}
 	}
+}
 
-	edgeFn := func(edge *schema.AccessControlConnectionEdgesAccessControlEdge) (*string, *schema.AccessControl, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.AccessControl, nil
+func accessControlEdge(edge *schema.AccessControlConnectionEdgesAccessControlEdge) (*string, *schema.AccessControl, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.AccessControl, nil
 }
 
 type AccessControlWhoListOptions struct {
@@ -242,13 +252,24 @@ func WithAccessControlWhoListOrder(input ...schema.AccessControlWhoOrderByInput)
 // A channel is returned that can be used to receive the list of AccessWhoItem.
 // To close the channel ensure to cancel the context.
 func (a *AccessControlClient) GetAccessControlWhoList(ctx context.Context, id string, ops ...func(*AccessControlWhoListOptions)) iter.Seq2[*types.AccessWhoItem, error] {
-	options := AccessControlWhoListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	options := applyOptions(ops)
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
-		output, err := schema.GetAccessControlWhoList(ctx, a.client, id, cursor, new(internal.MaxPageSize), nil, options.order)
+	return internal.PaginationExecutor(ctx, a.accessControlWhoListLoader(id, &options, internal.MaxPageSize), accessWhoItemEdge)
+}
+
+// GetAccessControlWhoListPage returns a single page of who items of an AccessControl, starting after the given cursor.
+// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
+// If limit is not positive, a default page size is used.
+// The same options as GetAccessControlWhoList are supported.
+func (a *AccessControlClient) GetAccessControlWhoListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhoListOptions)) (types.Page[types.AccessWhoItem], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, after, a.accessControlWhoListLoader(id, &options, internal.PageSize(limit)), accessWhoItemEdge) //nolint:wrapcheck
+}
+
+func (a *AccessControlClient) accessControlWhoListLoader(id string, options *AccessControlWhoListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
+	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
+		output, err := schema.GetAccessControlWhoList(ctx, a.client, id, cursor, new(limit), nil, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -271,16 +292,15 @@ func (a *AccessControlClient) GetAccessControlWhoList(ctx context.Context, id st
 
 		return nil, nil, errors.New("unreachable")
 	}
+}
 
-	edgeFn := func(edge *types.AccessWhoItemConnectionEdgesAccessWhoItemEdge) (*string, *schema.AccessWhoItem, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.AccessWhoItem, nil
+func accessWhoItemEdge(edge *types.AccessWhoItemConnectionEdgesAccessWhoItemEdge) (*string, *schema.AccessWhoItem, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.AccessWhoItem, nil
 }
 
 type AccessControlWhatListOptions struct {
@@ -307,13 +327,24 @@ func WithAccessControlWhatListFilter(input *types.AccessWhatFilterInput) func(op
 // A channel is returned that can be used to receive the list of AccessWhatDataObjectItem.
 // To close the channel ensure to cancel the context.
 func (a *AccessControlClient) GetAccessControlWhatDataObjectList(ctx context.Context, id string, ops ...func(*AccessControlWhatListOptions)) iter.Seq2[*types.AccessWhatDataObjectItem, error] {
-	options := AccessControlWhatListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	options := applyOptions(ops)
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) {
-		output, err := schema.GetAccessControlWhatDataObjectList(ctx, a.client, id, cursor, new(internal.MaxPageSize), options.filter, options.order)
+	return internal.PaginationExecutor(ctx, a.accessControlWhatDataObjectListLoader(id, &options, internal.MaxPageSize), accessWhatDataObjectItemEdge)
+}
+
+// GetAccessControlWhatDataObjectListPage returns a single page of what data object items of an AccessControl, starting after the given cursor.
+// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
+// If limit is not positive, a default page size is used.
+// The same options as GetAccessControlWhatDataObjectList are supported.
+func (a *AccessControlClient) GetAccessControlWhatDataObjectListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhatListOptions)) (types.Page[types.AccessWhatDataObjectItem], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, after, a.accessControlWhatDataObjectListLoader(id, &options, internal.PageSize(limit)), accessWhatDataObjectItemEdge) //nolint:wrapcheck
+}
+
+func (a *AccessControlClient) accessControlWhatDataObjectListLoader(id string, options *AccessControlWhatListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) {
+	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) {
+		output, err := schema.GetAccessControlWhatDataObjectList(ctx, a.client, id, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -336,16 +367,15 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectList(ctx context.Con
 
 		return nil, nil, errors.New("unreachable")
 	}
+}
 
-	edgeFn := func(edge *types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge) (*string, *schema.AccessWhatDataObjectItem, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.AccessWhatDataObjectItem, nil
+func accessWhatDataObjectItemEdge(edge *types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge) (*string, *schema.AccessWhatDataObjectItem, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.AccessWhatDataObjectItem, nil
 }
 
 // AccessControlWhatAccessControlListOptions options for listing what access controls of an AccessControl.
@@ -370,13 +400,24 @@ func WithAccessControlWhatAccessControlListFilter(filter *types.AccessControlWha
 
 // GetAccessControlWhatAccessControlList returns all what access controls of an AccessControl.
 func (a *AccessControlClient) GetAccessControlWhatAccessControlList(ctx context.Context, id string, ops ...func(*AccessControlWhatAccessControlListOptions)) iter.Seq2[*types.AccessWhatAccessControlItem, error] {
-	options := AccessControlWhatAccessControlListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	options := applyOptions(ops)
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatAccessControlItemConnectionEdgesAccessWhatAccessControlItemEdge, error) {
-		output, err := schema.GetAccessControlWhatAccessControls(ctx, a.client, id, cursor, new(internal.MaxPageSize), options.order, options.filter)
+	return internal.PaginationExecutor(ctx, a.accessControlWhatAccessControlListLoader(id, &options, internal.MaxPageSize), accessWhatAccessControlItemEdge)
+}
+
+// GetAccessControlWhatAccessControlListPage returns a single page of what access controls of an AccessControl, starting after the given cursor.
+// Pass a nil cursor to fetch the first page and the returned NextCursor to fetch the next one.
+// If limit is not positive, a default page size is used.
+// The same options as GetAccessControlWhatAccessControlList are supported.
+func (a *AccessControlClient) GetAccessControlWhatAccessControlListPage(ctx context.Context, id string, after *string, limit int, ops ...func(*AccessControlWhatAccessControlListOptions)) (types.Page[types.AccessWhatAccessControlItem], error) {
+	options := applyOptions(ops)
+
+	return internal.FetchPage(ctx, after, a.accessControlWhatAccessControlListLoader(id, &options, internal.PageSize(limit)), accessWhatAccessControlItemEdge) //nolint:wrapcheck
+}
+
+func (a *AccessControlClient) accessControlWhatAccessControlListLoader(id string, options *AccessControlWhatAccessControlListOptions, limit int) func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatAccessControlItemConnectionEdgesAccessWhatAccessControlItemEdge, error) {
+	return func(ctx context.Context, cursor *string) (*types.PageInfo, []types.AccessWhatAccessControlItemConnectionEdgesAccessWhatAccessControlItemEdge, error) {
+		output, err := schema.GetAccessControlWhatAccessControls(ctx, a.client, id, cursor, new(limit), options.order, options.filter)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -403,16 +444,15 @@ func (a *AccessControlClient) GetAccessControlWhatAccessControlList(ctx context.
 			return nil, nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
 		}
 	}
+}
 
-	edgeFn := func(edge *types.AccessWhatAccessControlItemConnectionEdgesAccessWhatAccessControlItemEdge) (*string, *types.AccessWhatAccessControlItem, error) {
-		cursor := edge.Cursor
-		if edge.Node == nil {
-			return cursor, nil, nil
-		}
-		return cursor, &edge.Node.AccessWhatAccessControlItem, nil
+func accessWhatAccessControlItemEdge(edge *types.AccessWhatAccessControlItemConnectionEdgesAccessWhatAccessControlItemEdge) (*string, *types.AccessWhatAccessControlItem, error) {
+	cursor := edge.Cursor
+	if edge.Node == nil {
+		return cursor, nil, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return cursor, &edge.Node.AccessWhatAccessControlItem, nil
 }
 
 type AccessControlAbacWhatScopeListOptions struct {

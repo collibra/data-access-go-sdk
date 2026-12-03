@@ -75,3 +75,53 @@ func PaginationExecutor[T any, E any](ctx context.Context, loadPageFn func(ctx c
 		}
 	}
 }
+
+// FetchPage loads a single page starting after the given cursor.
+// The returned NextCursor is the cursor of the last edge on the page, or nil if there is no next page.
+func FetchPage[T any, E any](ctx context.Context, after *string, loadPageFn func(ctx context.Context, cursor *string) (*types.PageInfo, []E, error), edgeFn func(edge *E) (*string, *T, error)) (types.Page[T], error) {
+	if err := ctx.Err(); err != nil {
+		return types.Page[T]{}, err //nolint:wrapcheck
+	}
+
+	pageInfo, edges, err := loadPageFn(ctx, after)
+	if err != nil {
+		return types.Page[T]{}, err
+	}
+
+	items := make([]*T, 0, len(edges))
+
+	var lastCursor *string
+
+	for i := range edges {
+		cursor, item, err := edgeFn(&edges[i])
+		if err != nil {
+			return types.Page[T]{}, err
+		}
+
+		if cursor != nil {
+			lastCursor = cursor
+		}
+
+		if item != nil {
+			items = append(items, item)
+		}
+	}
+
+	page := types.Page[T]{Items: items}
+
+	hasNext := pageInfo != nil && pageInfo.HasNextPage != nil && *pageInfo.HasNextPage
+	if hasNext {
+		page.NextCursor = lastCursor
+	}
+
+	return page, nil
+}
+
+// PageSize returns the page size to use for a requested limit, falling back to MaxPageSize when limit is not positive.
+func PageSize(limit int) int {
+	if limit <= 0 {
+		return MaxPageSize
+	}
+
+	return limit
+}
