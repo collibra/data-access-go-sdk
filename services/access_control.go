@@ -196,7 +196,7 @@ func WithAccessControlListFilter(input *types.AccessControlFilterInput) func(opt
 func (a *AccessControlClient) ListAccessControls(ctx context.Context, ops ...func(*AccessControlListOptions)) iter.Seq2[*types.AccessControl, error] {
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, a.listAccessControlsLoader(&options, internal.MaxPageSize), accessControlEdge)
+	return internal.PaginationExecutor(ctx, a.listAccessControlsLoader(&options, internal.DefaultPageSize), accessControlEdge)
 }
 
 // ListAccessControlsPage returns a single page of AccessControls, starting after the given cursor.
@@ -256,7 +256,7 @@ func WithAccessControlWhoListOrder(input ...schema.AccessControlWhoOrderByInput)
 func (a *AccessControlClient) GetAccessControlWhoList(ctx context.Context, id string, ops ...func(*AccessControlWhoListOptions)) iter.Seq2[*types.AccessWhoItem, error] {
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, a.accessControlWhoListLoader(id, &options, internal.MaxPageSize), accessWhoItemEdge)
+	return internal.PaginationExecutor(ctx, a.accessControlWhoListLoader(id, &options, internal.DefaultPageSize), accessWhoItemEdge)
 }
 
 // GetAccessControlWhoListPage returns a single page of who items of an AccessControl, starting after the given cursor.
@@ -333,7 +333,7 @@ func WithAccessControlWhatListFilter(input *types.AccessWhatFilterInput) func(op
 func (a *AccessControlClient) GetAccessControlWhatDataObjectList(ctx context.Context, id string, ops ...func(*AccessControlWhatListOptions)) iter.Seq2[*types.AccessWhatDataObjectItem, error] {
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, a.accessControlWhatDataObjectListLoader(id, &options, internal.MaxPageSize), accessWhatDataObjectItemEdge)
+	return internal.PaginationExecutor(ctx, a.accessControlWhatDataObjectListLoader(id, &options, internal.DefaultPageSize), accessWhatDataObjectItemEdge)
 }
 
 // GetAccessControlWhatDataObjectListPage returns a single page of what data object items of an AccessControl, starting after the given cursor.
@@ -408,7 +408,7 @@ func WithAccessControlWhatAccessControlListFilter(filter *types.AccessControlWha
 func (a *AccessControlClient) GetAccessControlWhatAccessControlList(ctx context.Context, id string, ops ...func(*AccessControlWhatAccessControlListOptions)) iter.Seq2[*types.AccessWhatAccessControlItem, error] {
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, a.accessControlWhatAccessControlListLoader(id, &options, internal.MaxPageSize), accessWhatAccessControlItemEdge)
+	return internal.PaginationExecutor(ctx, a.accessControlWhatAccessControlListLoader(id, &options, internal.DefaultPageSize), accessWhatAccessControlItemEdge)
 }
 
 // GetAccessControlWhatAccessControlListPage returns a single page of what access controls of an AccessControl, starting after the given cursor.
@@ -493,7 +493,7 @@ func (a *AccessControlClient) GetAccessControlAbacWhatScope(ctx context.Context,
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
-		output, err := schema.ListAccessControlAbacWhatScope(ctx, a.client, id, cursor, new(internal.MaxPageSize), options.search, abacRule, options.order)
+		output, err := schema.ListAccessControlAbacWhatScope(ctx, a.client, id, cursor, new(internal.DefaultPageSize), options.search, abacRule, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}

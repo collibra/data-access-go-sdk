@@ -64,7 +64,7 @@ func WithDataObjectListFilter(input *types.DataObjectFilterInput) func(options *
 func (c *DataObjectClient) ListDataObjects(ctx context.Context, ops ...func(options *DataObjectListOptions)) iter.Seq2[*types.DataObject, error] { //nolint:dupl
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, c.listDataObjectsLoader(&options, internal.MaxPageSize), dataObjectEdge)
+	return internal.PaginationExecutor(ctx, c.listDataObjectsLoader(&options, internal.DefaultPageSize), dataObjectEdge)
 }
 
 // ListDataObjectsPage returns a single page of DataObjects, starting after the given cursor.
@@ -162,7 +162,7 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
-		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			if msg, ok := notFoundGraphQLMessage(err); ok {
 				notFoundTypename := "NotFoundError"

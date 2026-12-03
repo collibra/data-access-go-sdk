@@ -386,8 +386,8 @@ func TestFetchPage_CancelledContext(t *testing.T) {
 }
 
 func TestPageSize(t *testing.T) {
-	assert.Equal(t, MaxPageSize, PageSize(0))
-	assert.Equal(t, MaxPageSize, PageSize(-1))
+	assert.Equal(t, DefaultPageSize, PageSize(0))
+	assert.Equal(t, DefaultPageSize, PageSize(-1))
 	assert.Equal(t, 10, PageSize(10))
 	assert.Equal(t, 50, PageSize(50))
 }

@@ -51,7 +51,7 @@ func (c *JobClient) ListJobs(ctx context.Context, ops ...func(*JobListOptions)) 
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.JobConnectionEdgesJobEdge, error) {
-		output, err := schema.ListJobs(ctx, c.client, options.filter, cursor, new(internal.MaxPageSize))
+		output, err := schema.ListJobs(ctx, c.client, options.filter, cursor, new(internal.DefaultPageSize))
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -93,7 +93,7 @@ func (c *JobClient) GetTask(ctx context.Context, jobId string, taskType string) 
 // ListTasksOfJob returns a channel that will receive the list of tasks for a job.
 func (c *JobClient) ListTasksOfJob(ctx context.Context, jobId string) iter.Seq2[*types.Task, error] {
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.TaskConnectionEdgesTaskEdge, error) {
-		output, err := schema.ListTasksOfJob(ctx, c.client, jobId, cursor, new(internal.MaxPageSize))
+		output, err := schema.ListTasksOfJob(ctx, c.client, jobId, cursor, new(internal.DefaultPageSize))
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}

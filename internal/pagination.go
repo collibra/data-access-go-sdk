@@ -123,10 +123,10 @@ func FetchPage[T any, E any](ctx context.Context, after *string, loadPageFn func
 	return page, nil
 }
 
-// PageSize returns the page size to use for a requested limit, falling back to MaxPageSize when limit is not positive.
+// PageSize returns the page size to use for a requested limit, falling back to DefaultPageSize when limit is not positive.
 func PageSize(limit int) int {
 	if limit <= 0 {
-		return MaxPageSize
+		return DefaultPageSize
 	}
 
 	return limit

@@ -64,7 +64,7 @@ func (c *RoleClient) ListRoleAssignments(ctx context.Context, ops ...func(*RoleA
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) { //nolint:dupl
-		output, err := schema.ListRoleAssignments(ctx, c.client, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.ListRoleAssignments(ctx, c.client, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -98,7 +98,7 @@ func (c *RoleClient) ListRoleAssignmentsOnDataObject(ctx context.Context, object
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnDataObject(ctx, c.client, objectId, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.ListRoleAssignmentsOnDataObject(ctx, c.client, objectId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -132,7 +132,7 @@ func (c *RoleClient) ListRoleAssignmentsOnDataSource(ctx context.Context, dataSo
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnDataSource(ctx, c.client, dataSourceId, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.ListRoleAssignmentsOnDataSource(ctx, c.client, dataSourceId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -173,7 +173,7 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControl(ctx context.Context, acc
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnAccessControl(ctx, c.client, accessControlId, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.ListRoleAssignmentsOnAccessControl(ctx, c.client, accessControlId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -206,7 +206,7 @@ func (c *RoleClient) ListRoleAssignmentsOnUser(ctx context.Context, userId strin
 	}
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnUser(ctx, c.client, userId, cursor, new(internal.MaxPageSize), options.filter, options.order)
+		output, err := schema.ListRoleAssignmentsOnUser(ctx, c.client, userId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}

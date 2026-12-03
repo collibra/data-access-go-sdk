@@ -215,7 +215,7 @@ func (c *DataSourceClient) ListDataSources(ctx context.Context, ops ...func(*Dat
 	filter := options.listFilter()
 
 	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataSourceConnectionEdgesDataSourceEdge, error) {
-		output, err := schema.ListDataSources(ctx, c.client, cursor, new(internal.MaxPageSize), filter, options.order)
+		output, err := schema.ListDataSources(ctx, c.client, cursor, new(internal.DefaultPageSize), filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}

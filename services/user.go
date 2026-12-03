@@ -144,7 +144,7 @@ func WithUserListFilter(input *types.UserFilterInput) func(options *UserListOpti
 func (c *UserClient) ListUsers(ctx context.Context, ops ...func(options *UserListOptions)) iter.Seq2[*types.User, error] { //nolint:dupl
 	options := applyOptions(ops)
 
-	return internal.PaginationExecutor(ctx, c.listUsersLoader(&options, internal.MaxPageSize), userEdge)
+	return internal.PaginationExecutor(ctx, c.listUsersLoader(&options, internal.DefaultPageSize), userEdge)
 }
 
 // ListUsersPage returns a single page of Users, starting after the given cursor.
