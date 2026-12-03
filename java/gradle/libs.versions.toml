@@ -1,0 +1,28 @@
+[versions]
+jackson = "2.21.0"
+slf4j = "2.0.17"
+junit = "5.13.4"
+assertj = "3.27.7"
+wiremock = "3.13.2"
+mockito = "5.20.0"
+graphql-java = "22.3"
+dgs-codegen = "8.8.0"   # same as dgc-core
+
+[libraries]
+jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+jackson-dataformat-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml" }
+jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+wiremock = { module = "org.wiremock:wiremock", version.ref = "wiremock" }
+graphql-java = { module = "com.graphql-java:graphql-java", version.ref = "graphql-java" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+
+[plugins]
+collibra-java = { id = "com.collibra.gradle.plugins.java", version = "5.6.0" }
+dgs-codegen = { id = "com.netflix.dgs.codegen", version.ref = "dgs-codegen" }

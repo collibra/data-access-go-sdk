@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<ruleset name="Collibra"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Collibra</description>
+
+    <exclude-pattern>.*/build/generated[^/]*/.*</exclude-pattern>
+    <exclude-pattern>.*/src/generated/.*</exclude-pattern>
+    <exclude-pattern>.*/src/generated-test/.*</exclude-pattern>
+    <exclude-pattern>.*/src/main/generated/.*</exclude-pattern>
+    <exclude-pattern>.*/src/test/generated/.*</exclude-pattern>
+
+    <!-- category/java/bestpractices.xml -->
+    <rule ref="category/java/bestpractices.xml/DefaultLabelNotLastInSwitch"/>
+    <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation"/>
+    <rule ref="category/java/bestpractices.xml/UnitTestShouldUseAfterAnnotation"/>
+    <rule ref="category/java/bestpractices.xml/UnitTestShouldUseBeforeAnnotation"/>
+    <rule ref="category/java/bestpractices.xml/UseStandardCharsets"/>
+
+    <!-- category/java/codestyle.xml -->
+    <rule ref="category/java/codestyle.xml/EmptyControlStatement">
+        <properties>
+            <!-- Default is false, meaning an intentionally-empty block documented with a comment
+                 (e.g. a busy-wait loop where the real work happens in the condition, or a
+                 deliberately-skipped branch) is still flagged the same as a truly forgotten one.
+                 Sampling every real violation repo-wide showed most were exactly that
+                 self-documented pattern; the rest were fixed directly instead. -->
+            <property name="allowCommentedBlocks" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/codestyle.xml/ForLoopShouldBeWhileLoop"/>
+    <rule ref="category/java/codestyle.xml/ModifierOrder"/>
+    <rule ref="category/java/codestyle.xml/NoPackage"/>
+    <rule ref="category/java/codestyle.xml/PackageCase"/>
+    <rule ref="category/java/codestyle.xml/TypeParameterNamingConventions">
+        <properties>
+            <!-- Default typeParameterNamePattern expects a single uppercase letter (T, E, K, V).
+                 Sampling real violations showed them consistently to be self-referencing generic
+                 builders using descriptive names like SELF/BUILDER instead of a bare letter: a
+                 legitimate, common idiom for fluent builder hierarchies where a single letter would
+                 be confusing. Allowing any PascalCase name, not just single letters. -->
+            <property name="typeParameterNamePattern" value="[A-Z][A-Za-z0-9]*"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/codestyle.xml/UnnecessaryReturn"/>
+
+    <!-- category/java/design.xml -->
+    <rule ref="category/java/design.xml/AvoidRethrowingException"/>
+    <rule ref="category/java/design.xml/LogicInversion"/>
+    <rule ref="category/java/design.xml/SimplifyBooleanExpressions"/>
+
+    <!-- category/java/errorprone.xml -->
+    <rule ref="category/java/errorprone.xml/AssignmentToNonFinalStatic"/>
+    <rule ref="category/java/errorprone.xml/AvoidMultipleUnaryOperators"/>
+    <rule ref="category/java/errorprone.xml/CollectionTypeMismatch"/>
+    <rule ref="category/java/errorprone.xml/DoNotCallGarbageCollectionExplicitly"/>
+    <rule ref="category/java/errorprone.xml/DoNotThrowExceptionInFinally"/>
+    <rule ref="category/java/errorprone.xml/DontUseFloatTypeForLoopIndices"/>
+    <rule ref="category/java/errorprone.xml/FinalizeOverloaded"/>
+    <rule ref="category/java/errorprone.xml/FinalizeShouldBeProtected"/>
+    <rule ref="category/java/errorprone.xml/IdempotentOperations"/>
+    <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
+    <rule ref="category/java/errorprone.xml/MethodWithSameNameAsEnclosingClass"/>
+    <rule ref="category/java/errorprone.xml/NonCaseLabelInSwitch"/>
+    <rule ref="category/java/errorprone.xml/NonStaticInitializer"/>
+    <rule ref="category/java/errorprone.xml/ProperLogger"/>
+    <rule ref="category/java/errorprone.xml/UnnecessaryCaseChange"/>
+
+    <!-- category/java/multithreading.xml -->
+    <rule ref="category/java/multithreading.xml/AvoidThreadGroup"/>
+    <rule ref="category/java/multithreading.xml/DontCallThreadRun"/>
+    <rule ref="category/java/multithreading.xml/DoubleCheckedLocking"/>
+    <rule ref="category/java/multithreading.xml/UseNotifyAllInsteadOfNotify"/>
+
+    <!-- category/java/performance.xml -->
+    <rule ref="category/java/performance.xml/UseStringBufferLength"/>
+    <rule ref="category/java/performance.xml/UselessStringValueOf"/>
+
+    <!-- category/java/security.xml -->
+    <rule ref="category/java/security.xml/InsecureCryptoIv"/>
+</ruleset>

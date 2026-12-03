@@ -29,3 +29,37 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
+
+  publish-java:
+    runs-on:
+      - runs-on
+      - runner=tn
+      - env=production-eu-v3
+      - volume=40gb
+      - run-id=${{ github.run_id }}
+      - tag=release-java
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Install Java and configure Collibra Gradle
+        uses: collibra/actions/general/setup@v9
+        with:
+          jfrogUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          jfrogEdgeUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogEdgeToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          nexusUsername: "fake-value-as-parameter-seems-required"
+          nexusPassword: "fake-value-as-parameter-seems-required"
+          projectType: 'java'
+          envScriptPath: ''
+          javaVersion: '21'
+
+      # The schema validation test is skipped here: schema.graphql is not in git. Generated classes are committed.
+      - name: Build and publish Java SDK
+        working-directory: java
+        run: ./gradlew --console=plain build publish

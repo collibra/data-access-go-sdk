@@ -1,0 +1,17 @@
+name: Validate Java SDK
+description: >-
+  Build, lint and test the Collibra Data Access Java SDK against the current
+  working tree. Runs as inline steps (composite action) so it validates
+  uncommitted changes such as freshly regenerated GraphQL classes. Requires a
+  JDK 21 and the Collibra Gradle credentials on the runner
+  (collibra/actions/general/setup).
+
+runs:
+  using: composite
+  steps:
+    # compile, Spotless, Checkstyle, PMD, Javadoc and the unit tests. The schema
+    # validation test runs too when the schema has been fetched.
+    - name: Build
+      shell: bash
+      working-directory: java
+      run: ./gradlew --console=plain build

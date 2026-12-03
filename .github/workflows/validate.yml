@@ -28,6 +28,19 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
+      - name: Install Java and configure Collibra Gradle
+        uses: collibra/actions/general/setup@v10
+        with:
+          jfrogUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          jfrogEdgeUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogEdgeToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          nexusUsername: "fake-value-as-parameter-seems-required"
+          nexusPassword: "fake-value-as-parameter-seems-required"
+          projectType: 'java'
+          envScriptPath: ''
+          javaVersion: '21'
+
       - name: Mod Tidy
         run: go mod tidy
 
@@ -37,6 +50,9 @@ jobs:
           collibra-url: ${{ secrets.COLLIBRA_URL }}
           collibra-user: ${{ secrets.COLLIBRA_USER }}
           collibra-password: ${{ secrets.COLLIBRA_PASSWORD }}
+
+      - name: Build, lint and test (Java)
+        uses: ./.github/actions/validate-java
 
       - name: SonarQube Scan
         uses: sonarsource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703  # v5

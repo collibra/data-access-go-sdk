@@ -1,4 +1,4 @@
-.PHONY: gql fetch-schema fetch-local-schema fix-lint lint build test test-coverage
+.PHONY: gql gql-java fetch-schema fetch-local-schema fix-lint lint build test test-coverage
 
 ifeq ($(GITHUB_ACTIONS),true)
   	gotestsum := go run gotest.tools/gotestsum@latest --format github-actions --format-hide-empty-pkg --debug
@@ -10,6 +10,10 @@ gql:
 	go run github.com/Khan/genqlient internal/schema/genqlient.yaml
 	go run github.com/collibra/data-access-go-sdk/cmd/alias --input internal/schema/generated.go --output types/generated.go
 	go run github.com/collibra/data-access-go-sdk/cmd/doctags --schema internal/schema/schema.graphql --generated internal/schema/generated.go --output internal/schema/generated.go
+
+# Regenerates the Java model classes (java/sdk/src/generated) from the same schema.
+gql-java:
+	cd java && ./gradlew --console=plain :sdk:updateGeneratedSources
 
 fetch-schema:
 	@ .script/fetch-schema.sh --output internal/schema/schema.graphql --login ${COLLIBRA_USERNAME} --password ${COLLIBRA_PASSWORD} --url ${COLLIBRA_URL}

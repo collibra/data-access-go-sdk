@@ -33,6 +33,19 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
+      - name: Install Java and configure Collibra Gradle
+        uses: collibra/actions/general/setup@v10
+        with:
+          jfrogUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          jfrogEdgeUsername: ${{ secrets.JFROG_GITHUB_INTEGRATION_USERNAME }}
+          jfrogEdgeToken: ${{ secrets.JFROG_GITHUB_INTEGRATION_TOKEN }}
+          nexusUsername: "fake-value-as-parameter-seems-required"
+          nexusPassword: "fake-value-as-parameter-seems-required"
+          projectType: 'java'
+          envScriptPath: ''
+          javaVersion: '21'
+
       - name: Install Node (needed by @apollo/rover for fetch-schema)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
@@ -46,8 +59,11 @@ jobs:
           COLLIBRA_PASSWORD: ${{ secrets.COLLIBRA_PASSWORD }}
           GRAPHQL_PATH: "/query"
 
-      - name: Regenerate GraphQL code
+      - name: Regenerate GraphQL code (Go)
         run: make gql
+
+      - name: Regenerate GraphQL code (Java)
+        run: make gql-java
 
       # Skip validation + PR creation entirely when the schema didn't change.
       - name: Detect changes
@@ -73,6 +89,13 @@ jobs:
           collibra-user: ${{ secrets.COLLIBRA_USER }}
           collibra-password: ${{ secrets.COLLIBRA_PASSWORD }}
 
+      # Same gate for the Java SDK, which commits its generated classes too.
+      - name: Build, lint and test (Java)
+        id: validate-java
+        if: steps.detect.outputs.changed == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/validate-java
+
       - name: Create or update pull request
         id: cpr
         if: steps.detect.outputs.changed == 'true'
@@ -97,7 +120,11 @@ jobs:
             ```
             make fetch-schema
             make gql
+            make gql-java
             ```
+
+            `make gql` regenerates the Go code (`internal/schema/generated.go`, `types/generated.go`) and
+            `make gql-java` the Java model classes (`java/sdk/src/generated`).
 
             It is refreshed on every run, so the diff always reflects the latest schema.
           labels: |
@@ -116,9 +143,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ steps.cpr.outputs.pull-request-head-sha }}
           VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+          VALIDATION_JAVA_OUTCOME: ${{ steps.validate-java.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$VALIDATION_OUTCOME" = "success" ]; then
+          if [ "$VALIDATION_OUTCOME" = "success" ] && [ "$VALIDATION_JAVA_OUTCOME" = "success" ]; then
             state=success
             description="Build, lint and tests passed"
           else
@@ -135,7 +163,7 @@ jobs:
       # is green and the code-owner review is approved. Only when validation
       # passed, so a failing build never auto-merges.
       - name: Enable auto-merge
-        if: steps.detect.outputs.changed == 'true' && steps.validate.outcome == 'success' && steps.cpr.outputs.pull-request-number != ''
+        if: steps.detect.outputs.changed == 'true' && steps.validate.outcome == 'success' && steps.validate-java.outcome == 'success' && steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh pr merge "${{ steps.cpr.outputs.pull-request-number }}" --auto --squash --repo "${{ github.repository }}"
