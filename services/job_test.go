@@ -7,6 +7,7 @@ import (
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
+	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 	"github.com/stretchr/testify/suite"
 )
@@ -138,6 +139,27 @@ func (suite *JobServiceTestSuite) TestJobs() {
 		suite.Require().True(found, "Created job not found in the list")
 	})
 
+	suite.Run("List Jobs Page By Page", func() {
+		ctx := suite.T().Context()
+		if createdJob == nil {
+			suite.T().Skip("Skipping test as createdJob is nil")
+		}
+
+		const limit = 1
+
+		filter := services.WithJobListFilter(&schema.JobsFilter{DataSource: &suite.createdDataSource.Id})
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.Job], error) {
+				return jobClient.ListJobsPage(ctx, types.PageRequest{After: after, Limit: limit}, filter)
+			},
+			jobClient.ListJobs(ctx, filter),
+			func(job *types.Job) string { return job.Id },
+		)
+
+		suite.Contains(ids, createdJob.Id, "Created job not found in pages")
+	})
+
 	suite.Run("Add Task Event", func() {
 		ctx := suite.T().Context()
 
@@ -194,6 +216,26 @@ func (suite *JobServiceTestSuite) TestJobs() {
 		}
 
 		suite.Require().True(found, "Created task not found in the list")
+	})
+
+	suite.Run("List Tasks Of Job Page By Page", func() {
+		ctx := suite.T().Context()
+
+		if createdJob == nil || createdTask == nil {
+			suite.T().Skip("Skipping test as createdJob or createdTask is nil")
+		}
+
+		const limit = 1
+
+		taskTypes := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.Task], error) {
+				return jobClient.ListTasksOfJobPage(ctx, createdJob.Id, types.PageRequest{After: after, Limit: limit})
+			},
+			jobClient.ListTasksOfJob(ctx, createdJob.Id),
+			func(task *types.Task) string { return task.TaskType },
+		)
+
+		suite.Contains(taskTypes, createdTask.TaskType, "Created task not found in pages")
 	})
 
 	suite.Run("Add Validation Report", func() {

@@ -58,13 +58,17 @@ func WithRoleAssignmentListFilter(input *types.RoleAssignmentFilterInput) func(o
 // A channel is returned that can be used to receive the list of types.RoleAssignment
 // To close the channel ensure to cancel the context.
 func (c *RoleClient) ListRoleAssignments(ctx context.Context, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] {
-	options := RoleAssignmentListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.RoleAssignment], error) {
+		return c.ListRoleAssignmentsPage(ctx, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) { //nolint:dupl
-		output, err := schema.ListRoleAssignments(ctx, c.client, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// ListRoleAssignmentsPage returns one page of the role assignments listed by ListRoleAssignments.
+func (c *RoleClient) ListRoleAssignmentsPage(ctx context.Context, request types.PageRequest, ops ...func(*RoleAssignmentListOptions)) (types.Page[types.RoleAssignment], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) { //nolint:dupl
+		output, err := schema.ListRoleAssignments(ctx, c.client, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -83,7 +87,7 @@ func (c *RoleClient) ListRoleAssignments(ctx context.Context, ops ...func(*RoleA
 		}
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, roleAssignmentsEdgeFn)
+	return internal.FetchPage(ctx, request, loadPage, roleAssignmentsEdgeFn)
 }
 
 // ListRoleAssignmentsOnDataObject returns a list of role assignments for a given role on a given data object
@@ -92,13 +96,17 @@ func (c *RoleClient) ListRoleAssignments(ctx context.Context, ops ...func(*RoleA
 // A channel is returned that can be used to receive the list of types.RoleAssignment.
 // To close the channel ensure to cancel the context.
 func (c *RoleClient) ListRoleAssignmentsOnDataObject(ctx context.Context, objectId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] {
-	options := RoleAssignmentListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.RoleAssignment], error) {
+		return c.ListRoleAssignmentsOnDataObjectPage(ctx, objectId, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnDataObject(ctx, c.client, objectId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// ListRoleAssignmentsOnDataObjectPage returns one page of the role assignments listed by ListRoleAssignmentsOnDataObject.
+func (c *RoleClient) ListRoleAssignmentsOnDataObjectPage(ctx context.Context, objectId string, request types.PageRequest, ops ...func(*RoleAssignmentListOptions)) (types.Page[types.RoleAssignment], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
+		output, err := schema.ListRoleAssignmentsOnDataObject(ctx, c.client, objectId, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -117,7 +125,7 @@ func (c *RoleClient) ListRoleAssignmentsOnDataObject(ctx context.Context, object
 		}
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, roleAssignmentsEdgeFn)
+	return internal.FetchPage(ctx, request, loadPage, roleAssignmentsEdgeFn)
 }
 
 // ListRoleAssignmentsOnDataSource returns a list of role assignments for a given role on a given data source
@@ -125,14 +133,18 @@ func (c *RoleClient) ListRoleAssignmentsOnDataObject(ctx context.Context, object
 // A filter can be specified with WithRoleAssignmentListFilter.
 // A channel is returned that can be used to receive the list of types.RoleAssignment.
 // To close the channel ensure to cancel the context.
-func (c *RoleClient) ListRoleAssignmentsOnDataSource(ctx context.Context, dataSourceId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] { //nolint:dupl
-	options := RoleAssignmentListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+func (c *RoleClient) ListRoleAssignmentsOnDataSource(ctx context.Context, dataSourceId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] {
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.RoleAssignment], error) {
+		return c.ListRoleAssignmentsOnDataSourcePage(ctx, dataSourceId, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnDataSource(ctx, c.client, dataSourceId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// ListRoleAssignmentsOnDataSourcePage returns one page of the role assignments listed by ListRoleAssignmentsOnDataSource.
+func (c *RoleClient) ListRoleAssignmentsOnDataSourcePage(ctx context.Context, dataSourceId string, request types.PageRequest, ops ...func(*RoleAssignmentListOptions)) (types.Page[types.RoleAssignment], error) { //nolint:dupl
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
+		output, err := schema.ListRoleAssignmentsOnDataSource(ctx, c.client, dataSourceId, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -158,7 +170,7 @@ func (c *RoleClient) ListRoleAssignmentsOnDataSource(ctx context.Context, dataSo
 		}
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, roleAssignmentsEdgeFn)
+	return internal.FetchPage(ctx, request, loadPage, roleAssignmentsEdgeFn)
 }
 
 // ListRoleAssignmentsOnAccessControl returns a list of role assignments for a given role on an access control.
@@ -166,14 +178,18 @@ func (c *RoleClient) ListRoleAssignmentsOnDataSource(ctx context.Context, dataSo
 // A filter can be specified with WithRoleAssignmentListFilter.
 // A channel is returned that can be used to receive the list of types.RoleAssignment.
 // To close the channel ensure to cancel the context.
-func (c *RoleClient) ListRoleAssignmentsOnAccessControl(ctx context.Context, accessControlId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] { //nolint:dupl
-	options := RoleAssignmentListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+func (c *RoleClient) ListRoleAssignmentsOnAccessControl(ctx context.Context, accessControlId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] {
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.RoleAssignment], error) {
+		return c.ListRoleAssignmentsOnAccessControlPage(ctx, accessControlId, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnAccessControl(ctx, c.client, accessControlId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// ListRoleAssignmentsOnAccessControlPage returns one page of the role assignments listed by ListRoleAssignmentsOnAccessControl.
+func (c *RoleClient) ListRoleAssignmentsOnAccessControlPage(ctx context.Context, accessControlId string, request types.PageRequest, ops ...func(*RoleAssignmentListOptions)) (types.Page[types.RoleAssignment], error) { //nolint:dupl
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
+		output, err := schema.ListRoleAssignmentsOnAccessControl(ctx, c.client, accessControlId, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -191,7 +207,7 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControl(ctx context.Context, acc
 		}
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, roleAssignmentsEdgeFn)
+	return internal.FetchPage(ctx, request, loadPage, roleAssignmentsEdgeFn)
 }
 
 // ListRoleAssignmentsOnUser returns a list of role assignments for a given role on a given user.
@@ -200,13 +216,17 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControl(ctx context.Context, acc
 // A channel is returned that can be used to receive the list of types.RoleAssignment.
 // To close the channel ensure to cancel the context.
 func (c *RoleClient) ListRoleAssignmentsOnUser(ctx context.Context, userId string, ops ...func(*RoleAssignmentListOptions)) iter.Seq2[*types.RoleAssignment, error] {
-	options := RoleAssignmentListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.RoleAssignment], error) {
+		return c.ListRoleAssignmentsOnUserPage(ctx, userId, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
-		output, err := schema.ListRoleAssignmentsOnUser(ctx, c.client, userId, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// ListRoleAssignmentsOnUserPage returns one page of the role assignments listed by ListRoleAssignmentsOnUser.
+func (c *RoleClient) ListRoleAssignmentsOnUserPage(ctx context.Context, userId string, request types.PageRequest, ops ...func(*RoleAssignmentListOptions)) (types.Page[types.RoleAssignment], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.RoleAssignmentConnectionEdgesRoleAssignmentEdge, error) {
+		output, err := schema.ListRoleAssignmentsOnUser(ctx, c.client, userId, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -235,7 +255,7 @@ func (c *RoleClient) ListRoleAssignmentsOnUser(ctx context.Context, userId strin
 		}
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, roleAssignmentsEdgeFn)
+	return internal.FetchPage(ctx, request, loadPage, roleAssignmentsEdgeFn)
 }
 
 // UpdateRoleAssigneesOnDataObject updates a role assignment between a data object and a set of users.

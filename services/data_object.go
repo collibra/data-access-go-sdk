@@ -151,13 +151,17 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 	dataObjectID string,
 	ops ...func(*DataObjectAccessListOptions),
 ) iter.Seq2[*types.GroupedDataAccessReturnItem, error] {
-	options := DataObjectAccessListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.GroupedDataAccessReturnItem], error) {
+		return c.GetDataObjectAccessListPage(ctx, dataObjectID, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
-		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(internal.DefaultPageSize), options.filter, options.order)
+// GetDataObjectAccessListPage returns one page of the access items listed by GetDataObjectAccessList.
+func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, dataObjectID string, request types.PageRequest, ops ...func(*DataObjectAccessListOptions)) (types.Page[types.GroupedDataAccessReturnItem], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
+		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			if msg, ok := notFoundGraphQLMessage(err); ok {
 				notFoundTypename := "NotFoundError"
@@ -189,7 +193,7 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 		return cursor, &edge.Node.GroupedDataAccessReturnItem, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
 // GetUserAccessToDataObject returns the access (permissions and granting AccessControls)

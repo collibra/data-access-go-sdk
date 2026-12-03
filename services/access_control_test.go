@@ -700,6 +700,20 @@ func (suite *AccessControlServiceTestSuite) TestGetAccessControlABACWhatScope() 
 	}
 
 	suite.Require().True(found, "Expected ABAC what scope not found in access control")
+
+	suite.Run("Get Access Control ABAC What Scope Page By Page", func() {
+		const limit = 1
+
+		ids := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.DataObject], error) {
+				return accessControlClient.GetAccessControlAbacWhatScopePage(ctx, accessControl.Id, "rule1", types.PageRequest{After: after, Limit: limit})
+			},
+			accessControlClient.GetAccessControlAbacWhatScope(ctx, accessControl.Id, "rule1"),
+			func(dataObject *types.DataObject) string { return dataObject.Id },
+		)
+
+		suite.NotEmpty(ids, "Expected data objects in the ABAC what scope")
+	})
 }
 
 func (suite *AccessControlServiceTestSuite) TestDataObjectAccessList() {
@@ -764,6 +778,20 @@ func (suite *AccessControlServiceTestSuite) TestDataObjectAccessList() {
 
 		suite.Require().True(foundUser, "Expected created user %s in access list of CUSTOMER data object", createdUser.Id)
 		suite.Require().True(foundAC, "Expected created AC %s among NearestAccessControls for user %s", createdAccessControl.Id, createdUser.Id)
+	})
+
+	suite.Run("GetDataObjectAccessList Page By Page", func() {
+		const limit = 1
+
+		userIds := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.GroupedDataAccessReturnItem], error) {
+				return dataObjectClient.GetDataObjectAccessListPage(ctx, tableID, types.PageRequest{After: after, Limit: limit})
+			},
+			dataObjectClient.GetDataObjectAccessList(ctx, tableID),
+			func(item *types.GroupedDataAccessReturnItem) string { return item.User.Id },
+		)
+
+		suite.Contains(userIds, createdUser.Id, "Expected created user in pages")
 	})
 
 	suite.Run("GetUserAccessToDataObject finds granted user", func() {

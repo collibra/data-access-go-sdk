@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"strconv"
 	"testing"
 
@@ -13,14 +14,25 @@ import (
 	"github.com/collibra/data-access-go-sdk/types"
 )
 
-func TestPaginationExecutor(t *testing.T) {
-	t.Run("TestPaginationExecutor_Success", testPaginationExecutorSuccess)
-	t.Run("TestPaginationExecutor_LoadPageError", testPaginationExecutorLoadPageError)
-	t.Run("TestPaginationExecutor_EdgeFnError", testPaginationExecutorEdgeFnError)
-	t.Run("TestPaginationExecutor_ExecutorCancel", testPaginationExecutorCancel)
+// iterateLoader iterates over a loader that ignores the limit, through Iterate and FetchPage.
+func iterateLoader[T any, E any](ctx context.Context, loadPageFn func(ctx context.Context, cursor *string) (*types.PageInfo, []E, error), edgeFn EdgeMapper[T, E]) iter.Seq2[*T, error] {
+	loadPage := func(ctx context.Context, cursor *string, _ int) (*types.PageInfo, []E, error) {
+		return loadPageFn(ctx, cursor)
+	}
+
+	return Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[T], error) {
+		return FetchPage(ctx, request, loadPage, edgeFn)
+	})
 }
 
-func testPaginationExecutorSuccess(t *testing.T) {
+func TestIterateLoader(t *testing.T) {
+	t.Run("TestIterateLoader_Success", testIterateLoaderSuccess)
+	t.Run("TestIterateLoader_LoadPageError", testIterateLoaderLoadPageError)
+	t.Run("TestIterateLoader_EdgeFnError", testIterateLoaderEdgeFnError)
+	t.Run("TestIterateLoader_ExecutorCancel", testIterateLoaderCancel)
+}
+
+func testIterateLoaderSuccess(t *testing.T) {
 	ctx := context.Background()
 
 	mockLoadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []int, error) {
@@ -51,7 +63,7 @@ func testPaginationExecutorSuccess(t *testing.T) {
 		return &cursor, &item, nil
 	}
 
-	iterator := PaginationExecutor(ctx, mockLoadPageFn, mockEdgeFn)
+	iterator := iterateLoader(ctx, mockLoadPageFn, mockEdgeFn)
 
 	var items []string
 
@@ -69,7 +81,7 @@ func testPaginationExecutorSuccess(t *testing.T) {
 	assert.Equal(t, []string{"item 0", "item 1", "item 2", "item 3", "item 4", "item 5", "item 6", "item 7"}, items)
 }
 
-func testPaginationExecutorLoadPageError(t *testing.T) {
+func testIterateLoaderLoadPageError(t *testing.T) {
 	ctx := context.Background()
 	expectedErr := errors.New("loadPage error")
 	mockLoadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []int, error) {
@@ -79,7 +91,7 @@ func testPaginationExecutorLoadPageError(t *testing.T) {
 		return nil, nil, nil
 	}
 
-	iterator := PaginationExecutor(ctx, mockLoadPageFn, mockEdgeFn)
+	iterator := iterateLoader(ctx, mockLoadPageFn, mockEdgeFn)
 
 	var receivedError error
 	var itemsReceived int
@@ -99,7 +111,7 @@ func testPaginationExecutorLoadPageError(t *testing.T) {
 	assert.Equal(t, 0, itemsReceived)
 }
 
-func testPaginationExecutorEdgeFnError(t *testing.T) {
+func testIterateLoaderEdgeFnError(t *testing.T) {
 	ctx := context.Background()
 	expectedErr := errors.New("edgeFn error")
 	mockLoadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []int, error) {
@@ -111,7 +123,7 @@ func testPaginationExecutorEdgeFnError(t *testing.T) {
 		return nil, nil, expectedErr
 	}
 
-	iterator := PaginationExecutor(ctx, mockLoadPageFn, mockEdgeFn)
+	iterator := iterateLoader(ctx, mockLoadPageFn, mockEdgeFn)
 
 	var receivedError error
 	var itemsReceived int
@@ -131,7 +143,7 @@ func testPaginationExecutorEdgeFnError(t *testing.T) {
 	assert.Equal(t, 0, itemsReceived)
 }
 
-func testPaginationExecutorCancel(t *testing.T) {
+func testIterateLoaderCancel(t *testing.T) {
 	ctx := context.Background()
 
 	cancelCtx, cancelFn := context.WithCancel(ctx)
@@ -165,7 +177,7 @@ func testPaginationExecutorCancel(t *testing.T) {
 		return &cursor, &item, nil
 	}
 
-	iterator := PaginationExecutor(cancelCtx, mockLoadPageFn, mockEdgeFn)
+	iterator := iterateLoader(cancelCtx, mockLoadPageFn, mockEdgeFn)
 
 	var items []string
 	var errEncountered error
@@ -468,7 +480,7 @@ func TestIterate_StopsLoadingWhenConsumerStops(t *testing.T) {
 	assert.Len(t, requested, 1)
 }
 
-func TestPaginationExecutor_MissingCursorIsError(t *testing.T) {
+func TestIterate_MissingCursorIsError(t *testing.T) {
 	calls := 0
 	loader := func(context.Context, *string) (*types.PageInfo, []int, error) {
 		calls++
@@ -476,7 +488,7 @@ func TestPaginationExecutor_MissingCursorIsError(t *testing.T) {
 		return &types.PageInfo{HasNextPage: new(true)}, nil, nil
 	}
 
-	_, err := collect(t, PaginationExecutor(t.Context(), loader, intEdge))
+	_, err := collect(t, iterateLoader(t.Context(), loader, intEdge))
 	require.ErrorIs(t, err, types.ErrMissingPageCursor)
 	assert.Equal(t, 1, calls)
 }

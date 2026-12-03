@@ -467,13 +467,17 @@ func WithAccessControlAbacWhatScopeListSearch(search string) func(options *Acces
 // WithAccessControlAbacWhatScopeListSearch can be used to specify the search of the returned types.DataObject
 // WithAccessControlAbacWhatScopeListOrder can be used to specify the order of the returned types.DataObject
 func (a *AccessControlClient) GetAccessControlAbacWhatScope(ctx context.Context, id string, abacRule string, ops ...func(*AccessControlAbacWhatScopeListOptions)) iter.Seq2[*types.DataObject, error] {
-	options := AccessControlAbacWhatScopeListOptions{}
-	for _, op := range ops {
-		op(&options)
-	}
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.DataObject], error) {
+		return a.GetAccessControlAbacWhatScopePage(ctx, id, abacRule, request, ops...)
+	})
+}
 
-	loadPageFn := func(ctx context.Context, cursor *string) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
-		output, err := schema.ListAccessControlAbacWhatScope(ctx, a.client, id, cursor, new(internal.DefaultPageSize), options.search, abacRule, options.order)
+// GetAccessControlAbacWhatScopePage returns one page of the data objects listed by GetAccessControlAbacWhatScope.
+func (a *AccessControlClient) GetAccessControlAbacWhatScopePage(ctx context.Context, id string, abacRule string, request types.PageRequest, ops ...func(*AccessControlAbacWhatScopeListOptions)) (types.Page[types.DataObject], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.DataObjectConnectionEdgesDataObjectEdge, error) {
+		output, err := schema.ListAccessControlAbacWhatScope(ctx, a.client, id, cursor, new(limit), options.search, abacRule, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -505,5 +509,5 @@ func (a *AccessControlClient) GetAccessControlAbacWhatScope(ctx context.Context,
 		return cursor, &edge.Node.DataObject, nil
 	}
 
-	return internal.PaginationExecutor(ctx, loadPageFn, edgeFn)
+	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }

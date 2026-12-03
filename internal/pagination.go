@@ -89,17 +89,6 @@ func Iterate[T any](ctx context.Context, fetchPage func(ctx context.Context, req
 	}
 }
 
-// PaginationExecutor is for list operations without a page function yet; the others use Iterate.
-func PaginationExecutor[T any, E any](ctx context.Context, loadPageFn func(ctx context.Context, cursor *string) (*types.PageInfo, []E, error), edgeFn EdgeMapper[T, E]) iter.Seq2[*T, error] {
-	loadPage := func(ctx context.Context, cursor *string, _ int) (*types.PageInfo, []E, error) {
-		return loadPageFn(ctx, cursor)
-	}
-
-	return Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[T], error) {
-		return FetchPage(ctx, request, loadPage, edgeFn)
-	})
-}
-
 func PageSize(limit int) int {
 	if limit <= 0 {
 		return DefaultPageSize

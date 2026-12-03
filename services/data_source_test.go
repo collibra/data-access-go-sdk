@@ -206,6 +206,37 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 		suite.Equal(expectedNames, availableNames, "Data sources are not filtered by search and sorted in descending order")
 	})
 
+	suite.Run("List Data Sources Page By Page", func() {
+		// As above, a token unique to this run limits the list to the data sources created here.
+		searchToken := "PageTest" + strings.ReplaceAll(uuid.New().String(), "-", "")
+		names := []string{"Test Data Source " + searchToken + "Alpha", "Test Data Source " + searchToken + "Bravo"}
+
+		for _, name := range names {
+			dataSource := createDataSource(&suite.Suite, dataSourceClient, &schema.DataSourceInput{Name: &name})
+			suite.T().Cleanup(func() {
+				suite.NoErrorf(dataSourceClient.DeleteDataSource(ctx, dataSource.Id), "Failed to delete data source %q", name)
+			})
+		}
+
+		const limit = 1
+
+		ascending := schema.SortAsc
+		ops := []func(*services.DataSourceListOptions){
+			services.WithDataSourceListSearch(&searchToken),
+			services.WithDataSourceListOrder(schema.DataSourceOrderByInput{Name: &ascending}),
+		}
+
+		pagedNames := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.DataSource], error) {
+				return suite.dataSourceClient.ListDataSourcesPage(ctx, types.PageRequest{After: after, Limit: limit}, ops...)
+			},
+			suite.dataSourceClient.ListDataSources(ctx, ops...),
+			func(ds *types.DataSource) string { return ds.Name },
+		)
+
+		suite.Equal(names, pagedNames, "Pages should hold the searched data sources in ascending order")
+	})
+
 	suite.Run("Update Data Source", func() {
 		if createdDataSource == nil {
 			suite.T().Log("Skipping TestD_UpdateDataSource as no data sources were created")
