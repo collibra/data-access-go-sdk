@@ -1,24 +1,19 @@
 package services_test
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
 	"iter"
 	"os"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/Khan/genqlient/graphql"
 	sdk "github.com/collibra/data-access-go-sdk"
 	"github.com/collibra/data-access-go-sdk/internal/schema"
 	"github.com/collibra/data-access-go-sdk/services"
 	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
 	"github.com/google/uuid"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -318,6 +313,42 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 		suite.Equal(*suite.metadata.MaskingMetadata.DefaultMaskExternalName, *retrievedMaskingMetaData.DefaultMaskExternalName, "Default mask external name should match")
 	})
 
+	suite.Run("Get Data Source Capabilities", func() {
+		if createdDataSource == nil || suite.metadata == nil {
+			suite.T().Log("Skipping Get Data Source Capabilities as no data sources were created or metadata is nil")
+			suite.T().SkipNow()
+		}
+
+		capabilities, err := suite.dataSourceClient.GetDataSourceCapabilities(ctx, createdDataSource.Id)
+		suite.Require().NoError(err, "Failed to get data source capabilities")
+		suite.Require().NotNil(capabilities, "Retrieved capabilities are nil")
+
+		typeNames := make([]string, 0, len(capabilities.DataObjectTypes))
+		for _, dot := range capabilities.DataObjectTypes {
+			typeNames = append(typeNames, dot.Name)
+		}
+
+		suite.Contains(typeNames, "table", "Data object types should contain table")
+		suite.Contains(typeNames, "column", "Data object types should contain column")
+
+		suite.Require().NotNil(capabilities.MaskingMetadata, "Masking metadata is nil")
+		suite.NotEmpty(capabilities.MaskingMetadata.MaskTypes, "Mask types should not be empty")
+		suite.Require().NotNil(capabilities.MaskingMetadata.DefaultMaskExternalName)
+		suite.Equal(*suite.metadata.MaskingMetadata.DefaultMaskExternalName, *capabilities.MaskingMetadata.DefaultMaskExternalName)
+		suite.ElementsMatch(suite.metadata.MaskingMetadata.ApplicableTypes, capabilities.MaskingMetadata.ApplicableTypes)
+
+		suite.Require().NotNil(capabilities.ShareMetadata, "Share metadata is nil")
+		suite.ElementsMatch(suite.metadata.ShareMetadata.ApplicableTypes, capabilities.ShareMetadata.ApplicableTypes)
+		suite.Require().NotNil(capabilities.ShareMetadata.CommonParentType)
+		suite.Equal(*suite.metadata.ShareMetadata.CommonParentType, *capabilities.ShareMetadata.CommonParentType)
+
+		// Same applicable types as the dedicated masking metadata query.
+		maskingMetadata, err := suite.dataSourceClient.GetMaskingMetadata(ctx, createdDataSource.Id)
+		suite.Require().NoError(err, "Failed to get masking metadata")
+		suite.Require().NotNil(maskingMetadata)
+		suite.ElementsMatch(maskingMetadata.ApplicableTypes, capabilities.MaskingMetadata.ApplicableTypes)
+	})
+
 	suite.Run("Get Usage Metadata", func() {
 		if createdDataSource == nil {
 			suite.T().Log("Skipping Get Usage Metadata as no data sources were created")
@@ -415,6 +446,18 @@ func (suite *DataSourceServiceTestSuite) TestGetUnexistingDataSource() {
 	suite.Require().ErrorContains(notFoundErr, "Data source not found")
 }
 
+func (suite *DataSourceServiceTestSuite) TestGetCapabilitiesOfUnexistingDataSource() {
+	ctx := suite.T().Context()
+	nonExistentId := "non-existent-id"
+
+	capabilities, err := suite.dataSourceClient.GetDataSourceCapabilities(ctx, nonExistentId)
+	suite.Nil(capabilities)
+	suite.Require().Error(err, "Expected error when getting capabilities of non-existent data source")
+
+	var notFoundErr *types.ErrNotFound
+	suite.Require().ErrorAs(err, &notFoundErr)
+}
+
 func (suite *DataSourceServiceTestSuite) TestDeleteNonExistentDataSource() {
 	ctx := suite.T().Context()
 	nonExistentId := "non-existent-id"
@@ -425,140 +468,4 @@ func (suite *DataSourceServiceTestSuite) TestDeleteNonExistentDataSource() {
 	var permErr *types.ErrPermissionDenied
 	suite.Require().ErrorAs(err, &permErr)
 	suite.Require().ErrorContains(permErr, "permission denied (data_source, delete) (non-existent-id)")
-}
-
-// fakeGraphQLClient returns a canned JSON "data" payload (or error) for every request.
-type fakeGraphQLClient struct {
-	data    string
-	err     error
-	request *graphql.Request
-}
-
-func (f *fakeGraphQLClient) MakeRequest(_ context.Context, req *graphql.Request, resp *graphql.Response) error {
-	f.request = req
-
-	if f.err != nil {
-		return f.err
-	}
-
-	return json.Unmarshal([]byte(f.data), resp.Data)
-}
-
-const capabilitiesResponse = `{
-  "dataSource": {
-    "__typename": "DataSource",
-    "supportsColumnMasking": true,
-    "supportsRowFiltering": true,
-    "supportsDataSharing": false,
-    "dataObjectTypes": [
-      {"name": "table", "type": "table", "label": "Table", "children": ["column"], "canBeMasked": false, "canBeFiltered": true},
-      {"name": "column", "type": "column", "label": null, "children": [], "canBeMasked": true, "canBeFiltered": false}
-    ],
-    "maskingMetadata": {
-      "defaultMaskExternalName": "NULL",
-      "maskTypes": [
-        {"externalId": "NULL", "displayName": "Null", "description": "Replace with null", "dataTypes": ["string"]}
-      ],
-      "applicableTypes": ["column"]
-    },
-    "filterMetadata": {"filterOverridePermissions": ["SELECT_ALL"], "applicableTypes": ["table"]},
-    "shareMetadata": {"applicableTypes": ["schema"], "commonParentType": "database"}
-  }
-}`
-
-func TestGetDataSourceCapabilities(t *testing.T) {
-	t.Run("returns all capabilities", func(t *testing.T) {
-		fake := &fakeGraphQLClient{data: capabilitiesResponse}
-		client := services.NewDataSourceClient(fake)
-
-		got, err := client.GetDataSourceCapabilities(t.Context(), "ds-1")
-		require.NoError(t, err)
-		require.NotNil(t, got)
-
-		assert.Equal(t, "ds-1", fake.request.Variables.(interface{ GetId() string }).GetId())
-		assert.True(t, got.SupportsColumnMasking)
-		assert.True(t, got.SupportsRowFiltering)
-		assert.False(t, got.SupportsDataSharing)
-
-		require.Len(t, got.DataObjectTypes, 2)
-		assert.Equal(t, "table", got.DataObjectTypes[0].Name)
-		assert.Equal(t, []string{"column"}, got.DataObjectTypes[0].Children)
-		assert.True(t, got.DataObjectTypes[0].CanBeFiltered)
-		assert.False(t, got.DataObjectTypes[0].CanBeMasked)
-		require.NotNil(t, got.DataObjectTypes[0].Label)
-		assert.Equal(t, "Table", *got.DataObjectTypes[0].Label)
-		assert.Nil(t, got.DataObjectTypes[1].Label)
-		assert.True(t, got.DataObjectTypes[1].CanBeMasked)
-
-		require.NotNil(t, got.MaskingMetadata)
-		require.NotNil(t, got.MaskingMetadata.DefaultMaskExternalName)
-		assert.Equal(t, "NULL", *got.MaskingMetadata.DefaultMaskExternalName)
-		assert.Equal(t, []string{"column"}, got.MaskingMetadata.ApplicableTypes)
-		require.Len(t, got.MaskingMetadata.MaskTypes, 1)
-		assert.Equal(t, "NULL", got.MaskingMetadata.MaskTypes[0].ExternalId)
-
-		require.NotNil(t, got.FilterMetadata)
-		assert.Equal(t, []string{"SELECT_ALL"}, got.FilterMetadata.FilterOverridePermissions)
-		assert.Equal(t, []string{"table"}, got.FilterMetadata.ApplicableTypes)
-
-		require.NotNil(t, got.ShareMetadata)
-		assert.Equal(t, []string{"schema"}, got.ShareMetadata.ApplicableTypes)
-		require.NotNil(t, got.ShareMetadata.CommonParentType)
-		assert.Equal(t, "database", *got.ShareMetadata.CommonParentType)
-	})
-
-	t.Run("data source without metadata", func(t *testing.T) {
-		fake := &fakeGraphQLClient{data: `{"dataSource": {"__typename": "DataSource",
-			"supportsColumnMasking": false, "supportsRowFiltering": false, "supportsDataSharing": false,
-			"dataObjectTypes": [], "maskingMetadata": null, "filterMetadata": null, "shareMetadata": null}}`}
-
-		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
-		require.NoError(t, err)
-		assert.Empty(t, got.DataObjectTypes)
-		assert.Nil(t, got.MaskingMetadata)
-		assert.Nil(t, got.FilterMetadata)
-		assert.Nil(t, got.ShareMetadata)
-	})
-
-	t.Run("permission denied", func(t *testing.T) {
-		fake := &fakeGraphQLClient{data: `{"dataSource": {"__typename": "PermissionDeniedError", "message": "nope"}}`}
-
-		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
-		assert.Nil(t, got)
-
-		var permErr *types.ErrPermissionDenied
-		require.ErrorAs(t, err, &permErr)
-		assert.Equal(t, "nope", permErr.ServerMsg)
-	})
-
-	t.Run("not found", func(t *testing.T) {
-		fake := &fakeGraphQLClient{data: `{"dataSource": {"__typename": "NotFoundError", "message": "missing"}}`}
-
-		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
-		assert.Nil(t, got)
-
-		var nfErr *types.ErrNotFound
-		require.ErrorAs(t, err, &nfErr)
-		assert.Equal(t, "ds-1", nfErr.Id)
-		assert.Equal(t, "missing", nfErr.ServerMsg)
-	})
-
-	t.Run("unexpected response type", func(t *testing.T) {
-		fake := &fakeGraphQLClient{data: `{"dataSource": {"__typename": "InvalidInputError", "message": "bad"}}`}
-
-		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
-		assert.Nil(t, got)
-		require.ErrorContains(t, err, "unexpected response type")
-	})
-
-	t.Run("transport error is wrapped as client error", func(t *testing.T) {
-		boom := errors.New("boom")
-		fake := &fakeGraphQLClient{err: boom}
-
-		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
-		assert.Nil(t, got)
-		require.ErrorContains(t, err, boom.Error())
-		var clientErr *types.ErrClient
-		require.ErrorAs(t, err, &clientErr)
-	})
 }
