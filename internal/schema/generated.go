@@ -1104,6 +1104,8 @@ type AccessControlFilterInput struct {
 	Actions []AccessControlAction `json:"actions,omitempty" doc:"The actions the access controls should have."`
 	// The states the access controls should be in.
 	States []AccessControlState `json:"states,omitempty" doc:"The states the access controls should be in."`
+	// The sync statuses the access controls should have, as returned by `AccessControl.syncStatus`. Only `Synced`, `OutOfSync`, `Failed` and `NotConnected` can occur for an access control; the other values match nothing.
+	SyncStatuses []SyncStatus `json:"syncStatuses,omitempty" doc:"The sync statuses the access controls should have, as returned by 'AccessControl.syncStatus'. Only 'Synced', 'OutOfSync', 'Failed' and 'NotConnected' can occur for an access control; the other values match nothing."`
 	// The grant categories the access control should be in.
 	Categories []string `json:"categories,omitempty" doc:"The grant categories the access control should be in."`
 	// To filter on only internal or external access controls.
@@ -1152,6 +1154,9 @@ func (v *AccessControlFilterInput) GetActions() []AccessControlAction { return v
 
 // GetStates returns AccessControlFilterInput.States, and is useful for accessing the field via an interface.
 func (v *AccessControlFilterInput) GetStates() []AccessControlState { return v.States }
+
+// GetSyncStatuses returns AccessControlFilterInput.SyncStatuses, and is useful for accessing the field via an interface.
+func (v *AccessControlFilterInput) GetSyncStatuses() []SyncStatus { return v.SyncStatuses }
 
 // GetCategories returns AccessControlFilterInput.Categories, and is useful for accessing the field via an interface.
 func (v *AccessControlFilterInput) GetCategories() []string { return v.Categories }
@@ -16934,6 +16939,8 @@ type ExportFlowOptions struct {
 	OnlyOutOfSync *bool `json:"onlyOutOfSync,omitempty"`
 	// The access control actions of which the exporting connector understands diff-based WHO exports: who then only holds the beneficiaries to add. Grant also covers grant variations and delegated roles, and Filter covers its rules. A connector that lists an action must keep its own state for rebuilding such an object. Unset or empty means none.
 	DiffExportActions []AccessControlAction `json:"diffExportActions,omitempty" doc:"The access control actions of which the exporting connector understands diff-based WHO exports: who then only holds the beneficiaries to add. Grant also covers grant variations and delegated roles, and Filter covers its rules. A connector that lists an action must keep its own state for rebuilding such an object. Unset or empty means none."`
+	// The actions for which the connector accepts a WHAT diff: what and deleteWhat then only list the changed data objects. Only Grant, which covers grant variations and delegated roles, and Share apply. A connector that lists an action must keep each access control's WHAT state. Unset or empty means none.
+	WhatDiffExportActions []AccessControlAction `json:"whatDiffExportActions,omitempty" doc:"The actions for which the connector accepts a WHAT diff: what and deleteWhat then only list the changed data objects. Only Grant, which covers grant variations and delegated roles, and Share apply. A connector that lists an action must keep each access control's WHAT state. Unset or empty means none."`
 }
 
 // GetOnlyOutOfSync returns ExportFlowOptions.OnlyOutOfSync, and is useful for accessing the field via an interface.
@@ -16941,6 +16948,11 @@ func (v *ExportFlowOptions) GetOnlyOutOfSync() *bool { return v.OnlyOutOfSync }
 
 // GetDiffExportActions returns ExportFlowOptions.DiffExportActions, and is useful for accessing the field via an interface.
 func (v *ExportFlowOptions) GetDiffExportActions() []AccessControlAction { return v.DiffExportActions }
+
+// GetWhatDiffExportActions returns ExportFlowOptions.WhatDiffExportActions, and is useful for accessing the field via an interface.
+func (v *ExportFlowOptions) GetWhatDiffExportActions() []AccessControlAction {
+	return v.WhatDiffExportActions
+}
 
 type ExportMode string
 
