@@ -29,6 +29,32 @@ fragment MaskingMetadata on MaskingMetadata {
     maskTypes {
         ... MaskType
     }
+    applicableTypes
+}
+
+fragment DataSourceCapabilities on DataSource {
+    supportsColumnMasking
+    supportsRowFiltering
+    supportsDataSharing
+    dataObjectTypes {
+        name
+        type
+        label
+        children
+        canBeMasked
+        canBeFiltered
+    }
+    maskingMetadata {
+        ... MaskingMetadata
+    }
+    filterMetadata {
+        filterOverridePermissions
+        applicableTypes
+    }
+    shareMetadata {
+        applicableTypes
+        commonParentType
+    }
 }
 
 fragment DataSourceConnection on DataSourceConnection {
@@ -76,6 +102,14 @@ query DataSourceMaskInformation($id: ID!) {
                 ...MaskingMetadata
             }
         }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetDataSourceCapabilities($id: ID!) {
+    dataSource(id: $id) {
+        ... DataSourceCapabilities
         ... PermissionDeniedError
         ... NotFoundError
     }

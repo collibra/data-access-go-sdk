@@ -10550,6 +10550,205 @@ func (v *DataSource) __premarshalJSON() (*__premarshalDataSource, error) {
 	return &retval, nil
 }
 
+// DataSourceCapabilities includes the GraphQL fields of DataSource requested by the fragment DataSourceCapabilities.
+// The GraphQL type's documentation follows.
+//
+// Represents a data source in Collibra Data Access.
+type DataSourceCapabilities struct {
+	// If true, this data source supports column masking. This is set by the connector during a sync.
+	SupportsColumnMasking bool `json:"supportsColumnMasking"`
+	// If true, this data source supports row-level filtering. This is set by the connector during a sync.
+	SupportsRowFiltering bool `json:"supportsRowFiltering"`
+	SupportsDataSharing  bool `json:"supportsDataSharing"`
+	// The list of data object types that are available in this data source. This is set by the connector during a sync.
+	DataObjectTypes []DataSourceCapabilitiesDataObjectTypesDataObjectType `json:"dataObjectTypes"`
+	// Contains meta data about how column masking works in this data source.
+	MaskingMetadata *DataSourceCapabilitiesMaskingMetadata `json:"maskingMetadata"`
+	// Contains meta data about how row-level filtering works in this data source.
+	FilterMetadata *DataSourceCapabilitiesFilterMetadata `json:"filterMetadata"`
+	ShareMetadata  *DataSourceCapabilitiesShareMetadata  `json:"shareMetadata"`
+}
+
+// GetSupportsColumnMasking returns DataSourceCapabilities.SupportsColumnMasking, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetSupportsColumnMasking() bool { return v.SupportsColumnMasking }
+
+// GetSupportsRowFiltering returns DataSourceCapabilities.SupportsRowFiltering, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetSupportsRowFiltering() bool { return v.SupportsRowFiltering }
+
+// GetSupportsDataSharing returns DataSourceCapabilities.SupportsDataSharing, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetSupportsDataSharing() bool { return v.SupportsDataSharing }
+
+// GetDataObjectTypes returns DataSourceCapabilities.DataObjectTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetDataObjectTypes() []DataSourceCapabilitiesDataObjectTypesDataObjectType {
+	return v.DataObjectTypes
+}
+
+// GetMaskingMetadata returns DataSourceCapabilities.MaskingMetadata, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetMaskingMetadata() *DataSourceCapabilitiesMaskingMetadata {
+	return v.MaskingMetadata
+}
+
+// GetFilterMetadata returns DataSourceCapabilities.FilterMetadata, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetFilterMetadata() *DataSourceCapabilitiesFilterMetadata {
+	return v.FilterMetadata
+}
+
+// GetShareMetadata returns DataSourceCapabilities.ShareMetadata, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilities) GetShareMetadata() *DataSourceCapabilitiesShareMetadata {
+	return v.ShareMetadata
+}
+
+// DataSourceCapabilitiesDataObjectTypesDataObjectType includes the requested fields of the GraphQL type DataObjectType.
+// The GraphQL type's documentation follows.
+//
+// Describes a data object type (e.g. table, schema, column, folder, file ...).
+type DataSourceCapabilitiesDataObjectTypesDataObjectType struct {
+	// The unique name of the data object type within the data source.
+	Name string `json:"name"`
+	// The name of the type of the data object type. This is used to group similar data object types in the same table in the user interface. For example, `external-table`, `table` and `special-table` could all have type `table`.
+	Type string `json:"type"`
+	// The display label for this data object type.
+	Label *string `json:"label"`
+	// The data object types that can be a child of this data object type (referenced by the `name` field).
+	Children []string `json:"children"`
+	// If true, the data object type can be used as what item of a mask
+	CanBeMasked bool `json:"canBeMasked"`
+	// If true, the data object type can be used as what item of a filter
+	CanBeFiltered bool `json:"canBeFiltered"`
+}
+
+// GetName returns DataSourceCapabilitiesDataObjectTypesDataObjectType.Name, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetName() string { return v.Name }
+
+// GetType returns DataSourceCapabilitiesDataObjectTypesDataObjectType.Type, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetType() string { return v.Type }
+
+// GetLabel returns DataSourceCapabilitiesDataObjectTypesDataObjectType.Label, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetLabel() *string { return v.Label }
+
+// GetChildren returns DataSourceCapabilitiesDataObjectTypesDataObjectType.Children, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetChildren() []string {
+	return v.Children
+}
+
+// GetCanBeMasked returns DataSourceCapabilitiesDataObjectTypesDataObjectType.CanBeMasked, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetCanBeMasked() bool {
+	return v.CanBeMasked
+}
+
+// GetCanBeFiltered returns DataSourceCapabilitiesDataObjectTypesDataObjectType.CanBeFiltered, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesDataObjectTypesDataObjectType) GetCanBeFiltered() bool {
+	return v.CanBeFiltered
+}
+
+// DataSourceCapabilitiesFilterMetadata includes the requested fields of the GraphQL type FilterMetadata.
+// The GraphQL type's documentation follows.
+//
+// The meta data about how row-level filtering works in the data source.
+type DataSourceCapabilitiesFilterMetadata struct {
+	// The permissions that allow a user to see all rows.
+	FilterOverridePermissions []string `json:"filterOverridePermissions"`
+	// The data object types on which row-level filtering is applicable.
+	ApplicableTypes []string `json:"applicableTypes"`
+}
+
+// GetFilterOverridePermissions returns DataSourceCapabilitiesFilterMetadata.FilterOverridePermissions, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesFilterMetadata) GetFilterOverridePermissions() []string {
+	return v.FilterOverridePermissions
+}
+
+// GetApplicableTypes returns DataSourceCapabilitiesFilterMetadata.ApplicableTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesFilterMetadata) GetApplicableTypes() []string {
+	return v.ApplicableTypes
+}
+
+// DataSourceCapabilitiesMaskingMetadata includes the requested fields of the GraphQL type MaskingMetadata.
+// The GraphQL type's documentation follows.
+//
+// The meta data about how column masking works in the data source.
+type DataSourceCapabilitiesMaskingMetadata struct {
+	MaskingMetadata `json:"-"`
+}
+
+// GetDefaultMaskExternalName returns DataSourceCapabilitiesMaskingMetadata.DefaultMaskExternalName, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesMaskingMetadata) GetDefaultMaskExternalName() *string {
+	return v.MaskingMetadata.DefaultMaskExternalName
+}
+
+// GetMaskTypes returns DataSourceCapabilitiesMaskingMetadata.MaskTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesMaskingMetadata) GetMaskTypes() []MaskingMetadataMaskTypesMaskType {
+	return v.MaskingMetadata.MaskTypes
+}
+
+// GetApplicableTypes returns DataSourceCapabilitiesMaskingMetadata.ApplicableTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesMaskingMetadata) GetApplicableTypes() []string {
+	return v.MaskingMetadata.ApplicableTypes
+}
+
+func (v *DataSourceCapabilitiesMaskingMetadata) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DataSourceCapabilitiesMaskingMetadata
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DataSourceCapabilitiesMaskingMetadata = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.MaskingMetadata)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalDataSourceCapabilitiesMaskingMetadata struct {
+	DefaultMaskExternalName *string `json:"defaultMaskExternalName"`
+
+	MaskTypes []MaskingMetadataMaskTypesMaskType `json:"maskTypes"`
+
+	ApplicableTypes []string `json:"applicableTypes"`
+}
+
+func (v *DataSourceCapabilitiesMaskingMetadata) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DataSourceCapabilitiesMaskingMetadata) __premarshalJSON() (*__premarshalDataSourceCapabilitiesMaskingMetadata, error) {
+	var retval __premarshalDataSourceCapabilitiesMaskingMetadata
+
+	retval.DefaultMaskExternalName = v.MaskingMetadata.DefaultMaskExternalName
+	retval.MaskTypes = v.MaskingMetadata.MaskTypes
+	retval.ApplicableTypes = v.MaskingMetadata.ApplicableTypes
+	return &retval, nil
+}
+
+// DataSourceCapabilitiesShareMetadata includes the requested fields of the GraphQL type ShareMetadata.
+type DataSourceCapabilitiesShareMetadata struct {
+	ApplicableTypes  []string `json:"applicableTypes"`
+	CommonParentType *string  `json:"commonParentType"`
+}
+
+// GetApplicableTypes returns DataSourceCapabilitiesShareMetadata.ApplicableTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesShareMetadata) GetApplicableTypes() []string { return v.ApplicableTypes }
+
+// GetCommonParentType returns DataSourceCapabilitiesShareMetadata.CommonParentType, and is useful for accessing the field via an interface.
+func (v *DataSourceCapabilitiesShareMetadata) GetCommonParentType() *string {
+	return v.CommonParentType
+}
+
 // DataSourceConnection includes the GraphQL fields of DataSourceConnection requested by the fragment DataSourceConnection.
 // The GraphQL type's documentation follows.
 //
@@ -11528,6 +11727,11 @@ func (v *DataSourceMaskInformationDataSourceMaskingMetadata) GetMaskTypes() []Ma
 	return v.MaskingMetadata.MaskTypes
 }
 
+// GetApplicableTypes returns DataSourceMaskInformationDataSourceMaskingMetadata.ApplicableTypes, and is useful for accessing the field via an interface.
+func (v *DataSourceMaskInformationDataSourceMaskingMetadata) GetApplicableTypes() []string {
+	return v.MaskingMetadata.ApplicableTypes
+}
+
 func (v *DataSourceMaskInformationDataSourceMaskingMetadata) UnmarshalJSON(b []byte) error {
 
 	if string(b) == "null" {
@@ -11557,6 +11761,8 @@ type __premarshalDataSourceMaskInformationDataSourceMaskingMetadata struct {
 	DefaultMaskExternalName *string `json:"defaultMaskExternalName"`
 
 	MaskTypes []MaskingMetadataMaskTypesMaskType `json:"maskTypes"`
+
+	ApplicableTypes []string `json:"applicableTypes"`
 }
 
 func (v *DataSourceMaskInformationDataSourceMaskingMetadata) MarshalJSON() ([]byte, error) {
@@ -11572,6 +11778,7 @@ func (v *DataSourceMaskInformationDataSourceMaskingMetadata) __premarshalJSON() 
 
 	retval.DefaultMaskExternalName = v.MaskingMetadata.DefaultMaskExternalName
 	retval.MaskTypes = v.MaskingMetadata.MaskTypes
+	retval.ApplicableTypes = v.MaskingMetadata.ApplicableTypes
 	return &retval, nil
 }
 
@@ -21849,6 +22056,475 @@ type GetDataObjectResponse struct {
 
 // GetDataObject returns GetDataObjectResponse.DataObject, and is useful for accessing the field via an interface.
 func (v *GetDataObjectResponse) GetDataObject() GetDataObjectDataObject { return v.DataObject }
+
+// GetDataSourceCapabilitiesDataSource includes the requested fields of the GraphQL type DataSource.
+// The GraphQL type's documentation follows.
+//
+// Represents a data source in Collibra Data Access.
+type GetDataSourceCapabilitiesDataSource struct {
+	Typename               *string `json:"__typename"`
+	DataSourceCapabilities `json:"-"`
+}
+
+// GetTypename returns GetDataSourceCapabilitiesDataSource.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetTypename() *string { return v.Typename }
+
+// GetSupportsColumnMasking returns GetDataSourceCapabilitiesDataSource.SupportsColumnMasking, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetSupportsColumnMasking() bool {
+	return v.DataSourceCapabilities.SupportsColumnMasking
+}
+
+// GetSupportsRowFiltering returns GetDataSourceCapabilitiesDataSource.SupportsRowFiltering, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetSupportsRowFiltering() bool {
+	return v.DataSourceCapabilities.SupportsRowFiltering
+}
+
+// GetSupportsDataSharing returns GetDataSourceCapabilitiesDataSource.SupportsDataSharing, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetSupportsDataSharing() bool {
+	return v.DataSourceCapabilities.SupportsDataSharing
+}
+
+// GetDataObjectTypes returns GetDataSourceCapabilitiesDataSource.DataObjectTypes, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetDataObjectTypes() []DataSourceCapabilitiesDataObjectTypesDataObjectType {
+	return v.DataSourceCapabilities.DataObjectTypes
+}
+
+// GetMaskingMetadata returns GetDataSourceCapabilitiesDataSource.MaskingMetadata, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetMaskingMetadata() *DataSourceCapabilitiesMaskingMetadata {
+	return v.DataSourceCapabilities.MaskingMetadata
+}
+
+// GetFilterMetadata returns GetDataSourceCapabilitiesDataSource.FilterMetadata, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetFilterMetadata() *DataSourceCapabilitiesFilterMetadata {
+	return v.DataSourceCapabilities.FilterMetadata
+}
+
+// GetShareMetadata returns GetDataSourceCapabilitiesDataSource.ShareMetadata, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSource) GetShareMetadata() *DataSourceCapabilitiesShareMetadata {
+	return v.DataSourceCapabilities.ShareMetadata
+}
+
+func (v *GetDataSourceCapabilitiesDataSource) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataSourceCapabilitiesDataSource
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataSourceCapabilitiesDataSource = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.DataSourceCapabilities)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataSourceCapabilitiesDataSource struct {
+	Typename *string `json:"__typename"`
+
+	SupportsColumnMasking bool `json:"supportsColumnMasking"`
+
+	SupportsRowFiltering bool `json:"supportsRowFiltering"`
+
+	SupportsDataSharing bool `json:"supportsDataSharing"`
+
+	DataObjectTypes []DataSourceCapabilitiesDataObjectTypesDataObjectType `json:"dataObjectTypes"`
+
+	MaskingMetadata *DataSourceCapabilitiesMaskingMetadata `json:"maskingMetadata"`
+
+	FilterMetadata *DataSourceCapabilitiesFilterMetadata `json:"filterMetadata"`
+
+	ShareMetadata *DataSourceCapabilitiesShareMetadata `json:"shareMetadata"`
+}
+
+func (v *GetDataSourceCapabilitiesDataSource) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataSourceCapabilitiesDataSource) __premarshalJSON() (*__premarshalGetDataSourceCapabilitiesDataSource, error) {
+	var retval __premarshalGetDataSourceCapabilitiesDataSource
+
+	retval.Typename = v.Typename
+	retval.SupportsColumnMasking = v.DataSourceCapabilities.SupportsColumnMasking
+	retval.SupportsRowFiltering = v.DataSourceCapabilities.SupportsRowFiltering
+	retval.SupportsDataSharing = v.DataSourceCapabilities.SupportsDataSharing
+	retval.DataObjectTypes = v.DataSourceCapabilities.DataObjectTypes
+	retval.MaskingMetadata = v.DataSourceCapabilities.MaskingMetadata
+	retval.FilterMetadata = v.DataSourceCapabilities.FilterMetadata
+	retval.ShareMetadata = v.DataSourceCapabilities.ShareMetadata
+	return &retval, nil
+}
+
+// GetDataSourceCapabilitiesDataSourceAlreadyExistsError includes the requested fields of the GraphQL type AlreadyExistsError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user tries to create a resource that already exists.
+type GetDataSourceCapabilitiesDataSourceAlreadyExistsError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns GetDataSourceCapabilitiesDataSourceAlreadyExistsError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourceAlreadyExistsError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetDataSourceCapabilitiesDataSourceDataSourceResult includes the requested fields of the GraphQL interface DataSourceResult.
+//
+// GetDataSourceCapabilitiesDataSourceDataSourceResult is implemented by the following types:
+// GetDataSourceCapabilitiesDataSourceAlreadyExistsError
+// GetDataSourceCapabilitiesDataSource
+// GetDataSourceCapabilitiesDataSourceInvalidInputError
+// GetDataSourceCapabilitiesDataSourceNotFoundError
+// GetDataSourceCapabilitiesDataSourcePermissionDeniedError
+type GetDataSourceCapabilitiesDataSourceDataSourceResult interface {
+	implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetDataSourceCapabilitiesDataSourceAlreadyExistsError) implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult() {
+}
+func (v *GetDataSourceCapabilitiesDataSource) implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult() {
+}
+func (v *GetDataSourceCapabilitiesDataSourceInvalidInputError) implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult() {
+}
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult() {
+}
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) implementsGraphQLInterfaceGetDataSourceCapabilitiesDataSourceDataSourceResult() {
+}
+
+func __unmarshalGetDataSourceCapabilitiesDataSourceDataSourceResult(b []byte, v *GetDataSourceCapabilitiesDataSourceDataSourceResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AlreadyExistsError":
+		*v = new(GetDataSourceCapabilitiesDataSourceAlreadyExistsError)
+		return json.Unmarshal(b, *v)
+	case "DataSource":
+		*v = new(GetDataSourceCapabilitiesDataSource)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetDataSourceCapabilitiesDataSourceInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetDataSourceCapabilitiesDataSourceNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetDataSourceCapabilitiesDataSourcePermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing DataSourceResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetDataSourceCapabilitiesDataSourceDataSourceResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetDataSourceCapabilitiesDataSourceDataSourceResult(v *GetDataSourceCapabilitiesDataSourceDataSourceResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetDataSourceCapabilitiesDataSourceAlreadyExistsError:
+		typename = "AlreadyExistsError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetDataSourceCapabilitiesDataSourceAlreadyExistsError
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetDataSourceCapabilitiesDataSource:
+		typename = "DataSource"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataSourceCapabilitiesDataSource
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetDataSourceCapabilitiesDataSourceInvalidInputError:
+		typename = "InvalidInputError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetDataSourceCapabilitiesDataSourceInvalidInputError
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetDataSourceCapabilitiesDataSourceNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataSourceCapabilitiesDataSourceNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetDataSourceCapabilitiesDataSourcePermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataSourceCapabilitiesDataSourcePermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetDataSourceCapabilitiesDataSourceDataSourceResult: "%T"`, v)
+	}
+}
+
+// GetDataSourceCapabilitiesDataSourceInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetDataSourceCapabilitiesDataSourceInvalidInputError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns GetDataSourceCapabilitiesDataSourceInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourceInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetDataSourceCapabilitiesDataSourceNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetDataSourceCapabilitiesDataSourceNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetDataSourceCapabilitiesDataSourceNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetDataSourceCapabilitiesDataSourceNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataSourceCapabilitiesDataSourceNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataSourceCapabilitiesDataSourceNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataSourceCapabilitiesDataSourceNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataSourceCapabilitiesDataSourceNotFoundError) __premarshalJSON() (*__premarshalGetDataSourceCapabilitiesDataSourceNotFoundError, error) {
+	var retval __premarshalGetDataSourceCapabilitiesDataSourceNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetDataSourceCapabilitiesDataSourcePermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetDataSourceCapabilitiesDataSourcePermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetDataSourceCapabilitiesDataSourcePermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetDataSourceCapabilitiesDataSourcePermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataSourceCapabilitiesDataSourcePermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataSourceCapabilitiesDataSourcePermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataSourceCapabilitiesDataSourcePermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataSourceCapabilitiesDataSourcePermissionDeniedError) __premarshalJSON() (*__premarshalGetDataSourceCapabilitiesDataSourcePermissionDeniedError, error) {
+	var retval __premarshalGetDataSourceCapabilitiesDataSourcePermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetDataSourceCapabilitiesResponse is returned by GetDataSourceCapabilities on success.
+type GetDataSourceCapabilitiesResponse struct {
+	// Retrieves a single data source by its ID.
+	DataSource GetDataSourceCapabilitiesDataSourceDataSourceResult `json:"-"`
+}
+
+// GetDataSource returns GetDataSourceCapabilitiesResponse.DataSource, and is useful for accessing the field via an interface.
+func (v *GetDataSourceCapabilitiesResponse) GetDataSource() GetDataSourceCapabilitiesDataSourceDataSourceResult {
+	return v.DataSource
+}
+
+func (v *GetDataSourceCapabilitiesResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataSourceCapabilitiesResponse
+		DataSource json.RawMessage `json:"dataSource"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataSourceCapabilitiesResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.DataSource
+		src := firstPass.DataSource
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetDataSourceCapabilitiesDataSourceDataSourceResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetDataSourceCapabilitiesResponse.DataSource: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetDataSourceCapabilitiesResponse struct {
+	DataSource json.RawMessage `json:"dataSource"`
+}
+
+func (v *GetDataSourceCapabilitiesResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataSourceCapabilitiesResponse) __premarshalJSON() (*__premarshalGetDataSourceCapabilitiesResponse, error) {
+	var retval __premarshalGetDataSourceCapabilitiesResponse
+
+	{
+
+		dst := &retval.DataSource
+		src := v.DataSource
+		var err error
+		*dst, err = __marshalGetDataSourceCapabilitiesDataSourceDataSourceResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetDataSourceCapabilitiesResponse.DataSource: %w", err)
+		}
+	}
+	return &retval, nil
+}
 
 // GetDataSourceDataSource includes the requested fields of the GraphQL type DataSource.
 // The GraphQL type's documentation follows.
@@ -33970,6 +34646,8 @@ type MaskingMetadata struct {
 	DefaultMaskExternalName *string `json:"defaultMaskExternalName" doc:"The default mask type."`
 	// The available masking types the data source supports.
 	MaskTypes []MaskingMetadataMaskTypesMaskType `json:"maskTypes" doc:"The available masking types the data source supports."`
+	// The data object types on which column masking is applicable.
+	ApplicableTypes []string `json:"applicableTypes" doc:"The data object types on which column masking is applicable."`
 }
 
 // GetDefaultMaskExternalName returns MaskingMetadata.DefaultMaskExternalName, and is useful for accessing the field via an interface.
@@ -33977,6 +34655,9 @@ func (v *MaskingMetadata) GetDefaultMaskExternalName() *string { return v.Defaul
 
 // GetMaskTypes returns MaskingMetadata.MaskTypes, and is useful for accessing the field via an interface.
 func (v *MaskingMetadata) GetMaskTypes() []MaskingMetadataMaskTypesMaskType { return v.MaskTypes }
+
+// GetApplicableTypes returns MaskingMetadata.ApplicableTypes, and is useful for accessing the field via an interface.
+func (v *MaskingMetadata) GetApplicableTypes() []string { return v.ApplicableTypes }
 
 type MaskingMetadataInput struct {
 	MaskTypes               []MaskTypeInput `json:"maskTypes,omitempty"`
@@ -47715,6 +48396,14 @@ type __GetDataObjectInput struct {
 // GetDataObjectId returns __GetDataObjectInput.DataObjectId, and is useful for accessing the field via an interface.
 func (v *__GetDataObjectInput) GetDataObjectId() string { return v.DataObjectId }
 
+// __GetDataSourceCapabilitiesInput is used internally by genqlient
+type __GetDataSourceCapabilitiesInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __GetDataSourceCapabilitiesInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetDataSourceCapabilitiesInput) GetId() string { return v.Id }
+
 // __GetDataSourceInput is used internally by genqlient
 type __GetDataSourceInput struct {
 	Id string `json:"id"`
@@ -49191,6 +49880,7 @@ fragment MaskingMetadata on MaskingMetadata {
 	maskTypes {
 		... MaskType
 	}
+	applicableTypes
 }
 fragment PermissionDeniedError on PermissionDeniedError {
 	message
@@ -50745,6 +51435,86 @@ func GetDataSource(
 	}
 
 	data_ = &GetDataSourceResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetDataSourceCapabilities.
+const GetDataSourceCapabilities_Operation = `
+query GetDataSourceCapabilities ($id: ID!) {
+	dataSource(id: $id) {
+		__typename
+		... DataSourceCapabilities
+		... PermissionDeniedError
+		... NotFoundError
+	}
+}
+fragment DataSourceCapabilities on DataSource {
+	supportsColumnMasking
+	supportsRowFiltering
+	supportsDataSharing
+	dataObjectTypes {
+		name
+		type
+		label
+		children
+		canBeMasked
+		canBeFiltered
+	}
+	maskingMetadata {
+		... MaskingMetadata
+	}
+	filterMetadata {
+		filterOverridePermissions
+		applicableTypes
+	}
+	shareMetadata {
+		applicableTypes
+		commonParentType
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment MaskingMetadata on MaskingMetadata {
+	defaultMaskExternalName
+	maskTypes {
+		... MaskType
+	}
+	applicableTypes
+}
+fragment MaskType on MaskType {
+	externalId
+	displayName
+	description
+	dataTypes
+}
+`
+
+func GetDataSourceCapabilities(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *GetDataSourceCapabilitiesResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetDataSourceCapabilities",
+		Query:  GetDataSourceCapabilities_Operation,
+		Variables: &__GetDataSourceCapabilitiesInput{
+			Id: id,
+		},
+	}
+
+	data_ = &GetDataSourceCapabilitiesResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
