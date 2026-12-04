@@ -28,8 +28,9 @@ func NewExporterClient(client graphql.Client) *ExporterClient {
 }
 
 type ExportOptions struct {
-	OnlyOutOfSync               bool
-	SupportsDiffActionsOnExport []types.AccessControlAction
+	OnlyOutOfSync                   bool
+	SupportsDiffActionsOnExport     []types.AccessControlAction
+	SupportsWhatDiffActionsOnExport []types.AccessControlAction
 }
 
 func WithExportOutOfSyncOnly() func(options *ExportOptions) {
@@ -44,6 +45,12 @@ func WithSupportsDiffExport(actions ...types.AccessControlAction) func(options *
 	}
 }
 
+func WithSupportsWhatDiffExport(actions ...types.AccessControlAction) func(options *ExportOptions) {
+	return func(options *ExportOptions) {
+		options.SupportsWhatDiffActionsOnExport = actions
+	}
+}
+
 // StartExportFlow starts a new export flow.
 func (c *ExporterClient) StartExportFlow(ctx context.Context, flowId uuid.UUID, ops ...func(*ExportOptions)) (*types.StartExportFlow, error) {
 	options := ExportOptions{}
@@ -52,8 +59,9 @@ func (c *ExporterClient) StartExportFlow(ctx context.Context, flowId uuid.UUID, 
 	}
 
 	result, err := schema.TriggerExportFlow(ctx, c.client, flowId, types.ExportFlowOptions{
-		OnlyOutOfSync:     &options.OnlyOutOfSync,
-		DiffExportActions: options.SupportsDiffActionsOnExport,
+		OnlyOutOfSync:         &options.OnlyOutOfSync,
+		DiffExportActions:     options.SupportsDiffActionsOnExport,
+		WhatDiffExportActions: options.SupportsWhatDiffActionsOnExport,
 	})
 	if err != nil {
 		return nil, types.NewErrClient(err)
