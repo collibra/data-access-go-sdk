@@ -543,6 +543,14 @@ func TestGetDataSourceCapabilities(t *testing.T) {
 		assert.Equal(t, "missing", nfErr.ServerMsg)
 	})
 
+	t.Run("unexpected response type", func(t *testing.T) {
+		fake := &fakeGraphQLClient{data: `{"dataSource": {"__typename": "InvalidInputError", "message": "bad"}}`}
+
+		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
+		assert.Nil(t, got)
+		require.ErrorContains(t, err, "unexpected response type")
+	})
+
 	t.Run("transport error is wrapped as client error", func(t *testing.T) {
 		boom := errors.New("boom")
 		fake := &fakeGraphQLClient{err: boom}
