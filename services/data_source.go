@@ -126,6 +126,25 @@ func (c *DataSourceClient) GetMaskingMetadata(ctx context.Context, id string) (*
 	}
 }
 
+// GetDataSourceCapabilities returns what a DataSource supports (data object types, masking, row filtering and sharing).
+func (c *DataSourceClient) GetDataSourceCapabilities(ctx context.Context, id string) (*types.DataSourceCapabilities, error) {
+	result, err := schema.GetDataSourceCapabilities(ctx, c.client, id)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch ds := result.DataSource.(type) {
+	case *schema.GetDataSourceCapabilitiesDataSource:
+		return &ds.DataSourceCapabilities, nil
+	case *schema.GetDataSourceCapabilitiesDataSourcePermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("dataSource", ds.Message)
+	case *schema.GetDataSourceCapabilitiesDataSourceNotFoundError:
+		return nil, types.NewErrNotFound(id, ds.Typename, ds.Message)
+	default:
+		return nil, fmt.Errorf("unexpected response type: %T", result.DataSource)
+	}
+}
+
 // GetUsageMetadata returns the first and last usage timestamps of a DataSource.
 func (c *DataSourceClient) GetUsageMetadata(ctx context.Context, id string) (*types.UsageMetadataDataSource, error) {
 	result, err := schema.DataSourceUsageMetadata(ctx, c.client, id)

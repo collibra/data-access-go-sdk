@@ -313,6 +313,42 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 		suite.Equal(*suite.metadata.MaskingMetadata.DefaultMaskExternalName, *retrievedMaskingMetaData.DefaultMaskExternalName, "Default mask external name should match")
 	})
 
+	suite.Run("Get Data Source Capabilities", func() {
+		if createdDataSource == nil || suite.metadata == nil {
+			suite.T().Log("Skipping Get Data Source Capabilities as no data sources were created or metadata is nil")
+			suite.T().SkipNow()
+		}
+
+		capabilities, err := suite.dataSourceClient.GetDataSourceCapabilities(ctx, createdDataSource.Id)
+		suite.Require().NoError(err, "Failed to get data source capabilities")
+		suite.Require().NotNil(capabilities, "Retrieved capabilities are nil")
+
+		typeNames := make([]string, 0, len(capabilities.DataObjectTypes))
+		for _, dot := range capabilities.DataObjectTypes {
+			typeNames = append(typeNames, dot.Name)
+		}
+
+		suite.Contains(typeNames, "table", "Data object types should contain table")
+		suite.Contains(typeNames, "column", "Data object types should contain column")
+
+		suite.Require().NotNil(capabilities.MaskingMetadata, "Masking metadata is nil")
+		suite.NotEmpty(capabilities.MaskingMetadata.MaskTypes, "Mask types should not be empty")
+		suite.Require().NotNil(capabilities.MaskingMetadata.DefaultMaskExternalName)
+		suite.Equal(*suite.metadata.MaskingMetadata.DefaultMaskExternalName, *capabilities.MaskingMetadata.DefaultMaskExternalName)
+		suite.ElementsMatch(suite.metadata.MaskingMetadata.ApplicableTypes, capabilities.MaskingMetadata.ApplicableTypes)
+
+		suite.Require().NotNil(capabilities.ShareMetadata, "Share metadata is nil")
+		suite.ElementsMatch(suite.metadata.ShareMetadata.ApplicableTypes, capabilities.ShareMetadata.ApplicableTypes)
+		suite.Require().NotNil(capabilities.ShareMetadata.CommonParentType)
+		suite.Equal(*suite.metadata.ShareMetadata.CommonParentType, *capabilities.ShareMetadata.CommonParentType)
+
+		// Same applicable types as the dedicated masking metadata query.
+		maskingMetadata, err := suite.dataSourceClient.GetMaskingMetadata(ctx, createdDataSource.Id)
+		suite.Require().NoError(err, "Failed to get masking metadata")
+		suite.Require().NotNil(maskingMetadata)
+		suite.ElementsMatch(maskingMetadata.ApplicableTypes, capabilities.MaskingMetadata.ApplicableTypes)
+	})
+
 	suite.Run("Get Usage Metadata", func() {
 		if createdDataSource == nil {
 			suite.T().Log("Skipping Get Usage Metadata as no data sources were created")
@@ -408,6 +444,18 @@ func (suite *DataSourceServiceTestSuite) TestGetUnexistingDataSource() {
 	var notFoundErr *types.ErrNotFound
 	suite.Require().ErrorAs(err, &notFoundErr)
 	suite.Require().ErrorContains(notFoundErr, "Data source not found")
+}
+
+func (suite *DataSourceServiceTestSuite) TestGetCapabilitiesOfUnexistingDataSource() {
+	ctx := suite.T().Context()
+	nonExistentId := "non-existent-id"
+
+	capabilities, err := suite.dataSourceClient.GetDataSourceCapabilities(ctx, nonExistentId)
+	suite.Nil(capabilities)
+	suite.Require().Error(err, "Expected error when getting capabilities of non-existent data source")
+
+	var notFoundErr *types.ErrNotFound
+	suite.Require().ErrorAs(err, &notFoundErr)
 }
 
 func (suite *DataSourceServiceTestSuite) TestDeleteNonExistentDataSource() {
