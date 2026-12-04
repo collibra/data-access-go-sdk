@@ -15359,23 +15359,25 @@ type ExportAccessControl struct {
 	NamingHint  string  `json:"namingHint"`
 	ExternalId  *string `json:"externalId"`
 	// FULL: who is every beneficiary. DIFF: who is only the beneficiaries the connector is not yet guaranteed to have; deletedWho is unchanged.
-	WhoExportMode     ExportMode                                    `json:"whoExportMode" doc:"FULL: who is every beneficiary. DIFF: who is only the beneficiaries the connector is not yet guaranteed to have; deletedWho is unchanged."`
-	Who               ExportAccessControlWhoExportWhoItem           `json:"who"`
-	DeletedWho        *ExportAccessControlDeletedWhoExportWhoItem   `json:"deletedWho"`
-	Action            AccessControlAction                           `json:"action"`
-	Delete            bool                                          `json:"delete"`
-	WhoLocked         bool                                          `json:"whoLocked"`
-	WhatLocked        bool                                          `json:"whatLocked"`
-	InheritanceLocked bool                                          `json:"inheritanceLocked"`
-	DeleteLocked      bool                                          `json:"deleteLocked"`
-	ActualName        *string                                       `json:"actualName"`
-	What              []ExportAccessControlWhatExportWhatItem       `json:"what"`
-	DeleteWhat        []ExportAccessControlDeleteWhatExportWhatItem `json:"deleteWhat"`
-	Type              *string                                       `json:"type"`
-	FilterCriteria    *string                                       `json:"filterCriteria"`
-	PolicyRule        *string                                       `json:"policyRule"`
-	CommonDataObject  *string                                       `json:"commonDataObject"`
-	Owners            []ExportAccessControlOwnersExportOwner        `json:"owners"`
+	WhoExportMode     ExportMode                                  `json:"whoExportMode" doc:"FULL: who is every beneficiary. DIFF: who is only the beneficiaries the connector is not yet guaranteed to have; deletedWho is unchanged."`
+	Who               ExportAccessControlWhoExportWhoItem         `json:"who"`
+	DeletedWho        *ExportAccessControlDeletedWhoExportWhoItem `json:"deletedWho"`
+	Action            AccessControlAction                         `json:"action"`
+	Delete            bool                                        `json:"delete"`
+	WhoLocked         bool                                        `json:"whoLocked"`
+	WhatLocked        bool                                        `json:"whatLocked"`
+	InheritanceLocked bool                                        `json:"inheritanceLocked"`
+	DeleteLocked      bool                                        `json:"deleteLocked"`
+	ActualName        *string                                     `json:"actualName"`
+	// DIFF lists only the data objects changed since the connector confirmed them; an unlisted data object is unchanged. A data object in what gets exactly the listed permissions, one in deleteWhat loses the listed permissions or all of them when none are listed. Revoking an absent permission must succeed.
+	WhatExportMode   ExportMode                                    `json:"whatExportMode" doc:"DIFF lists only the data objects changed since the connector confirmed them; an unlisted data object is unchanged. A data object in what gets exactly the listed permissions, one in deleteWhat loses the listed permissions or all of them when none are listed. Revoking an absent permission must succeed."`
+	What             []ExportAccessControlWhatExportWhatItem       `json:"what"`
+	DeleteWhat       []ExportAccessControlDeleteWhatExportWhatItem `json:"deleteWhat"`
+	Type             *string                                       `json:"type"`
+	FilterCriteria   *string                                       `json:"filterCriteria"`
+	PolicyRule       *string                                       `json:"policyRule"`
+	CommonDataObject *string                                       `json:"commonDataObject"`
+	Owners           []ExportAccessControlOwnersExportOwner        `json:"owners"`
 }
 
 // GetId returns ExportAccessControl.Id, and is useful for accessing the field via an interface.
@@ -15424,6 +15426,9 @@ func (v *ExportAccessControl) GetDeleteLocked() bool { return v.DeleteLocked }
 
 // GetActualName returns ExportAccessControl.ActualName, and is useful for accessing the field via an interface.
 func (v *ExportAccessControl) GetActualName() *string { return v.ActualName }
+
+// GetWhatExportMode returns ExportAccessControl.WhatExportMode, and is useful for accessing the field via an interface.
+func (v *ExportAccessControl) GetWhatExportMode() ExportMode { return v.WhatExportMode }
 
 // GetWhat returns ExportAccessControl.What, and is useful for accessing the field via an interface.
 func (v *ExportAccessControl) GetWhat() []ExportAccessControlWhatExportWhatItem { return v.What }
@@ -15980,6 +15985,11 @@ func (v *ExportAccessControlsAccessControlsExportAccessControl) GetActualName() 
 	return v.ExportedItemExportAccessControl.ExportAccessControl.ActualName
 }
 
+// GetWhatExportMode returns ExportAccessControlsAccessControlsExportAccessControl.WhatExportMode, and is useful for accessing the field via an interface.
+func (v *ExportAccessControlsAccessControlsExportAccessControl) GetWhatExportMode() ExportMode {
+	return v.ExportedItemExportAccessControl.ExportAccessControl.WhatExportMode
+}
+
 // GetWhat returns ExportAccessControlsAccessControlsExportAccessControl.What, and is useful for accessing the field via an interface.
 func (v *ExportAccessControlsAccessControlsExportAccessControl) GetWhat() []ExportAccessControlWhatExportWhatItem {
 	return v.ExportedItemExportAccessControl.ExportAccessControl.What
@@ -16073,6 +16083,8 @@ type __premarshalExportAccessControlsAccessControlsExportAccessControl struct {
 
 	ActualName *string `json:"actualName"`
 
+	WhatExportMode ExportMode `json:"whatExportMode"`
+
 	What []ExportAccessControlWhatExportWhatItem `json:"what"`
 
 	DeleteWhat []ExportAccessControlDeleteWhatExportWhatItem `json:"deleteWhat"`
@@ -16115,6 +16127,7 @@ func (v *ExportAccessControlsAccessControlsExportAccessControl) __premarshalJSON
 	retval.InheritanceLocked = v.ExportedItemExportAccessControl.ExportAccessControl.InheritanceLocked
 	retval.DeleteLocked = v.ExportedItemExportAccessControl.ExportAccessControl.DeleteLocked
 	retval.ActualName = v.ExportedItemExportAccessControl.ExportAccessControl.ActualName
+	retval.WhatExportMode = v.ExportedItemExportAccessControl.ExportAccessControl.WhatExportMode
 	retval.What = v.ExportedItemExportAccessControl.ExportAccessControl.What
 	retval.DeleteWhat = v.ExportedItemExportAccessControl.ExportAccessControl.DeleteWhat
 	retval.Type = v.ExportedItemExportAccessControl.ExportAccessControl.Type
@@ -17594,6 +17607,11 @@ func (v *ExportedItemExportAccessControl) GetActualName() *string {
 	return v.ExportAccessControl.ActualName
 }
 
+// GetWhatExportMode returns ExportedItemExportAccessControl.WhatExportMode, and is useful for accessing the field via an interface.
+func (v *ExportedItemExportAccessControl) GetWhatExportMode() ExportMode {
+	return v.ExportAccessControl.WhatExportMode
+}
+
 // GetWhat returns ExportedItemExportAccessControl.What, and is useful for accessing the field via an interface.
 func (v *ExportedItemExportAccessControl) GetWhat() []ExportAccessControlWhatExportWhatItem {
 	return v.ExportAccessControl.What
@@ -17683,6 +17701,8 @@ type __premarshalExportedItemExportAccessControl struct {
 
 	ActualName *string `json:"actualName"`
 
+	WhatExportMode ExportMode `json:"whatExportMode"`
+
 	What []ExportAccessControlWhatExportWhatItem `json:"what"`
 
 	DeleteWhat []ExportAccessControlDeleteWhatExportWhatItem `json:"deleteWhat"`
@@ -17724,6 +17744,7 @@ func (v *ExportedItemExportAccessControl) __premarshalJSON() (*__premarshalExpor
 	retval.InheritanceLocked = v.ExportAccessControl.InheritanceLocked
 	retval.DeleteLocked = v.ExportAccessControl.DeleteLocked
 	retval.ActualName = v.ExportAccessControl.ActualName
+	retval.WhatExportMode = v.ExportAccessControl.WhatExportMode
 	retval.What = v.ExportAccessControl.What
 	retval.DeleteWhat = v.ExportAccessControl.DeleteWhat
 	retval.Type = v.ExportAccessControl.Type
@@ -49788,6 +49809,7 @@ fragment ExportAccessControl on ExportAccessControl {
 	inheritanceLocked
 	deleteLocked
 	actualName
+	whatExportMode
 	what {
 		... ExportWhatItem
 	}
