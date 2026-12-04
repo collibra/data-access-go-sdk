@@ -549,9 +549,8 @@ func TestGetDataSourceCapabilities(t *testing.T) {
 
 		got, err := services.NewDataSourceClient(fake).GetDataSourceCapabilities(t.Context(), "ds-1")
 		assert.Nil(t, got)
-		require.Error(t, err)
-		assert.ErrorContains(t, err, boom.Error())
+		require.ErrorContains(t, err, boom.Error())
 		var clientErr *types.ErrClient
-		assert.ErrorAs(t, err, &clientErr)
+		require.ErrorAs(t, err, &clientErr)
 	})
 }
