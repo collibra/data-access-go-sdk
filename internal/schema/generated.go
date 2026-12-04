@@ -51501,6 +51501,9 @@ fragment MaskType on MaskType {
 }
 `
 
+// Named GetDataSourceCapabilities because genqlient generates a function per query and a type per
+// fragment in the same package: a query named DataSourceCapabilities would clash with the
+// DataSourceCapabilities fragment type, which is exported as types.DataSourceCapabilities.
 func GetDataSourceCapabilities(
 	ctx_ context.Context,
 	client_ graphql.Client,

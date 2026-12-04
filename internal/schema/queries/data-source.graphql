@@ -107,6 +107,9 @@ query DataSourceMaskInformation($id: ID!) {
     }
 }
 
+# Named GetDataSourceCapabilities because genqlient generates a function per query and a type per
+# fragment in the same package: a query named DataSourceCapabilities would clash with the
+# DataSourceCapabilities fragment type, which is exported as types.DataSourceCapabilities.
 query GetDataSourceCapabilities($id: ID!) {
     dataSource(id: $id) {
         ... DataSourceCapabilities
