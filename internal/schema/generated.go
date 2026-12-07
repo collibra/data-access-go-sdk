@@ -202,6 +202,8 @@ type AccessControl struct {
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules" doc:"The list of ABAC rules for calculating the WHAT items dynamically."`
 	// The list of ABAC rules for calculating the WHO items dynamically.
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules" doc:"The list of ABAC rules for calculating the WHO items dynamically."`
+	// For access controls with `action=Filter`, this contains the boolean expression determining the filter criteria.
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria" doc:"For access controls with 'action=Filter', this contains the boolean expression determining the filter criteria."`
 	// For externally managed access controls, indicates whether the access control cannot be internalized.
 	NotInternalizable bool `json:"notInternalizable" doc:"For externally managed access controls, indicates whether the access control cannot be internalized."`
 	// Indicates if this external access control is complete, meaning that all linked entities are knows in Collibra Data Access. If an imported access control is incomplete, information will be lost when internalizing the access control, because only the known entities will be kept.
@@ -258,6 +260,9 @@ func (v *AccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacR
 func (v *AccessControl) GetWhoAbacRules() []AccessControlWhoAbacRulesWhoAbacRule {
 	return v.WhoAbacRules
 }
+
+// GetFilterCriteria returns AccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *AccessControl) GetFilterCriteria() scalar.FilterCriteria { return v.FilterCriteria }
 
 // GetNotInternalizable returns AccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *AccessControl) GetNotInternalizable() bool { return v.NotInternalizable }
@@ -503,6 +508,11 @@ func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetWhoA
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -585,6 +595,8 @@ type __premarshalAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl 
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -622,6 +634,7 @@ func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) __prema
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -2790,6 +2803,11 @@ func (v *AccessWhatAccessControlItemAccessControl) GetWhoAbacRules() []AccessCon
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns AccessWhatAccessControlItemAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *AccessWhatAccessControlItemAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns AccessWhatAccessControlItemAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *AccessWhatAccessControlItemAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -2872,6 +2890,8 @@ type __premarshalAccessWhatAccessControlItemAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -2909,6 +2929,7 @@ func (v *AccessWhatAccessControlItemAccessControl) __premarshalJSON() (*__premar
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -4439,6 +4460,11 @@ func (v *ActivateAccessControlActivateAccessControl) GetWhoAbacRules() []AccessC
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns ActivateAccessControlActivateAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *ActivateAccessControlActivateAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns ActivateAccessControlActivateAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *ActivateAccessControlActivateAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -4523,6 +4549,8 @@ type __premarshalActivateAccessControlActivateAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -4561,6 +4589,7 @@ func (v *ActivateAccessControlActivateAccessControl) __premarshalJSON() (*__prem
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -5833,6 +5862,11 @@ func (v *CreateAccessControlCreateAccessControl) GetWhoAbacRules() []AccessContr
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns CreateAccessControlCreateAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *CreateAccessControlCreateAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns CreateAccessControlCreateAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *CreateAccessControlCreateAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -5915,6 +5949,8 @@ type __premarshalCreateAccessControlCreateAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -5953,6 +5989,7 @@ func (v *CreateAccessControlCreateAccessControl) __premarshalJSON() (*__premarsh
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -6055,6 +6092,11 @@ func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRe
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -6137,6 +6179,8 @@ type __premarshalCreateAccessControlCreateAccessControlAccessControlWithOptional
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -6174,6 +6218,7 @@ func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRe
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -12754,6 +12799,11 @@ func (v *DeactivateAccessControlDeactivateAccessControl) GetWhoAbacRules() []Acc
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns DeactivateAccessControlDeactivateAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *DeactivateAccessControlDeactivateAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns DeactivateAccessControlDeactivateAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *DeactivateAccessControlDeactivateAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -12838,6 +12888,8 @@ type __premarshalDeactivateAccessControlDeactivateAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -12876,6 +12928,7 @@ func (v *DeactivateAccessControlDeactivateAccessControl) __premarshalJSON() (*__
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -13345,6 +13398,11 @@ func (v *DeleteAccessControlDeleteAccessControl) GetWhoAbacRules() []AccessContr
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns DeleteAccessControlDeleteAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *DeleteAccessControlDeleteAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns DeleteAccessControlDeleteAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *DeleteAccessControlDeleteAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -13427,6 +13485,8 @@ type __premarshalDeleteAccessControlDeleteAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -13465,6 +13525,7 @@ func (v *DeleteAccessControlDeleteAccessControl) __premarshalJSON() (*__premarsh
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -18764,6 +18825,11 @@ func (v *GetAccessControlAccessControl) GetWhoAbacRules() []AccessControlWhoAbac
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns GetAccessControlAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *GetAccessControlAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns GetAccessControlAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *GetAccessControlAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -18842,6 +18908,8 @@ type __premarshalGetAccessControlAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -18880,6 +18948,7 @@ func (v *GetAccessControlAccessControl) __premarshalJSON() (*__premarshalGetAcce
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -42674,6 +42743,11 @@ func (v *UpdateAccessControlUpdateAccessControl) GetWhoAbacRules() []AccessContr
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns UpdateAccessControlUpdateAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *UpdateAccessControlUpdateAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns UpdateAccessControlUpdateAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *UpdateAccessControlUpdateAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -42756,6 +42830,8 @@ type __premarshalUpdateAccessControlUpdateAccessControl struct {
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -42794,6 +42870,7 @@ func (v *UpdateAccessControlUpdateAccessControl) __premarshalJSON() (*__premarsh
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -42896,6 +42973,11 @@ func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRe
 	return v.AccessControl.WhoAbacRules
 }
 
+// GetFilterCriteria returns UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
 // GetNotInternalizable returns UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
 func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetNotInternalizable() bool {
 	return v.AccessControl.NotInternalizable
@@ -42978,6 +43060,8 @@ type __premarshalUpdateAccessControlUpdateAccessControlAccessControlWithOptional
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
 
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
 	NotInternalizable bool `json:"notInternalizable"`
 
 	Complete *bool `json:"complete"`
@@ -43015,6 +43099,7 @@ func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRe
 	retval.External = v.AccessControl.External
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
 	retval.NotInternalizable = v.AccessControl.NotInternalizable
 	retval.Complete = v.AccessControl.Complete
 	retval.Locks = v.AccessControl.Locks
@@ -48975,6 +49060,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -49015,6 +49104,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -49033,6 +49132,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -49061,6 +49207,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -49316,6 +49516,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -49353,6 +49557,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -49371,6 +49585,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -49399,6 +49660,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -50003,6 +50318,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -50043,6 +50362,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -50061,6 +50390,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50089,6 +50465,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -50148,6 +50578,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -50188,6 +50622,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -50206,6 +50650,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50234,6 +50725,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -50733,6 +51278,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -50773,6 +51322,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -50791,6 +51350,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50819,6 +51425,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -50919,6 +51579,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -50950,6 +51614,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -50968,6 +51642,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50996,6 +51717,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -52178,6 +52953,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -52209,6 +52988,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -52227,6 +53016,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -52255,6 +53091,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
@@ -53869,6 +54759,10 @@ fragment AccessControl on AccessControl {
 	whoAbacRules {
 		... WhoAbacRule
 	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
 	notInternalizable
 	complete
 	locks {
@@ -53909,6 +54803,16 @@ fragment WhoAbacRule on WhoAbacRule {
 	type
 	ruleJson
 }
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
 	details {
@@ -53927,6 +54831,53 @@ fragment SyncData on SyncData {
 		... MaskType
 	}
 	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -53955,6 +54906,60 @@ fragment MaskType on MaskType {
 	displayName
 	description
 	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
 }
 `
 
