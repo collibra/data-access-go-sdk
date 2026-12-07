@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 
 	"github.com/Khan/genqlient/graphql"
 
@@ -13,24 +15,18 @@ import (
 	"github.com/collibra/data-access-go-sdk/types"
 )
 
-// exampleDataSourcePages are the canned pages of the example server, keyed by the cursor that selects them.
-// The empty key is the first page.
-var exampleDataSourcePages = map[string]struct {
-	names []string
-	next  string
-}{
-	"":         {names: []string{"orders-db", "customers-db"}, next: "cursor-2"},
-	"cursor-2": {names: []string{"payments-db", "inventory-db"}, next: "cursor-3"},
-	"cursor-3": {names: []string{"analytics-db"}},
-}
+// exampleDataSourceNames are the data sources of the example server, in the order it lists them.
+var exampleDataSourceNames = []string{"orders-db", "customers-db", "payments-db", "inventory-db", "analytics-db"}
 
-// newExampleDataSourceClient starts an httptest server that answers ListDataSources queries with
-// exampleDataSourcePages, and returns a DataSourceClient talking to it.
+// newExampleDataSourceClient starts an httptest server that answers ListDataSources queries from
+// exampleDataSourceNames, and returns a DataSourceClient talking to it. Like the real server, it returns at
+// most "limit" items per page, and the cursor of an edge ("cursor-<index>") selects the items after it.
 func newExampleDataSourceClient() (*services.DataSourceClient, func()) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var request struct {
 			Variables struct {
 				After *string `json:"after"`
+				Limit *int    `json:"limit"`
 			} `json:"variables"`
 		}
 
@@ -40,29 +36,37 @@ func newExampleDataSourceClient() (*services.DataSourceClient, func()) {
 			return
 		}
 
-		var after string
+		start := 0
+
 		if request.Variables.After != nil {
-			after = *request.Variables.After
+			index, err := strconv.Atoi(strings.TrimPrefix(*request.Variables.After, "cursor-"))
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+
+				return
+			}
+
+			start = index + 1
 		}
 
-		canned := exampleDataSourcePages[after]
-		edges := make([]map[string]any, 0, len(canned.names))
+		end := len(exampleDataSourceNames)
+		if request.Variables.Limit != nil {
+			end = min(end, start+*request.Variables.Limit)
+		}
 
-		for _, name := range canned.names {
+		edges := make([]map[string]any, 0, end-start)
+
+		for index := start; index < end; index++ {
+			name := exampleDataSourceNames[index]
 			edges = append(edges, map[string]any{
-				"cursor": "cursor-after-" + name,
+				"cursor": fmt.Sprintf("cursor-%d", index),
 				"node":   map[string]any{"__typename": "DataSource", "id": name, "name": name},
 			})
 		}
 
-		// The cursor of the last edge becomes the NextCursor of the page, and selects the following page.
-		if canned.next != "" {
-			edges[len(edges)-1]["cursor"] = canned.next
-		}
-
 		response := map[string]any{"data": map[string]any{"dataSources": map[string]any{
 			"__typename": "DataSourceConnection",
-			"pageInfo":   map[string]any{"hasNextPage": canned.next != ""},
+			"pageInfo":   map[string]any{"hasNextPage": end < len(exampleDataSourceNames)},
 			"edges":      edges,
 		}}}
 
