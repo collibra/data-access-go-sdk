@@ -32,15 +32,23 @@ const (
 // It is bound to the filterCriteria field of AccessControl, which is a recursive union in the GraphQL schema.
 //
 // A filter that is nested deeper than the SDK retrieves does not fail the call that returns the access control.
-// Instead Expression is nil and Err is ErrFilterCriteriaTooDeep, so the other access controls stay readable.
+// Instead Expression is nil and Err() is ErrFilterCriteriaTooDeep, so the other access controls stay readable.
+// Check Err() before using Expression, because a nil Expression is also what an access control without filter
+// criteria has.
 //
-// FilterCriteria can only be decoded from a GraphQL response. It has no MarshalJSON, so re-marshalling an
-// AccessControl does not produce JSON that decodes back to the same filter criteria.
+// FilterCriteria marshals to the same JSON it is decoded from, so a re-marshalled AccessControl decodes back to the
+// same filter criteria.
 type FilterCriteria struct {
-	// Expression is nil if the access control has no filter criteria or if Err is set.
+	// Expression is nil if the access control has no filter criteria or if Err() is not nil.
 	Expression FilterExpression
-	// Err is ErrFilterCriteriaTooDeep if the filter criteria could not be retrieved completely. Check with errors.Is.
-	Err error
+
+	err error
+}
+
+// Err returns ErrFilterCriteriaTooDeep if the filter criteria could not be retrieved completely, check it with
+// errors.Is. It returns nil otherwise.
+func (f FilterCriteria) Err() error {
+	return f.err
 }
 
 // FilterExpression is one of FilterLiteralBool, FilterComparison, FilterAggregator or FilterUnary.
@@ -53,25 +61,62 @@ type FilterLiteralBool struct {
 	Value bool
 }
 
+// FilterComparisonOperator is the operator of a FilterComparison.
+type FilterComparisonOperator string
+
+const (
+	FilterComparisonOperatorEqual              FilterComparisonOperator = "Equal"
+	FilterComparisonOperatorNotEqual           FilterComparisonOperator = "NotEqual"
+	FilterComparisonOperatorLessThan           FilterComparisonOperator = "LessThan"
+	FilterComparisonOperatorLessThanOrEqual    FilterComparisonOperator = "LessThanOrEqual"
+	FilterComparisonOperatorGreaterThan        FilterComparisonOperator = "GreaterThan"
+	FilterComparisonOperatorGreaterThanOrEqual FilterComparisonOperator = "GreaterThanOrEqual"
+)
+
+// FilterAggregatorOperator is the operator of a FilterAggregator.
+type FilterAggregatorOperator string
+
+const (
+	FilterAggregatorOperatorAnd FilterAggregatorOperator = "And"
+	FilterAggregatorOperatorOr  FilterAggregatorOperator = "Or"
+)
+
+// FilterUnaryOperator is the operator of a FilterUnary.
+type FilterUnaryOperator string
+
+const (
+	FilterUnaryOperatorNot FilterUnaryOperator = "Not"
+)
+
+// FilterReferenceType is the way a FilterReference refers to an object.
+type FilterReferenceType string
+
+const (
+	// FilterReferenceTypeDataObject references through the data object ID.
+	FilterReferenceTypeDataObject FilterReferenceType = "DataObject"
+	// FilterReferenceTypeColumnByName references through the column name.
+	FilterReferenceTypeColumnByName FilterReferenceType = "ColumnReferenceByName"
+	// FilterReferenceTypeColumnByTag references through a tag: the column of each table that carries the tag key (and
+	// value, when set).
+	FilterReferenceTypeColumnByTag FilterReferenceType = "ColumnReferenceByTag"
+)
+
 // FilterComparison is a single comparison (e.g. `A < B`).
-// Operator is the value of the DataComparisonExpressionComparisonOperator enum (e.g. "Equal", "LessThan").
 type FilterComparison struct {
-	Operator     string
+	Operator     FilterComparisonOperator
 	LeftOperand  FilterOperand
 	RightOperand FilterOperand
 }
 
 // FilterAggregator combines its operands with a single operator (e.g. `X OR Y OR Z`).
-// Operator is the value of the BinaryExpressionAggregatorOperator enum ("And" or "Or").
 type FilterAggregator struct {
-	Operator string
+	Operator FilterAggregatorOperator
 	Operands []FilterExpression
 }
 
 // FilterUnary applies a unary operator (e.g. `NOT X`).
-// Operator is the value of the BinaryExpressionUnaryExpressionOperator enum ("Not").
 type FilterUnary struct {
-	Operator string
+	Operator FilterUnaryOperator
 	Operand  FilterExpression
 }
 
@@ -86,10 +131,9 @@ type FilterOperand interface {
 }
 
 // FilterReference refers to an object in the Collibra Data Access graph.
-// EntityType is the value of the DataComparisonExpressionEntityType enum.
 // EntityID is not set for a reference by tag, TagKey and TagValue are only set for a reference by tag.
 type FilterReference struct {
-	EntityType string
+	EntityType FilterReferenceType
 	EntityID   *string
 	TagKey     *string
 	TagValue   *string
@@ -117,18 +161,18 @@ type rawFilterExpression struct {
 	AggregatorOperator *string `json:"aggregatorOperator"`
 	UnaryOperator      *string `json:"unaryOperator"`
 
-	LeftOperand  json.RawMessage   `json:"leftOperand"`
-	RightOperand json.RawMessage   `json:"rightOperand"`
-	Operands     []json.RawMessage `json:"operands"`
-	Operand      json.RawMessage   `json:"operand"`
+	LeftOperand  json.RawMessage `json:"leftOperand"`
+	RightOperand json.RawMessage `json:"rightOperand"`
+	Operands     json.RawMessage `json:"operands"`
+	Operand      json.RawMessage `json:"operand"`
 }
 
 type rawFilterOperand struct {
-	Typename   string  `json:"__typename"`
-	EntityType string  `json:"entityType"`
-	EntityID   *string `json:"entityId"`
-	TagKey     *string `json:"tagKey"`
-	TagValue   *string `json:"tagValue"`
+	Typename   string              `json:"__typename"`
+	EntityType FilterReferenceType `json:"entityType"`
+	EntityID   *string             `json:"entityId"`
+	TagKey     *string             `json:"tagKey"`
+	TagValue   *string             `json:"tagValue"`
 
 	// the literal values are aliased in the query, because their types conflict
 	BoolValue      json.RawMessage `json:"boolValue"`
@@ -140,13 +184,13 @@ type rawFilterOperand struct {
 
 // UnmarshalJSON decodes the filterCriteria field.
 // An expression that is nested deeper than what the query selects shows up as an aggregator or unary expression
-// without its fields. That is reported in Err as ErrFilterCriteriaTooDeep instead of returning a partial expression.
+// without its fields. That is reported by Err() as ErrFilterCriteriaTooDeep instead of returning a partial expression.
 // Any other malformed content fails the decoding.
 func (f *FilterCriteria) UnmarshalJSON(data []byte) error {
 	expression, err := unmarshalFilterExpression(data)
 	if errors.Is(err, ErrFilterCriteriaTooDeep) {
 		f.Expression = nil
-		f.Err = ErrFilterCriteriaTooDeep
+		f.err = ErrFilterCriteriaTooDeep
 
 		return nil
 	}
@@ -156,7 +200,7 @@ func (f *FilterCriteria) UnmarshalJSON(data []byte) error {
 	}
 
 	f.Expression = expression
-	f.Err = nil
+	f.err = nil
 
 	return nil
 }
@@ -181,46 +225,73 @@ func unmarshalFilterExpression(data json.RawMessage) (FilterExpression, error) {
 	case typeComparison:
 		return unmarshalFilterComparison(&raw)
 	case typeAggregator:
-		// the query selects the operands of an aggregator up to a fixed depth
-		if raw.AggregatorOperator == nil || raw.Operands == nil {
-			return nil, ErrFilterCriteriaTooDeep
-		}
-
-		operands := make([]FilterExpression, 0, len(raw.Operands))
-
-		for _, rawOperand := range raw.Operands {
-			if isJSONNull(rawOperand) {
-				return nil, errors.New("filter aggregator has a missing operand")
-			}
-
-			operand, err := unmarshalFilterExpression(rawOperand)
-			if err != nil {
-				return nil, err
-			}
-
-			operands = append(operands, operand)
-		}
-
-		return FilterAggregator{Operator: *raw.AggregatorOperator, Operands: operands}, nil
+		return unmarshalFilterAggregator(&raw)
 	case typeUnary:
-		if raw.UnaryOperator == nil {
-			return nil, ErrFilterCriteriaTooDeep
+		return unmarshalFilterUnary(&raw)
+	default:
+		return nil, fmt.Errorf("unknown filter expression type %q", raw.Typename)
+	}
+}
+
+// The query selects the fields of an aggregator or unary expression up to a fixed depth. Below that, only the
+// __typename is selected, so none of the fields is present. That is different from a node where some fields are
+// missing or null, which is malformed.
+func unmarshalFilterAggregator(raw *rawFilterExpression) (FilterExpression, error) {
+	if raw.AggregatorOperator == nil && len(raw.Operands) == 0 {
+		return nil, ErrFilterCriteriaTooDeep
+	}
+
+	if raw.AggregatorOperator == nil {
+		return nil, errors.New("filter aggregator has no operator")
+	}
+
+	if isJSONNull(raw.Operands) {
+		return nil, errors.New("filter aggregator has no operands")
+	}
+
+	var rawOperands []json.RawMessage
+	if err := json.Unmarshal(raw.Operands, &rawOperands); err != nil {
+		return nil, fmt.Errorf("unmarshal filter aggregator operands: %w", err)
+	}
+
+	operands := make([]FilterExpression, 0, len(rawOperands))
+
+	for _, rawOperand := range rawOperands {
+		if isJSONNull(rawOperand) {
+			return nil, errors.New("filter aggregator has a missing operand")
 		}
 
-		if isJSONNull(raw.Operand) {
-			return nil, errors.New("filter unary expression has a missing operand")
-		}
-
-		// an operand that is nested deeper than the query selects is reported as too deep
-		operand, err := unmarshalFilterExpression(raw.Operand)
+		operand, err := unmarshalFilterExpression(rawOperand)
 		if err != nil {
 			return nil, err
 		}
 
-		return FilterUnary{Operator: *raw.UnaryOperator, Operand: operand}, nil
-	default:
-		return nil, fmt.Errorf("unknown filter expression type %q", raw.Typename)
+		operands = append(operands, operand)
 	}
+
+	return FilterAggregator{Operator: FilterAggregatorOperator(*raw.AggregatorOperator), Operands: operands}, nil
+}
+
+func unmarshalFilterUnary(raw *rawFilterExpression) (FilterExpression, error) {
+	if raw.UnaryOperator == nil && len(raw.Operand) == 0 {
+		return nil, ErrFilterCriteriaTooDeep
+	}
+
+	if raw.UnaryOperator == nil {
+		return nil, errors.New("filter unary expression has no operator")
+	}
+
+	if isJSONNull(raw.Operand) {
+		return nil, errors.New("filter unary expression has a missing operand")
+	}
+
+	// an operand that is nested deeper than the query selects is reported as too deep
+	operand, err := unmarshalFilterExpression(raw.Operand)
+	if err != nil {
+		return nil, err
+	}
+
+	return FilterUnary{Operator: FilterUnaryOperator(*raw.UnaryOperator), Operand: operand}, nil
 }
 
 func unmarshalFilterComparison(raw *rawFilterExpression) (FilterExpression, error) {
@@ -238,7 +309,7 @@ func unmarshalFilterComparison(raw *rawFilterExpression) (FilterExpression, erro
 		return nil, err
 	}
 
-	return FilterComparison{Operator: *raw.ComparisonOperator, LeftOperand: left, RightOperand: right}, nil
+	return FilterComparison{Operator: FilterComparisonOperator(*raw.ComparisonOperator), LeftOperand: left, RightOperand: right}, nil
 }
 
 func unmarshalFilterOperand(data json.RawMessage) (FilterOperand, error) {
@@ -284,4 +355,84 @@ func unmarshalLiteral[T any](data json.RawMessage, build func(T) FilterOperand) 
 
 func isJSONNull(data json.RawMessage) bool {
 	return len(data) == 0 || string(data) == "null"
+}
+
+// MarshalJSON encodes the filter criteria in the same format as it is decoded from. Filter criteria that is too deep
+// is encoded as an aggregator without fields, which decodes to the same ErrFilterCriteriaTooDeep.
+func (f FilterCriteria) MarshalJSON() ([]byte, error) {
+	if f.err != nil {
+		return json.Marshal(map[string]any{"__typename": typeAggregator})
+	}
+
+	if f.Expression == nil {
+		return []byte("null"), nil
+	}
+
+	node, err := marshalFilterExpression(f.Expression)
+	if err != nil {
+		return nil, err
+	}
+
+	return json.Marshal(node)
+}
+
+func marshalFilterExpression(expression FilterExpression) (map[string]any, error) {
+	switch e := expression.(type) {
+	case FilterLiteralBool:
+		return map[string]any{"__typename": typeLiteralBool, "value": e.Value}, nil
+	case FilterComparison:
+		return map[string]any{
+			"__typename":         typeComparison,
+			"comparisonOperator": e.Operator,
+			"leftOperand":        marshalFilterOperand(e.LeftOperand),
+			"rightOperand":       marshalFilterOperand(e.RightOperand),
+		}, nil
+	case FilterAggregator:
+		operands := make([]map[string]any, 0, len(e.Operands))
+
+		for _, operand := range e.Operands {
+			node, err := marshalFilterExpression(operand)
+			if err != nil {
+				return nil, err
+			}
+
+			operands = append(operands, node)
+		}
+
+		return map[string]any{"__typename": typeAggregator, "aggregatorOperator": e.Operator, "operands": operands}, nil
+	case FilterUnary:
+		operand, err := marshalFilterExpression(e.Operand)
+		if err != nil {
+			return nil, err
+		}
+
+		return map[string]any{"__typename": typeUnary, "unaryOperator": e.Operator, "operand": operand}, nil
+	default:
+		return nil, fmt.Errorf("unknown filter expression %T", expression)
+	}
+}
+
+func marshalFilterOperand(operand FilterOperand) map[string]any {
+	switch o := operand.(type) {
+	case FilterReference:
+		return map[string]any{
+			"__typename": typeReference,
+			"entityType": o.EntityType,
+			"entityId":   o.EntityID,
+			"tagKey":     o.TagKey,
+			"tagValue":   o.TagValue,
+		}
+	case FilterOperandBool:
+		return map[string]any{"__typename": typeOperandBool, "boolValue": o.Value}
+	case FilterOperandInt:
+		return map[string]any{"__typename": typeOperandInt, "intValue": o.Value}
+	case FilterOperandFloat:
+		return map[string]any{"__typename": typeOperandFloat, "floatValue": o.Value}
+	case FilterOperandString:
+		return map[string]any{"__typename": typeOperandString, "stringValue": o.Value}
+	case FilterOperandTimestamp:
+		return map[string]any{"__typename": typeOperandTimestamp, "timestampValue": o.Value}
+	default:
+		return nil
+	}
 }
