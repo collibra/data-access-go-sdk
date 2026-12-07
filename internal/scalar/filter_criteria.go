@@ -14,6 +14,8 @@ import (
 // silently truncated.
 var ErrFilterCriteriaTooDeep = errors.New("filter criteria is nested deeper than the SDK can retrieve")
 
+const keyTypename = "__typename"
+
 const (
 	typeLiteralBool = "BinaryExpressionLiteralBool"
 	typeComparison  = "DataComparisonExpressionComparison"
@@ -361,7 +363,7 @@ func isJSONNull(data json.RawMessage) bool {
 // is encoded as an aggregator without fields, which decodes to the same ErrFilterCriteriaTooDeep.
 func (f FilterCriteria) MarshalJSON() ([]byte, error) {
 	if f.err != nil {
-		return json.Marshal(map[string]any{"__typename": typeAggregator})
+		return marshalJSON(map[string]any{keyTypename: typeAggregator})
 	}
 
 	if f.Expression == nil {
@@ -373,16 +375,25 @@ func (f FilterCriteria) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	return json.Marshal(node)
+	return marshalJSON(node)
+}
+
+func marshalJSON(v any) ([]byte, error) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil, fmt.Errorf("marshal filter criteria: %w", err)
+	}
+
+	return data, nil
 }
 
 func marshalFilterExpression(expression FilterExpression) (map[string]any, error) {
 	switch e := expression.(type) {
 	case FilterLiteralBool:
-		return map[string]any{"__typename": typeLiteralBool, "value": e.Value}, nil
+		return map[string]any{keyTypename: typeLiteralBool, "value": e.Value}, nil
 	case FilterComparison:
 		return map[string]any{
-			"__typename":         typeComparison,
+			keyTypename:          typeComparison,
 			"comparisonOperator": e.Operator,
 			"leftOperand":        marshalFilterOperand(e.LeftOperand),
 			"rightOperand":       marshalFilterOperand(e.RightOperand),
@@ -399,14 +410,14 @@ func marshalFilterExpression(expression FilterExpression) (map[string]any, error
 			operands = append(operands, node)
 		}
 
-		return map[string]any{"__typename": typeAggregator, "aggregatorOperator": e.Operator, "operands": operands}, nil
+		return map[string]any{keyTypename: typeAggregator, "aggregatorOperator": e.Operator, "operands": operands}, nil
 	case FilterUnary:
 		operand, err := marshalFilterExpression(e.Operand)
 		if err != nil {
 			return nil, err
 		}
 
-		return map[string]any{"__typename": typeUnary, "unaryOperator": e.Operator, "operand": operand}, nil
+		return map[string]any{keyTypename: typeUnary, "unaryOperator": e.Operator, "operand": operand}, nil
 	default:
 		return nil, fmt.Errorf("unknown filter expression %T", expression)
 	}
@@ -416,22 +427,22 @@ func marshalFilterOperand(operand FilterOperand) map[string]any {
 	switch o := operand.(type) {
 	case FilterReference:
 		return map[string]any{
-			"__typename": typeReference,
+			keyTypename:  typeReference,
 			"entityType": o.EntityType,
 			"entityId":   o.EntityID,
 			"tagKey":     o.TagKey,
 			"tagValue":   o.TagValue,
 		}
 	case FilterOperandBool:
-		return map[string]any{"__typename": typeOperandBool, "boolValue": o.Value}
+		return map[string]any{keyTypename: typeOperandBool, "boolValue": o.Value}
 	case FilterOperandInt:
-		return map[string]any{"__typename": typeOperandInt, "intValue": o.Value}
+		return map[string]any{keyTypename: typeOperandInt, "intValue": o.Value}
 	case FilterOperandFloat:
-		return map[string]any{"__typename": typeOperandFloat, "floatValue": o.Value}
+		return map[string]any{keyTypename: typeOperandFloat, "floatValue": o.Value}
 	case FilterOperandString:
-		return map[string]any{"__typename": typeOperandString, "stringValue": o.Value}
+		return map[string]any{keyTypename: typeOperandString, "stringValue": o.Value}
 	case FilterOperandTimestamp:
-		return map[string]any{"__typename": typeOperandTimestamp, "timestampValue": o.Value}
+		return map[string]any{keyTypename: typeOperandTimestamp, "timestampValue": o.Value}
 	default:
 		return nil
 	}
