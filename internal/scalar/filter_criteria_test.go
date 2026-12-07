@@ -154,6 +154,7 @@ func TestFilterCriteriaUnmarshal(t *testing.T) {
 			"comparison no operator":  `{"__typename":"DataComparisonExpressionComparison","leftOperand":null,"rightOperand":null}`,
 			"null aggregator operand": aggregatorJSON("Or", comparisonJSON, `null`),
 			"null literal":            `{"__typename":"DataComparisonExpressionComparison","comparisonOperator":"Equal","leftOperand":{"__typename":"DataComparisonExpressionIntLiteral","intValue":null},"rightOperand":{"__typename":"DataComparisonExpressionIntLiteral","intValue":1}}`,
+			"null unary operand":      `{"__typename":"DataComparisonExpressionUnaryExpression","unaryOperator":"Not","operand":null}`,
 			"literal without value":   `{"__typename":"BinaryExpressionLiteralBool"}`,
 		}
 

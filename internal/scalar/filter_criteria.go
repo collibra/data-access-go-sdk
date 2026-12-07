@@ -70,7 +70,6 @@ type FilterAggregator struct {
 
 // FilterUnary applies a unary operator (e.g. `NOT X`).
 // Operator is the value of the BinaryExpressionUnaryExpressionOperator enum ("Not").
-// Operand is nil if the server returned no operand.
 type FilterUnary struct {
 	Operator string
 	Operand  FilterExpression
@@ -206,6 +205,10 @@ func unmarshalFilterExpression(data json.RawMessage) (FilterExpression, error) {
 	case typeUnary:
 		if raw.UnaryOperator == nil {
 			return nil, ErrFilterCriteriaTooDeep
+		}
+
+		if isJSONNull(raw.Operand) {
+			return nil, errors.New("filter unary expression has a missing operand")
 		}
 
 		// an operand that is nested deeper than the query selects is reported as too deep
