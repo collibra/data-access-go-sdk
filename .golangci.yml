@@ -166,6 +166,8 @@ linters:
         - github.com/collibra/data-access-backend/internal/shared/gerror
         # The internal pagination helpers return errors that the loaders have already wrapped in SDK error types.
         - github.com/collibra/data-access-go-sdk/internal
+        # The SDK's own error constructors already return the wrapped SDK error types.
+        - github.com/collibra/data-access-go-sdk/types
 
   exclusions:
     generated: lax
