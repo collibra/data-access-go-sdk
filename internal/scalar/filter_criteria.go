@@ -7,9 +7,11 @@ import (
 	"time"
 )
 
-// ErrFilterCriteriaTooDeep is returned when the filter criteria of an access control is nested deeper than the
-// selection set of the SDK retrieves. The GraphQL schema allows arbitrarily deep expressions, but a query can only
-// select a fixed depth, so deeper expressions would otherwise be silently truncated.
+// ErrFilterCriteriaTooDeep is reported (in FilterCriteria.Err) when the filter criteria of an access control is nested
+// deeper than the selection set of the SDK retrieves: 5 levels of aggregators and unary expressions, where the operand
+// of a unary expression at the deepest level can only be a literal or comparison. The GraphQL schema allows
+// arbitrarily deep expressions, but a query can only select a fixed depth, so deeper expressions would otherwise be
+// silently truncated.
 var ErrFilterCriteriaTooDeep = errors.New("filter criteria is nested deeper than the SDK can retrieve")
 
 const (
@@ -28,8 +30,14 @@ const (
 
 // FilterCriteria holds the row filter criteria of an access control with action Filter.
 // It is bound to the filterCriteria field of AccessControl, which is a recursive union in the GraphQL schema.
+//
+// A filter that is nested deeper than the SDK retrieves does not fail the call that returns the access control.
+// Instead Expression is nil and Err is ErrFilterCriteriaTooDeep, so the other access controls stay readable.
 type FilterCriteria struct {
+	// Expression is nil if the access control has no filter criteria or if Err is set.
 	Expression FilterExpression
+	// Err is ErrFilterCriteriaTooDeep if the filter criteria could not be retrieved completely. Check with errors.Is.
+	Err error
 }
 
 // FilterExpression is one of FilterLiteralBool, FilterComparison, FilterAggregator or FilterUnary.
@@ -130,14 +138,23 @@ type rawFilterOperand struct {
 
 // UnmarshalJSON decodes the filterCriteria field.
 // An expression that is nested deeper than what the query selects shows up as an aggregator or unary expression
-// without its fields. That is reported as ErrFilterCriteriaTooDeep instead of returning a partial expression.
+// without its fields. That is reported in Err as ErrFilterCriteriaTooDeep instead of returning a partial expression.
+// Any other malformed content fails the decoding.
 func (f *FilterCriteria) UnmarshalJSON(data []byte) error {
 	expression, err := unmarshalFilterExpression(data)
+	if errors.Is(err, ErrFilterCriteriaTooDeep) {
+		f.Expression = nil
+		f.Err = ErrFilterCriteriaTooDeep
+
+		return nil
+	}
+
 	if err != nil {
 		return err
 	}
 
 	f.Expression = expression
+	f.Err = nil
 
 	return nil
 }
@@ -170,6 +187,10 @@ func unmarshalFilterExpression(data json.RawMessage) (FilterExpression, error) {
 		operands := make([]FilterExpression, 0, len(raw.Operands))
 
 		for _, rawOperand := range raw.Operands {
+			if isJSONNull(rawOperand) {
+				return nil, errors.New("filter aggregator has a missing operand")
+			}
+
 			operand, err := unmarshalFilterExpression(rawOperand)
 			if err != nil {
 				return nil, err
@@ -184,7 +205,7 @@ func unmarshalFilterExpression(data json.RawMessage) (FilterExpression, error) {
 			return nil, ErrFilterCriteriaTooDeep
 		}
 
-		// the query only selects literals and comparisons as the operand of a unary expression
+		// an operand that is nested deeper than the query selects is reported as too deep
 		operand, err := unmarshalFilterExpression(raw.Operand)
 		if err != nil {
 			return nil, err
@@ -243,6 +264,10 @@ func unmarshalFilterOperand(data json.RawMessage) (FilterOperand, error) {
 }
 
 func unmarshalLiteral[T any](data json.RawMessage, build func(T) FilterOperand) (FilterOperand, error) {
+	if isJSONNull(data) {
+		return nil, errors.New("filter operand has no value")
+	}
+
 	var value T
 	if err := json.Unmarshal(data, &value); err != nil {
 		return nil, fmt.Errorf("unmarshal filter operand value: %w", err)

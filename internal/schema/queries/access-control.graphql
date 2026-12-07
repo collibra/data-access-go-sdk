@@ -343,6 +343,7 @@ fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
 
 # The deepest level of the filter criteria. An aggregator or unary expression that is nested deeper is only selected by
 # __typename, which scalar.FilterCriteria reports as ErrFilterCriteriaTooDeep.
+# Below the deepest level the operand of a unary expression is limited to a literal or comparison.
 fragment FilterCriteriaLeaf on DataComparisonExpression {
     __typename
     ... on BinaryExpressionLiteralBool {
@@ -377,12 +378,18 @@ fragment FilterCriteriaLeaf on DataComparisonExpression {
     }
 }
 
-# GraphQL does not allow recursive fragments, so aggregators are nested to a fixed depth of 5 levels.
+# GraphQL does not allow recursive fragments, so aggregators and unary expressions are nested to a fixed depth of 5 levels.
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
     ... FilterCriteriaLeaf
     ... on DataComparisonExpressionAggregator {
         aggregatorOperator: operator
         operands {
+            ... FilterCriteriaLeaf
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
             ... FilterCriteriaLeaf
         }
     }
@@ -396,6 +403,12 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
             ... FilterCriteriaLevel5
         }
     }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel5
+        }
+    }
 }
 
 fragment FilterCriteriaLevel3 on DataComparisonExpression {
@@ -403,6 +416,12 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
     ... on DataComparisonExpressionAggregator {
         aggregatorOperator: operator
         operands {
+            ... FilterCriteriaLevel4
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
             ... FilterCriteriaLevel4
         }
     }
@@ -416,6 +435,12 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
             ... FilterCriteriaLevel3
         }
     }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel3
+        }
+    }
 }
 
 fragment FilterCriteriaLevel1 on DataComparisonExpression {
@@ -423,6 +448,12 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
     ... on DataComparisonExpressionAggregator {
         aggregatorOperator: operator
         operands {
+            ... FilterCriteriaLevel2
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
             ... FilterCriteriaLevel2
         }
     }

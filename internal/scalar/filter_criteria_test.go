@@ -70,14 +70,102 @@ func TestFilterCriteriaUnmarshal(t *testing.T) {
 
 		// the query only selects the __typename of an aggregator below the deepest level
 		data := aggregatorJSON("Or", comparisonJSON, `{"__typename":"DataComparisonExpressionAggregator"}`)
-		require.ErrorIs(t, json.Unmarshal([]byte(data), &f), ErrFilterCriteriaTooDeep)
+		require.NoError(t, json.Unmarshal([]byte(data), &f))
+		require.ErrorIs(t, f.Err, ErrFilterCriteriaTooDeep)
+		require.Nil(t, f.Expression)
 	})
 
 	t.Run("unary operand deeper than selected", func(t *testing.T) {
 		var f FilterCriteria
 
-		data := `{"__typename":"DataComparisonExpressionUnaryExpression","unaryOperator":"Not","operand":{"__typename":"DataComparisonExpressionAggregator"}}`
-		require.ErrorIs(t, json.Unmarshal([]byte(data), &f), ErrFilterCriteriaTooDeep)
+		data := `{"__typename":"DataComparisonExpressionUnaryExpression","unaryOperator":"Not","operand":{"__typename":"DataComparisonExpressionUnaryExpression"}}`
+		require.NoError(t, json.Unmarshal([]byte(data), &f))
+		require.ErrorIs(t, f.Err, ErrFilterCriteriaTooDeep)
+	})
+
+	t.Run("not of an aggregator", func(t *testing.T) {
+		var f FilterCriteria
+
+		data := `{"__typename":"DataComparisonExpressionUnaryExpression","unaryOperator":"Not","operand":` + aggregatorJSON("Or", comparisonJSON, comparisonJSON) + `}`
+		require.NoError(t, json.Unmarshal([]byte(data), &f))
+		require.NoError(t, f.Err)
+		require.IsType(t, FilterUnary{}, f.Expression)
+		require.IsType(t, FilterAggregator{}, f.Expression.(FilterUnary).Operand)
+	})
+
+	t.Run("5 levels decode and 6 levels are too deep", func(t *testing.T) {
+		nest := func(levels int, innermost string) string {
+			data := innermost
+			for range levels {
+				data = aggregatorJSON("And", data)
+			}
+
+			return data
+		}
+
+		var ok FilterCriteria
+
+		require.NoError(t, json.Unmarshal([]byte(nest(5, comparisonJSON)), &ok))
+		require.NoError(t, ok.Err)
+		require.NotNil(t, ok.Expression)
+
+		var tooDeep FilterCriteria
+
+		// the 6th level is only selected by __typename
+		require.NoError(t, json.Unmarshal([]byte(nest(5, `{"__typename":"DataComparisonExpressionAggregator"}`)), &tooDeep))
+		require.ErrorIs(t, tooDeep.Err, ErrFilterCriteriaTooDeep)
+		require.Nil(t, tooDeep.Expression)
+	})
+
+	t.Run("literal and reference operands", func(t *testing.T) {
+		comparison := func(right string) string {
+			return `{"__typename":"DataComparisonExpressionComparison","comparisonOperator":"Equal",` +
+				`"leftOperand":{"__typename":"DataComparisonExpressionReference","entityType":"ColumnReferenceByTag","entityId":null,"tagKey":"pii","tagValue":"email"},` +
+				`"rightOperand":` + right + `}`
+		}
+
+		tests := map[string]struct {
+			right string
+			want  FilterOperand
+		}{
+			"bool":   {`{"__typename":"DataComparisonExpressionBinaryLiteral","boolValue":true}`, FilterOperandBool{Value: true}},
+			"float":  {`{"__typename":"DataComparisonExpressionFloatLiteral","floatValue":1.5}`, FilterOperandFloat{Value: 1.5}},
+			"string": {`{"__typename":"DataComparisonExpressionStringLiteral","stringValue":"x"}`, FilterOperandString{Value: "x"}},
+		}
+
+		for name, tt := range tests {
+			t.Run(name, func(t *testing.T) {
+				var f FilterCriteria
+
+				require.NoError(t, json.Unmarshal([]byte(comparison(tt.right)), &f))
+				require.Equal(t, FilterComparison{
+					Operator:     "Equal",
+					LeftOperand:  FilterReference{EntityType: "ColumnReferenceByTag", TagKey: new("pii"), TagValue: new("email")},
+					RightOperand: tt.want,
+				}, f.Expression)
+			})
+		}
+	})
+
+	t.Run("malformed", func(t *testing.T) {
+		tests := map[string]string{
+			"missing operand":         `{"__typename":"DataComparisonExpressionComparison","comparisonOperator":"Equal","leftOperand":null,"rightOperand":null}`,
+			"unknown operand type":    `{"__typename":"DataComparisonExpressionComparison","comparisonOperator":"Equal","leftOperand":{"__typename":"Other"},"rightOperand":{"__typename":"Other"}}`,
+			"comparison no operator":  `{"__typename":"DataComparisonExpressionComparison","leftOperand":null,"rightOperand":null}`,
+			"null aggregator operand": aggregatorJSON("Or", comparisonJSON, `null`),
+			"null literal":            `{"__typename":"DataComparisonExpressionComparison","comparisonOperator":"Equal","leftOperand":{"__typename":"DataComparisonExpressionIntLiteral","intValue":null},"rightOperand":{"__typename":"DataComparisonExpressionIntLiteral","intValue":1}}`,
+			"literal without value":   `{"__typename":"BinaryExpressionLiteralBool"}`,
+		}
+
+		for name, data := range tests {
+			t.Run(name, func(t *testing.T) {
+				var f FilterCriteria
+
+				err := json.Unmarshal([]byte(data), &f)
+				require.Error(t, err)
+				require.NotErrorIs(t, err, ErrFilterCriteriaTooDeep)
+			})
+		}
 	})
 
 	t.Run("unknown type", func(t *testing.T) {

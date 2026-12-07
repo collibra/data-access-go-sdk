@@ -49113,6 +49113,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -49179,6 +49186,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -49241,6 +49255,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -49251,12 +49272,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -49566,6 +49601,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -49632,6 +49674,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -49694,6 +49743,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -49704,12 +49760,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -50371,6 +50441,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -50437,6 +50514,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50499,6 +50583,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -50509,12 +50600,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -50631,6 +50736,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -50697,6 +50809,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -50759,6 +50878,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -50769,12 +50895,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -51331,6 +51471,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -51397,6 +51544,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -51459,6 +51613,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -51469,12 +51630,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -51623,6 +51798,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -51689,6 +51871,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -51751,6 +51940,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -51761,12 +51957,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -52997,6 +53207,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -53063,6 +53280,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -53125,6 +53349,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -53135,12 +53366,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
@@ -54812,6 +55057,13 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
 			... FilterCriteriaLevel2
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
 }
 fragment AccessControlLockData on AccessControlLockData {
 	lockKey
@@ -54878,6 +55130,13 @@ fragment FilterCriteriaLevel2 on DataComparisonExpression {
 			... FilterCriteriaLevel3
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
 }
 fragment AccessControlLockDetails on AccessControlLockDetails {
 	reason
@@ -54940,6 +55199,13 @@ fragment FilterCriteriaLevel3 on DataComparisonExpression {
 			... FilterCriteriaLevel4
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
 }
 fragment FilterCriteriaLevel4 on DataComparisonExpression {
 	... FilterCriteriaLeaf
@@ -54950,12 +55216,26 @@ fragment FilterCriteriaLevel4 on DataComparisonExpression {
 			... FilterCriteriaLevel5
 		}
 	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
 }
 fragment FilterCriteriaLevel5 on DataComparisonExpression {
 	... FilterCriteriaLeaf
 	... on DataComparisonExpressionAggregator {
 		aggregatorOperator: operator
 		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
 			__typename
 			... FilterCriteriaLeaf
 		}
