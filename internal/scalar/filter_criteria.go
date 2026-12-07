@@ -33,6 +33,9 @@ const (
 //
 // A filter that is nested deeper than the SDK retrieves does not fail the call that returns the access control.
 // Instead Expression is nil and Err is ErrFilterCriteriaTooDeep, so the other access controls stay readable.
+//
+// FilterCriteria can only be decoded from a GraphQL response. It has no MarshalJSON, so re-marshalling an
+// AccessControl does not produce JSON that decodes back to the same filter criteria.
 type FilterCriteria struct {
 	// Expression is nil if the access control has no filter criteria or if Err is set.
 	Expression FilterExpression
