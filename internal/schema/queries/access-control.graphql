@@ -22,6 +22,13 @@ fragment AccessControl on AccessControl {
         ... WhoAbacRule
     }
 
+    # The filter criteria is a recursive union, which a query can only select up to a fixed depth.
+    # It is decoded by scalar.FilterCriteria, which returns ErrFilterCriteriaTooDeep if the expression is deeper.
+    # @genqlient(bind: "github.com/collibra/data-access-go-sdk/internal/scalar.FilterCriteria")
+    filterCriteria {
+        ... FilterCriteriaLevel1
+    }
+
     notInternalizable
     complete
     locks {
@@ -306,5 +313,148 @@ query ListAccessControlAbacWhatScope($id: ID!, $after: String, $limit: Int, $sea
         }
         ... PermissionDeniedError
         ... NotFoundError
+    }
+}
+
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+    __typename
+    ... on DataComparisonExpressionReference {
+        entityType
+        entityId
+        tagKey
+        tagValue
+    }
+    ... on DataComparisonExpressionBinaryLiteral {
+        boolValue: value
+    }
+    ... on DataComparisonExpressionIntLiteral {
+        intValue: value
+    }
+    ... on DataComparisonExpressionFloatLiteral {
+        floatValue: value
+    }
+    ... on DataComparisonExpressionStringLiteral {
+        stringValue: value
+    }
+    ... on DataComparisonExpressionTimestampLiteral {
+        timestampValue: value
+    }
+}
+
+# The deepest level of the filter criteria. An aggregator or unary expression that is nested deeper is only selected by
+# __typename, which scalar.FilterCriteria reports as ErrFilterCriteriaTooDeep.
+# Below the deepest level the operand of a unary expression is limited to a literal or comparison.
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+    __typename
+    ... on BinaryExpressionLiteralBool {
+        value
+    }
+    ... on DataComparisonExpressionComparison {
+        comparisonOperator: operator
+        leftOperand {
+            ... FilterCriteriaOperand
+        }
+        rightOperand {
+            ... FilterCriteriaOperand
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            __typename
+            ... on BinaryExpressionLiteralBool {
+                value
+            }
+            ... on DataComparisonExpressionComparison {
+                comparisonOperator: operator
+                leftOperand {
+                    ... FilterCriteriaOperand
+                }
+                rightOperand {
+                    ... FilterCriteriaOperand
+                }
+            }
+        }
+    }
+}
+
+# GraphQL does not allow recursive fragments, so aggregators and unary expressions are nested to a fixed depth of 5 levels.
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+    ... FilterCriteriaLeaf
+    ... on DataComparisonExpressionAggregator {
+        aggregatorOperator: operator
+        operands {
+            ... FilterCriteriaLeaf
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLeaf
+        }
+    }
+}
+
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+    ... FilterCriteriaLeaf
+    ... on DataComparisonExpressionAggregator {
+        aggregatorOperator: operator
+        operands {
+            ... FilterCriteriaLevel5
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel5
+        }
+    }
+}
+
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+    ... FilterCriteriaLeaf
+    ... on DataComparisonExpressionAggregator {
+        aggregatorOperator: operator
+        operands {
+            ... FilterCriteriaLevel4
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel4
+        }
+    }
+}
+
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+    ... FilterCriteriaLeaf
+    ... on DataComparisonExpressionAggregator {
+        aggregatorOperator: operator
+        operands {
+            ... FilterCriteriaLevel3
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel3
+        }
+    }
+}
+
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+    ... FilterCriteriaLeaf
+    ... on DataComparisonExpressionAggregator {
+        aggregatorOperator: operator
+        operands {
+            ... FilterCriteriaLevel2
+        }
+    }
+    ... on DataComparisonExpressionUnaryExpression {
+        unaryOperator: operator
+        operand {
+            ... FilterCriteriaLevel2
+        }
     }
 }
