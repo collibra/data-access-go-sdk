@@ -1,0 +1,215 @@
+team: data-access
+name: data-access-go-sdk
+description: |-
+  data-access/data-access-go-sdk for collibra/data-access-go-sdk (Go SDK, package `sdk`, for the Collibra Data Access GraphQL API): implement -> review -> remediate-review (opens the PR) -> publish -> reconcile-ci -> collect-reviews -> remediate-bots (when the PR has comments) -> reconcile-ci-2.
+
+  Use when: an SDK ticket whose acceptance criteria compilation, lint, the test suite (`make test-coverage`, which includes the end-to-end service tests) and CI can settle. Build, layering and pagination rules are in CLAUDE.md of the repository.
+
+  Requires the secret `collibra-sdk-e2e` (keys COLLIBRA_URL, COLLIBRA_USER, COLLIBRA_PASSWORD) to be registered with PESTO: the service tests under services/ run against that live Collibra server and fail at once without it, and they create and change data on it, so it must be a dedicated non-production instance with a test-only account. Submit is refused while the secret is not registered.
+
+  Cannot settle:
+  - the SonarQube and FOSSA scans, which only CI runs;
+  - `make fetch-schema` / `make fetch-local-schema`: a story that needs a newer GraphQL schema needs the engineer to refresh internal/schema/schema.graphql first (the update-gql-schema workflow does it on a schedule).
+
+  Supply at submit: owner_dev, issue_ref, run_title, acceptance_criteria of implement, STORY in task_env of implement (the ticket's story: what to build, why, and any constraints), JIRA_KEY in task_env of implement, remediate-review, reconcile-ci, remediate-bots and reconcile-ci-2, and SPEC in task_env of review (the ticket's story, acceptance criteria and design notes, verbatim: review cannot read Jira). Submit is refused while STORY, JIRA_KEY or SPEC is blank. Do not override a node's description: it holds the pack's standing instruction for that node.
+defaults:
+  owner_team: data-access
+  repo_url: https://github.com/collibra/data-access-go-sdk
+  pr_draft: false
+nodes:
+  - name: implement
+    title: Implement the change
+    model_preference: sonnet
+    cost_budget_usd: 10
+    max_retries: 0
+    timeout_seconds: 5400
+    secrets: [collibra-sdk-e2e]
+    required_artifacts: [push_branch, result]
+    description: |-
+      YOUR STORY is in the environment variable STORY, not in this prompt: read it first with `printenv STORY`. It says what to build, why, and any constraints, and the acceptance criteria are what it is judged on.
+
+      There is no pull request yet: this node pushes its branch and records an outcome and evidence for every acceptance criterion. The review node after you reads that branch, and the remediation node after it opens the pull request.
+
+      Make the change on your working branch and commit locally. Do not push or touch the remote: the runner owns all remote git.
+
+      This is a public Go SDK, so exported names, signatures and behaviour are a contract. Follow CLAUDE.md. A new operation is a .graphql file in internal/schema/queries/, then `make gql`, then a method on the relevant service in services/. Never hand-edit internal/schema/generated.go or types/generated.go. Every ListX has a ListXPage returning types.Page[T] through internal.FetchPage, and ListX is a thin internal.Iterate over it. Wrap GraphQL client errors in ErrClient and check domain errors with errors.Is. Keep the change scoped to the story. `make test-coverage` runs the offline unit tests in internal/ and the end-to-end service suites in services/, which use COLLIBRA_URL, COLLIBRA_USER and COLLIBRA_PASSWORD from this node's secret against a shared test instance: add or extend the service test each criterion needs, give every entity a test creates a unique name, and clean up what it creates. Commit subjects end with the ticket key, e.g. `feat: return data source capabilities (DEV-237858)`.
+
+      The sandbox's own golangci-lint is built with an older Go than go.mod targets and fails with `the Go language version ... is lower than the targeted Go version`, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`.
+
+      Before you finish, run `make build`, `make lint` and `make test-coverage`, in that order. If any of them fails, read its output, fix the cause, commit, and run all three again; repeat until all three pass. Never weaken, skip or delete a test, a lint rule or a check to make one pass. A failure of these commands after your session ends fails this node and nothing is pushed, so a red run here is not something a later node can repair. If a failure cannot be fixed (for example the test instance is unreachable), stop and say so in your result rather than committing a change that does not pass.
+
+      You are running headless: there is no human in this session, nothing can answer a question, and stopping to ask one ends the task having produced nothing. Where the story is ambiguous, choose the option most consistent with the surrounding code, record the assumption in your commit message, and carry on to a complete result.
+    post_script: |
+      set -euo pipefail
+      LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"
+      GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+      export PATH="$LINT_BIN:$PATH"
+      golangci-lint version
+      make build
+      make lint
+      make test-coverage
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+      STORY: ""
+  - name: review
+    title: Review the implementation
+    depends_on: [implement]
+    source_branch: "$implement.branch"
+    model_preference: opus
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 3600
+    required_artifacts: [post_review_body, review_findings]
+    description: |-
+      You are checked out on the implementation's OWN branch - this node's branch is cut from $implement.branch, so HEAD contains the change. There is NO pull request yet: the remediation node after you opens it. This clone is shallow and holds only this branch: fetch the base with `git fetch -q --depth=200 origin main:refs/remotes/origin/main`, and while `git merge-base origin/main HEAD` fails, deepen both sides with `git fetch -q --deepen=200 origin main:refs/remotes/origin/main` and `git fetch -q --deepen=200`. Review `git diff origin/main...HEAD`, and name the HEAD sha you reviewed at the top of your review.
+
+      THE TICKET IS IN THE ENVIRONMENT VARIABLE SPEC: read it first with `printenv SPEC`. It holds the story and the acceptance criteria, and this pod cannot read Jira. Review the implementation against it. .pesto/inputs/result/implement holds the implementer's own verdict and evidence for each criterion: check it against SPEC instead of trusting it.
+
+      Review against CLAUDE.md. Generated code (internal/schema/generated.go, types/generated.go) and anything CI already fails on (golangci-lint, formatting) is not a finding. Cite file:line for every finding, and name the existing implementation when you report duplication.
+
+      Bias toward the failures a diff-reader misses in a public SDK:
+      - an exported name, signature, field or behaviour changed or removed, which breaks every consumer;
+      - a ListX without its ListXPage, or a page function that breaks the cursor and limit contract documented on types.PageRequest and types.Page;
+      - an error returned without ErrClient wrapping, or a domain error that errors.Is cannot match;
+      - a nil pointer, empty slice or zero value that the GraphQL schema distinguishes (leave unchanged versus clear) sent the wrong way;
+      - a hand edit to a generated file, or a .graphql change whose generated output was not regenerated;
+      - a service test that would still pass if the behaviour it names were removed.
+
+      Write the review markdown to .pesto/artifacts/post_review_body (it is published later, after remediation, by a publisher node - post nothing yourself), and a machine-readable list of what must change to .pesto/artifacts/review_findings, one entry per finding with an id. The remediation node reads that second file and answers each finding by id, so be specific and actionable.
+
+      You are running headless: nothing can answer a question. Judge from the diff and the repository.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      SPEC: ""
+  - name: remediate-review
+    title: Address review feedback and open the pull request
+    depends_on: [implement, review]
+    resume_session: implement
+    model_preference: sonnet
+    cost_budget_usd: 6
+    max_retries: 0
+    timeout_seconds: 5400
+    secrets: [collibra-sdk-e2e]
+    required_artifacts: [push_branch, open_pr, remediation_report]
+    description: |-
+      Read every file under .pesto/inputs/review_findings/ (the `review` node's findings) and address the feedback. You wrote this code - you are resuming your own session, so you already have the context for why it is shaped this way.
+
+      RECORD AN ANSWER FOR EVERY FINDING, as you go, with `pesto sandbox remediation-result <id> --fixed|--deferred|--rejected --finding "<quote the finding>" --evidence "<what you did, or why not>"`. --rejected is the honest answer to a finding you believe is wrong and --deferred to one that is right but out of scope; say why in --evidence either way. The runner renders .pesto/artifacts/remediation_report from those records and a publisher node posts it - do not write it yourself and post nothing.
+
+      The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. Before you finish, run `make build`, `make lint` and `make test-coverage`, and commit the result.
+
+      YOU OPEN THE PULL REQUEST. Write its body to .pesto/artifacts/open_pr. Do not run `gh`, push, or call Jira or any other service. This repository has no pull request template of its own, so use the Collibra organization one; its sections, in order, are below. Add no AI-attribution footer:
+
+      ### Description of your changes
+      What changed and why, and how it was verified: the tests that prove each acceptance criterion, and the criteria evidence the publish node posts. Say that the node ran `make test-coverage` against the shared test instance, and which service tests cover each criterion. Put deferred work under "Follow-ups".
+
+      ---
+
+      ### JIRA reference
+      The run's ticket, linked as https://engineering-collibra.atlassian.net/browse/<KEY>.
+
+      ---
+
+      ### Impact Analysis
+      The impact on SDK consumers and on data-access-backend, which is the SDK's main consumer. Say explicitly whether an exported name, signature, type or behaviour changed or was removed (a breaking change), whether the GraphQL schema or generated code changed, and that nothing else is affected when so.
+
+      ---
+
+      #### Checklist
+      - [ ] I have performed a self-review of my code
+      - [ ] My code follows the contribution guidelines of this project
+      - [ ] My changes generate no new warnings
+
+      Leave the checklist unticked: the engineer ticks it.
+
+      Write the pull request title to .pesto/pr-title: a summary of the whole change in the imperative, ending with the JIRA key in parentheses, e.g. `feat: return data source capabilities (DEV-237858)`. Commit subjects follow the same shape. Never amend, rebase or reword a commit that is already on the remote (the runner never force-pushes, and the node then fails).
+
+      Push nothing yourself; commit locally and the runner pushes the branch and opens the pull request.
+    post_script: |
+      set -euo pipefail
+      LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"
+      GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+      export PATH="$LINT_BIN:$PATH"
+      golangci-lint version
+      make build
+      make lint
+      make test-coverage
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: publish
+    title: Publish the criteria evidence, the review and the remediation ledger in DAG order
+    depends_on: [implement, review, remediate-review]
+    publish:
+    - implement:result
+    - review:post_review_body
+    - remediate-review:remediation_report
+    description: 'Posts, in production order: implement''s acceptance-criteria verdict, the review, the remediation ledger.'
+  - name: reconcile-ci
+    title: Wait for CI, and fix it if it is red
+    depends_on: [remediate-review, publish]
+    resume_session: remediate-review
+    ci_watch: true
+    max_ci_attempts: 2
+    model_preference: sonnet
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 5400
+    secrets: [collibra-sdk-e2e]
+    required_artifacts: [push_branch]
+    description: |-
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. CI runs `go mod tidy`, build, golangci-lint, `make test-coverage` against a live Collibra server, SonarQube and FOSSA. Reproduce build, lint and the tests with `make build`, `make lint` and `make test-coverage`, which reach the test instance through this node's secret. The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. A FOSSA or SonarQube failure that is not about this change's code is reported in your result, not worked around.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: collect-reviews
+    title: Collect the pull request's reviews and comments not posted by PESTO
+    depends_on: [remediate-review, reconcile-ci]
+    collect: [reviews, inline_comments, comments]
+    max_retries: 1
+  - name: remediate-bots
+    title: Address scanner, bot and human feedback on the pull request
+    depends_on: [remediate-review, collect-reviews]
+    resume_session: remediate-review
+    when: "$collect-reviews.output.findings > 0"
+    model_preference: sonnet
+    cost_budget_usd: 6
+    max_retries: 1
+    timeout_seconds: 5400
+    secrets: [collibra-sdk-e2e]
+    required_artifacts: [push_branch, remediation_report, remediation_comment]
+    description: |-
+      The pull request is open and its CI has settled. Read every file under .pesto/inputs/review_findings/collect-reviews: every review, unresolved inline thread and conversation comment on the pull request that PESTO did not post itself (scanners such as SonarQube and FOSSA, bots, humans), with ids collect-reviews/F1..Fn. You are resuming your own session, so you have the context for the code.
+
+      RECORD AN ANSWER FOR EVERY FINDING with `pesto sandbox remediation-result <id> --finding-id <id> --fixed|--deferred|--rejected --finding "<quote>" --evidence "<what you did, or why not>"`. The session cannot end while any delivered id is unanswered. --rejected is the honest answer to a remark that is wrong or does not apply to this change (for example a scanner remark on code this PR did not touch); --deferred to one that is right but out of scope. The runner renders and posts the remediation comment from those records - do not write it yourself.
+
+      The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. Before you finish, run `make build`, `make lint` and `make test-coverage`, and commit the result.
+
+      Push nothing yourself; commit locally and the runner updates the same pull request.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: reconcile-ci-2
+    title: Wait for CI after the bot-feedback round, and fix it if it is red
+    depends_on: [remediate-review, remediate-bots]
+    resume_session: remediate-bots
+    ci_watch: true
+    max_ci_attempts: 2
+    model_preference: sonnet
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 5400
+    secrets: [collibra-sdk-e2e]
+    required_artifacts: [push_branch]
+    description: |-
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. Reproduce build, lint and the tests with `make build`, `make lint` and `make test-coverage`, which reach the test instance through this node's secret. The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
