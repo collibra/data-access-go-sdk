@@ -1,0 +1,189 @@
+team: data-access
+name: data-access-go-service
+description: |-
+  data-access/data-access-go-service, a story-to-pull-request workflow for a Go repository: implement -> review -> remediate-review (opens the PR) -> publish -> reconcile-ci -> collect-reviews -> remediate-bots (when the PR has comments) -> reconcile-ci-2.
+
+  Use when: a ticket whose acceptance criteria compilation, lint, the repository's tests and CI can settle. Everything specific to a repository (architecture, what a change may touch, how its tests run and what they need, commit rules, what a review checks) lives in that repository's CLAUDE.md and REVIEW.md, not here.
+
+  Requires of the repository:
+  - a Makefile target `betty-build` that installs what the gate needs and runs build, lint and the tests. Every implementing node runs it as its hard gate, and a failure means nothing is pushed;
+  - a CLAUDE.md, and a REVIEW.md for the review node.
+
+  Secrets are NOT in this pack. A repository whose tests need credentials (for example a live test instance) names its PESTO secret per node at submit, in `overrides.nodes.<node>.secrets`, for implement, remediate-review, reconcile-ci, remediate-bots and reconcile-ci-2. The repository keeps that override beside the pack (data-access-go-sdk: .pesto/submit-overrides.json). The secret's values stay in the secret backend (1Password); only its name travels. A repository without live tests passes none.
+
+  Cannot settle: the SonarQube and FOSSA scans, which only CI runs.
+
+  Supply at submit: defaults.repo_url, owner_dev, issue_ref, run_title, acceptance_criteria of implement, STORY in task_env of implement (the ticket's story: what to build, why, and any constraints), JIRA_KEY in task_env of implement, remediate-review, reconcile-ci, remediate-bots and reconcile-ci-2, and SPEC in task_env of review (the ticket's story, acceptance criteria and design notes, verbatim: review cannot read Jira). Submit is refused while STORY, JIRA_KEY or SPEC is blank. Do not override a node's description: it holds the pack's standing instruction for that node.
+defaults:
+  owner_team: data-access
+  pr_draft: false
+nodes:
+  - name: implement
+    title: Implement the change
+    model_preference: sonnet
+    cost_budget_usd: 10
+    max_retries: 0
+    timeout_seconds: 5400
+    required_artifacts: [push_branch, result]
+    description: |-
+      YOUR STORY is in the environment variable STORY, not in this prompt: read it first with `printenv STORY`. It says what to build, why, and any constraints, and the acceptance criteria are what it is judged on.
+
+      There is no pull request yet: this node pushes its branch and records an outcome and evidence for every acceptance criterion. The review node after you reads that branch, and the remediation node after it opens the pull request.
+
+      Make the change on your working branch and commit locally. Do not push or touch the remote: the runner owns all remote git.
+
+      Read CLAUDE.md first and follow it: it holds this repository's architecture, the rules for what a change may touch, how its tests run and what they need, and its commit conventions. Keep the change scoped to the story. Tests that need a live service get their credentials from this node's secret as environment variables, and CLAUDE.md names them. Add or extend the test each acceptance criterion needs. Commit subjects end with the ticket key, e.g. `feat: add a retry option (DEV-123456)`.
+
+      Before you finish, run `make betty-build`: it installs what the gate needs, then runs the repository's build, lint and tests. If it fails, read its output, fix the cause, commit, and run `make betty-build` again; repeat until it passes. Never weaken, skip or delete a test, a lint rule or a check to make one pass. A failure of `make betty-build` after your session ends fails this node and nothing is pushed, so a red run here is not something a later node can repair. If a failure cannot be fixed (for example the test instance is unreachable), stop and say so in your result rather than committing a change that does not pass.
+
+      You are running headless: there is no human in this session, nothing can answer a question, and stopping to ask one ends the task having produced nothing. Where the story is ambiguous, choose the option most consistent with the surrounding code, record the assumption in your commit message, and carry on to a complete result.
+    post_script: |
+      set -euo pipefail
+      make betty-build
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+      STORY: ""
+  - name: review
+    title: Review the implementation
+    depends_on: [implement]
+    source_branch: "$implement.branch"
+    model_preference: opus
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 3600
+    required_artifacts: [post_review_body, review_findings]
+    description: |-
+      You are checked out on the implementation's OWN branch - this node's branch is cut from $implement.branch, so HEAD contains the change. There is NO pull request yet: the remediation node after you opens it. This clone is shallow and holds only this branch: fetch the base with `git fetch -q --depth=200 origin main:refs/remotes/origin/main`, and while `git merge-base origin/main HEAD` fails, deepen both sides with `git fetch -q --deepen=200 origin main:refs/remotes/origin/main` and `git fetch -q --deepen=200`. Review `git diff origin/main...HEAD`, and name the HEAD sha you reviewed at the top of your review.
+
+      THE TICKET IS IN THE ENVIRONMENT VARIABLE SPEC: read it first with `printenv SPEC`. It holds the story and the acceptance criteria, and this pod cannot read Jira. Review the implementation against it. .pesto/inputs/result/implement holds the implementer's own verdict and evidence for each criterion: check it against SPEC instead of trusting it.
+
+      Review against CLAUDE.md and REVIEW.md. REVIEW.md says what counts as a finding, what not to report and what to check first; if it is missing, review for correctness, consumer-visible breakage and tests that would pass without the behaviour they name. Anything CI already fails on is not a finding. Cite file:line for every finding, and name the existing implementation when you report duplication.
+
+      Write the review markdown to .pesto/artifacts/post_review_body (it is published later, after remediation, by a publisher node - post nothing yourself), and a machine-readable list of what must change to .pesto/artifacts/review_findings, one entry per finding with an id. The remediation node reads that second file and answers each finding by id, so be specific and actionable.
+
+      You are running headless: nothing can answer a question. Judge from the diff and the repository.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      SPEC: ""
+  - name: remediate-review
+    title: Address review feedback and open the pull request
+    depends_on: [implement, review]
+    resume_session: implement
+    model_preference: sonnet
+    cost_budget_usd: 6
+    max_retries: 0
+    timeout_seconds: 5400
+    required_artifacts: [push_branch, open_pr, remediation_report]
+    description: |-
+      Read every file under .pesto/inputs/review_findings/ (the `review` node's findings) and address the feedback. You wrote this code - you are resuming your own session, so you already have the context for why it is shaped this way.
+
+      RECORD AN ANSWER FOR EVERY FINDING, as you go, with `pesto sandbox remediation-result <id> --fixed|--deferred|--rejected --finding "<quote the finding>" --evidence "<what you did, or why not>"`. --rejected is the honest answer to a finding you believe is wrong and --deferred to one that is right but out of scope; say why in --evidence either way. The runner renders .pesto/artifacts/remediation_report from those records and a publisher node posts it - do not write it yourself and post nothing.
+
+      Before you finish, run `make betty-build` (it installs what the gate needs, then runs the repository's build, lint and tests) and commit the result.
+
+      YOU OPEN THE PULL REQUEST. Write its body to .pesto/artifacts/open_pr. Do not run `gh`, push, or call Jira or any other service. If the repository has a pull request template (.github/pull_request_template.md or .github/PULL_REQUEST_TEMPLATE/), use its sections; otherwise use the Collibra organization one, whose sections, in order, are below. Add no AI-attribution footer:
+
+      ### Description of your changes
+      What changed and why, and how it was verified: the tests that prove each acceptance criterion, and the criteria evidence the publish node posts. Say that the node ran `make betty-build`, and which tests cover each criterion. Put deferred work under "Follow-ups".
+
+      ---
+
+      ### JIRA reference
+      The run's ticket, linked as https://engineering-collibra.atlassian.net/browse/<KEY>.
+
+      ---
+
+      ### Impact Analysis
+      The impact on the consumers of this repository (CLAUDE.md says who they are). Say explicitly whether a public name, signature, type, schema or behaviour changed or was removed (a breaking change), whether generated code changed, and that nothing else is affected when so.
+
+      ---
+
+      #### Checklist
+      - [ ] I have performed a self-review of my code
+      - [ ] My code follows the contribution guidelines of this project
+      - [ ] My changes generate no new warnings
+
+      Leave the checklist unticked: the engineer ticks it.
+
+      Write the pull request title to .pesto/pr-title: a summary of the whole change in the imperative, ending with the JIRA key in parentheses, e.g. `feat: add a retry option (DEV-123456)`. Commit subjects follow the same shape. Never amend, rebase or reword a commit that is already on the remote (the runner never force-pushes, and the node then fails).
+
+      Push nothing yourself; commit locally and the runner pushes the branch and opens the pull request.
+    post_script: |
+      set -euo pipefail
+      make betty-build
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: publish
+    title: Publish the criteria evidence, the review and the remediation ledger in DAG order
+    depends_on: [implement, review, remediate-review]
+    publish:
+    - implement:result
+    - review:post_review_body
+    - remediate-review:remediation_report
+    description: 'Posts, in production order: implement''s acceptance-criteria verdict, the review, the remediation ledger.'
+  - name: reconcile-ci
+    title: Wait for CI, and fix it if it is red
+    depends_on: [remediate-review, publish]
+    resume_session: remediate-review
+    ci_watch: true
+    max_ci_attempts: 2
+    model_preference: sonnet
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 5400
+    required_artifacts: [push_branch]
+    description: |-
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. The workflows under .github/workflows show what each check runs. Reproduce build, lint and the tests with `make betty-build` (it installs what the gate needs, then runs the repository's build, lint and tests), which reaches a live test service through this node's secret when the repository has one. A scanner failure (SonarQube, FOSSA) that is not about this change's code is reported in your result, not worked around.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: collect-reviews
+    title: Collect the pull request's reviews and comments not posted by PESTO
+    depends_on: [remediate-review, reconcile-ci]
+    collect: [reviews, inline_comments, comments]
+    max_retries: 1
+  - name: remediate-bots
+    title: Address scanner, bot and human feedback on the pull request
+    depends_on: [remediate-review, collect-reviews]
+    resume_session: remediate-review
+    when: "$collect-reviews.output.findings > 0"
+    model_preference: sonnet
+    cost_budget_usd: 6
+    max_retries: 1
+    timeout_seconds: 5400
+    required_artifacts: [push_branch, remediation_report, remediation_comment]
+    description: |-
+      The pull request is open and its CI has settled. Read every file under .pesto/inputs/review_findings/collect-reviews: every review, unresolved inline thread and conversation comment on the pull request that PESTO did not post itself (scanners such as SonarQube and FOSSA, bots, humans), with ids collect-reviews/F1..Fn. You are resuming your own session, so you have the context for the code.
+
+      RECORD AN ANSWER FOR EVERY FINDING with `pesto sandbox remediation-result <id> --finding-id <id> --fixed|--deferred|--rejected --finding "<quote>" --evidence "<what you did, or why not>"`. The session cannot end while any delivered id is unanswered. --rejected is the honest answer to a remark that is wrong or does not apply to this change (for example a scanner remark on code this PR did not touch); --deferred to one that is right but out of scope. The runner renders and posts the remediation comment from those records - do not write it yourself.
+
+      Before you finish, run `make betty-build` (it installs what the gate needs, then runs the repository's build, lint and tests) and commit the result.
+
+      Push nothing yourself; commit locally and the runner updates the same pull request.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""
+  - name: reconcile-ci-2
+    title: Wait for CI after the bot-feedback round, and fix it if it is red
+    depends_on: [remediate-review, remediate-bots]
+    resume_session: remediate-bots
+    ci_watch: true
+    max_ci_attempts: 2
+    model_preference: sonnet
+    cost_budget_usd: 5
+    max_retries: 1
+    timeout_seconds: 5400
+    required_artifacts: [push_branch]
+    description: |-
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. The workflows under .github/workflows show what each check runs. Reproduce build, lint and the tests with `make betty-build` (it installs what the gate needs, then runs the repository's build, lint and tests), which reaches a live test service through this node's secret when the repository has one.
+    task_env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JIRA_KEY: ""

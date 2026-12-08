@@ -37,3 +37,15 @@ This is a Go SDK (package `sdk`) for the Collibra Data Access GraphQL API. The m
 - **Pagination**: Every list operation `ListX` has a page function `ListXPage(ctx, …, types.PageRequest, ops...)` that returns a `types.Page[T]` via `internal.FetchPage`. `ListX` is a thin wrapper: `internal.Iterate` over `ListXPage`. The cursor and limit contract is documented on `types.PageRequest` and `types.Page`.
 - **Error wrapping**: GraphQL client errors are wrapped in `ErrClient`. Check domain errors with `errors.Is`.
 - **Adding a new operation**: write `.graphql` file in `internal/schema/queries/`, run `make gql`, add method to the relevant service in `services/`.
+
+## Working with Betty (PESTO)
+
+Betty runs this repository through the pack in `.pesto/packs/data-access/`. Its gate is `make betty-build`: it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`. A change that does not pass it is not pushed. The overrides a run needs are in `.pesto/submit-overrides.json`.
+
+- **This is a public SDK.** Exported names, signatures, types and behaviour are a contract for every consumer, `data-access-backend` above all. Keep a change scoped to its story and do not rename, remove or reshape anything exported unless the story says so.
+- **Never hand-edit `internal/schema/generated.go` or `types/generated.go`.** Change the `.graphql` file and run `make gql`. A `.graphql` change without its regenerated output is wrong.
+- **Pagination.** Every `ListX` has a `ListXPage`, and `ListX` stays a thin `internal.Iterate` over it.
+- **Tests.** `make test-coverage` runs the offline unit tests in `internal/` and the end-to-end suites in `services/`. The service suites need `COLLIBRA_URL`, `COLLIBRA_USER` and `COLLIBRA_PASSWORD`, which Betty gets from its test-instance secret. They create and change data on a shared instance, so give every entity a test creates a unique name and clean up what it creates. Add or extend the service test each acceptance criterion needs.
+- **Commits.** Subjects end with the Jira key, for example `feat: return data source capabilities (DEV-237858)`.
+- **Schema refresh.** `make fetch-schema` and `make fetch-local-schema` need a live server and are not part of the gate. A story that needs a newer GraphQL schema needs `internal/schema/schema.graphql` refreshed by an engineer first (the `update-gql-schema` workflow does it on a schedule).
+- **CI.** CI runs `go mod tidy`, build, golangci-lint, `make test-coverage` against a live Collibra server, SonarQube and FOSSA. Only CI runs the SonarQube and FOSSA scans.
