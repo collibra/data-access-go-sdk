@@ -1,4 +1,4 @@
-.PHONY: gql fetch-schema fetch-local-schema fix-lint lint build test test-coverage
+.PHONY: gql fetch-schema fetch-local-schema fix-lint lint build test test-coverage betty-build
 
 ifeq ($(GITHUB_ACTIONS),true)
   	gotestsum := go run gotest.tools/gotestsum@latest --format github-actions --format-hide-empty-pkg --debug
@@ -33,3 +33,17 @@ test:
 
 test-coverage:
 	$(gotestsum) --junitfile .tests/test-results.xml --jsonfile .tests/test-results.json -- -coverpkg=./... -covermode=atomic -coverprofile=.tests/coverage.out -race -mod=readonly ./...
+
+# betty-build is the gate the PESTO pack (.pesto/packs/data-access/go-sdk.pack.yaml) runs.
+# The pinned golangci-lint is built with the Go version in go.mod, because a prebuilt one
+# may be older than that and then refuses to lint.
+GOLANGCI_LINT_VERSION ?= v2.15.0
+BETTY_LINT_BIN ?= $(or $(TMPDIR),/tmp)/golangci-lint-bin
+
+betty-build: export PATH := $(BETTY_LINT_BIN):$(PATH)
+betty-build:
+	GOBIN="$(BETTY_LINT_BIN)" GOTOOLCHAIN="go$$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+	"$(BETTY_LINT_BIN)/golangci-lint" version
+	$(MAKE) build
+	$(MAKE) lint
+	$(MAKE) test-coverage

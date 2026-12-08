@@ -34,20 +34,12 @@ nodes:
 
       This is a public Go SDK, so exported names, signatures and behaviour are a contract. Follow CLAUDE.md. A new operation is a .graphql file in internal/schema/queries/, then `make gql`, then a method on the relevant service in services/. Never hand-edit internal/schema/generated.go or types/generated.go. Every ListX has a ListXPage returning types.Page[T] through internal.FetchPage, and ListX is a thin internal.Iterate over it. Wrap GraphQL client errors in ErrClient and check domain errors with errors.Is. Keep the change scoped to the story. `make test-coverage` runs the offline unit tests in internal/ and the end-to-end service suites in services/, which use COLLIBRA_URL, COLLIBRA_USER and COLLIBRA_PASSWORD from this node's secret against a shared test instance: add or extend the service test each criterion needs, give every entity a test creates a unique name, and clean up what it creates. Commit subjects end with the ticket key, e.g. `feat: return data source capabilities (DEV-237858)`.
 
-      The sandbox's own golangci-lint is built with an older Go than go.mod targets and fails with `the Go language version ... is lower than the targeted Go version`, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`.
-
-      Before you finish, run `make build`, `make lint` and `make test-coverage`, in that order. If any of them fails, read its output, fix the cause, commit, and run all three again; repeat until all three pass. Never weaken, skip or delete a test, a lint rule or a check to make one pass. A failure of these commands after your session ends fails this node and nothing is pushed, so a red run here is not something a later node can repair. If a failure cannot be fixed (for example the test instance is unreachable), stop and say so in your result rather than committing a change that does not pass.
+            Before you finish, run `make betty-build`: it installs the pinned golangci-lint (the sandbox's own is built with an older Go than go.mod targets and cannot lint), then runs `make build`, `make lint` and `make test-coverage`, in that order. If it fails, read its output, fix the cause, commit, and run `make betty-build` again; repeat until it passes. Never weaken, skip or delete a test, a lint rule or a check to make one pass. A failure of `make betty-build` after your session ends fails this node and nothing is pushed, so a red run here is not something a later node can repair. If a failure cannot be fixed (for example the test instance is unreachable), stop and say so in your result rather than committing a change that does not pass.
 
       You are running headless: there is no human in this session, nothing can answer a question, and stopping to ask one ends the task having produced nothing. Where the story is ambiguous, choose the option most consistent with the surrounding code, record the assumption in your commit message, and carry on to a complete result.
     post_script: |
       set -euo pipefail
-      LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"
-      GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-      export PATH="$LINT_BIN:$PATH"
-      golangci-lint version
-      make build
-      make lint
-      make test-coverage
+      make betty-build
     task_env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -99,7 +91,7 @@ nodes:
 
       RECORD AN ANSWER FOR EVERY FINDING, as you go, with `pesto sandbox remediation-result <id> --fixed|--deferred|--rejected --finding "<quote the finding>" --evidence "<what you did, or why not>"`. --rejected is the honest answer to a finding you believe is wrong and --deferred to one that is right but out of scope; say why in --evidence either way. The runner renders .pesto/artifacts/remediation_report from those records and a publisher node posts it - do not write it yourself and post nothing.
 
-      The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. Before you finish, run `make build`, `make lint` and `make test-coverage`, and commit the result.
+      Before you finish, run `make betty-build` (it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`) and commit the result.
 
       YOU OPEN THE PULL REQUEST. Write its body to .pesto/artifacts/open_pr. Do not run `gh`, push, or call Jira or any other service. This repository has no pull request template of its own, so use the Collibra organization one; its sections, in order, are below. Add no AI-attribution footer:
 
@@ -130,13 +122,7 @@ nodes:
       Push nothing yourself; commit locally and the runner pushes the branch and opens the pull request.
     post_script: |
       set -euo pipefail
-      LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"
-      GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-      export PATH="$LINT_BIN:$PATH"
-      golangci-lint version
-      make build
-      make lint
-      make test-coverage
+      make betty-build
     task_env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -162,7 +148,7 @@ nodes:
     secrets: [data-access-go-sdk-e2e]
     required_artifacts: [push_branch]
     description: |-
-      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. CI runs `go mod tidy`, build, golangci-lint, `make test-coverage` against a live Collibra server, SonarQube and FOSSA. Reproduce build, lint and the tests with `make build`, `make lint` and `make test-coverage`, which reach the test instance through this node's secret. The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. A FOSSA or SonarQube failure that is not about this change's code is reported in your result, not worked around.
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. CI runs `go mod tidy`, build, golangci-lint, `make test-coverage` against a live Collibra server, SonarQube and FOSSA. Reproduce build, lint and the tests with `make betty-build` (it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`), which reaches the test instance through this node's secret. A FOSSA or SonarQube failure that is not about this change's code is reported in your result, not worked around.
     task_env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -188,7 +174,7 @@ nodes:
 
       RECORD AN ANSWER FOR EVERY FINDING with `pesto sandbox remediation-result <id> --finding-id <id> --fixed|--deferred|--rejected --finding "<quote>" --evidence "<what you did, or why not>"`. The session cannot end while any delivered id is unanswered. --rejected is the honest answer to a remark that is wrong or does not apply to this change (for example a scanner remark on code this PR did not touch); --deferred to one that is right but out of scope. The runner renders and posts the remediation comment from those records - do not write it yourself.
 
-      The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first, in every shell that runs `make lint`: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`. Before you finish, run `make build`, `make lint` and `make test-coverage`, and commit the result.
+      Before you finish, run `make betty-build` (it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`) and commit the result.
 
       Push nothing yourself; commit locally and the runner updates the same pull request.
     task_env:
@@ -208,7 +194,7 @@ nodes:
     secrets: [data-access-go-sdk-e2e]
     required_artifacts: [push_branch]
     description: |-
-      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. Reproduce build, lint and the tests with `make build`, `make lint` and `make test-coverage`, which reach the test instance through this node's secret. The sandbox's own golangci-lint is too old for go.mod's Go version, so build the pinned one first: `export LINT_BIN="${TMPDIR:-/tmp}/golangci-lint-bin"; GOBIN="$LINT_BIN" GOTOOLCHAIN="go$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0; export PATH="$LINT_BIN:$PATH"`.
+      CI on this pull request has failed. Read the failing check, fix the CODE so the existing pipeline passes (never edit .github/ or weaken a test or a lint rule to make it green), and commit the result; the runner updates the PR. Reproduce build, lint and the tests with `make betty-build` (it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`), which reaches the test instance through this node's secret.
     task_env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
