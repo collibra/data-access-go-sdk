@@ -72,6 +72,15 @@ func WithRetryMax(retries int) ClientOptions {
 	}
 }
 
+// WithRequestTimeout bounds every HTTP attempt, including reading the response body.
+// A timeout before the response headers arrive is retried like any transport error; one while
+// reading the body happens after the retry layer returned, so it is not. Ignored with WithHTTPClient.
+func WithRequestTimeout(d time.Duration) ClientOptions {
+	return func(ops *internal.ClientOptions) {
+		ops.RequestTimeout = d
+	}
+}
+
 func WithLinearJitterBackoff() ClientOptions {
 	return func(ops *internal.ClientOptions) {
 		ops.Backoff = retryablehttp.LinearJitterBackoff
