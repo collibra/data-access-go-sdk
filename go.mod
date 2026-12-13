@@ -1,6 +1,6 @@
 module github.com/collibra/data-access-go-sdk
 
-go 1.27.4
+go 1.27.5
 
 tool github.com/Khan/genqlient
 
