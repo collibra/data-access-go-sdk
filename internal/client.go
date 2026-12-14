@@ -25,6 +25,9 @@ type ClientOptions struct {
 	RetryWaitMax time.Duration
 	RetryMax     int
 
+	// RequestTimeout bounds each HTTP attempt (not the whole retry sequence). Zero disables it.
+	RequestTimeout time.Duration
+
 	Backoff retryablehttp.Backoff
 
 	UserAgent string
@@ -61,6 +64,8 @@ func CreateHttpClient(options *ClientOptions) *http.Client {
 	retryableClient := &retryablehttp.Client{
 		HTTPClient: &http.Client{
 			Transport: authRoundTripper,
+			// retryablehttp calls this client once per attempt, so this is a per-attempt timeout.
+			Timeout: options.RequestTimeout,
 		},
 		Logger:       logger,
 		RetryWaitMin: options.RetryWaitMin,
