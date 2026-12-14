@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/suite"
 )
@@ -15,6 +16,18 @@ type NewClientTestSuite struct {
 
 func TestNewClientTestSuite(t *testing.T) {
 	suite.Run(t, new(NewClientTestSuite))
+}
+
+func (s *NewClientTestSuite) TestRequestTimeoutDefaultsTo60s() {
+	s.Equal(60*time.Second, defaultClientOptions().RequestTimeout)
+}
+
+func (s *NewClientTestSuite) TestWithRequestTimeoutOverridesDefault() {
+	for _, d := range []time.Duration{0, 5 * time.Second} {
+		ops := defaultClientOptions()
+		WithRequestTimeout(d)(&ops)
+		s.Equal(d, ops.RequestTimeout)
+	}
 }
 
 func (s *NewClientTestSuite) TestEmptyURL() {

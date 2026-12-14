@@ -72,9 +72,8 @@ func WithRetryMax(retries int) ClientOptions {
 	}
 }
 
-// WithRequestTimeout bounds every HTTP attempt, including reading the response body.
-// A timeout before the response headers arrive is retried like any transport error; one while
-// reading the body happens after the retry layer returned, so it is not. Ignored with WithHTTPClient.
+// WithRequestTimeout bounds each HTTP attempt, including the body read; default 60s, d <= 0 disables.
+// A timeout before the response headers is retried; one during the body read is not. Ignored with WithHTTPClient.
 func WithRequestTimeout(d time.Duration) ClientOptions {
 	return func(ops *internal.ClientOptions) {
 		ops.RequestTimeout = d
@@ -131,6 +130,16 @@ func WithHTTPClient(client *http.Client) ClientOptions {
 	}
 }
 
+func defaultClientOptions() internal.ClientOptions {
+	return internal.ClientOptions{
+		RetryWaitMin:   550 * time.Millisecond,
+		RetryWaitMax:   30 * time.Second,
+		RetryMax:       4,
+		RequestTimeout: internal.DefaultRequestTimeout,
+		Backoff:        retryablehttp.DefaultBackoff,
+	}
+}
+
 // NewClient creates a new CollibraClient with the given credentials.
 // A non-empty, valid absolute HTTP(S) URL must be provided.
 func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
@@ -146,12 +155,7 @@ func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 		return nil, fmt.Errorf("url '%q' must be an absolute HTTP(S) URL: %s", url, err.Error())
 	}
 
-	ops := internal.ClientOptions{
-		RetryWaitMin: 550 * time.Millisecond,
-		RetryWaitMax: 30 * time.Second,
-		RetryMax:     4,
-		Backoff:      retryablehttp.DefaultBackoff,
-	}
+	ops := defaultClientOptions()
 
 	for _, op := range options {
 		op(&ops)
