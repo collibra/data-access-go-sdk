@@ -1,8 +1,8 @@
 name: Validate SDK
 description: >-
   Build, lint and test the Collibra Data Access SDK against the current working
-  tree. Runs as inline steps (composite action) so it validates uncommitted
-  changes such as freshly regenerated GraphQL code.
+  tree, using the Makefile targets. Validates uncommitted changes such as
+  freshly regenerated GraphQL code.
 
 inputs:
   collibra-url:
@@ -14,22 +14,24 @@ inputs:
   collibra-password:
     description: Collibra password used by the integration tests.
     required: true
-  golangci-lint-version:
-    description: Version of golangci-lint to run.
-    required: false
-    default: v2.15.0
 
 runs:
   using: composite
   steps:
+    - name: Install tools
+      shell: bash
+      run: |
+        make install-tools
+        bin="$(go env GOBIN)"
+        echo "${bin:-$(go env GOPATH)/bin}" >> "$GITHUB_PATH"
+
     - name: Build
       shell: bash
-      run: go build ./...
+      run: make build
 
     - name: Lint
-      uses: golangci/golangci-lint-action@4afd733a84b1f43292c63897423277bb7f4313a9  # v8.0.0
-      with:
-        version: ${{ inputs.golangci-lint-version }}
+      shell: bash
+      run: make lint
 
     - name: Test
       shell: bash
