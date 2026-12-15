@@ -13,7 +13,7 @@ description: |-
 
   Cannot settle: the SonarQube and FOSSA scans, which only CI runs.
 
-  Supply at submit: defaults.repo_url, owner_dev, issue_ref, run_title, acceptance_criteria of implement, STORY in task_env of implement (the ticket's story: what to build, why, and any constraints), JIRA_KEY in task_env of implement, remediate-review, reconcile-ci, remediate-bots and reconcile-ci-2, and SPEC in task_env of review (the ticket's story, acceptance criteria and design notes, verbatim: review cannot read Jira). Submit is refused while STORY, JIRA_KEY or SPEC is blank. Do not override a node's description: it holds the pack's standing instruction for that node.
+  Supply at submit: defaults.repo_url, owner_dev, issue_ref, run_title, acceptance_criteria of implement, STORY in task_env of implement (the ticket's story: what to build, why, and any constraints), JIRA_KEY in task_env of implement, remediate-review, reconcile-ci, remediate-bots and reconcile-ci-2, and SPEC in task_env of review (the ticket's story, acceptance criteria and design notes, verbatim: review cannot read Jira). BASE_BRANCH in task_env of review defaults to main; set it when the pull request targets another branch. Submit is refused while STORY, JIRA_KEY or SPEC is blank. Do not override a node's description: it holds the pack's standing instruction for that node.
 defaults:
   owner_team: data-access
   pr_draft: false
@@ -55,7 +55,7 @@ nodes:
     timeout_seconds: 3600
     required_artifacts: [post_review_body, review_findings]
     description: |-
-      You are checked out on the implementation's OWN branch - this node's branch is cut from $implement.branch, so HEAD contains the change. There is NO pull request yet: the remediation node after you opens it. This clone is shallow and holds only this branch: fetch the base with `git fetch -q --depth=200 origin main:refs/remotes/origin/main`, and while `git merge-base origin/main HEAD` fails, deepen both sides with `git fetch -q --deepen=200 origin main:refs/remotes/origin/main` and `git fetch -q --deepen=200`. Review `git diff origin/main...HEAD`, and name the HEAD sha you reviewed at the top of your review.
+      You are checked out on the implementation's OWN branch - this node's branch is cut from $implement.branch, so HEAD contains the change. There is NO pull request yet: the remediation node after you opens it. This clone is shallow and holds only this branch: the base branch is in the environment variable BASE_BRANCH (read it with `printenv BASE_BRANCH`; it is `main` unless the run overrides it). Fetch the base with `git fetch -q --depth=200 origin "$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"`, and while `git merge-base "origin/$BASE_BRANCH" HEAD` fails, deepen both sides with `git fetch -q --deepen=200 origin "$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"` and `git fetch -q --deepen=200`. Review `git diff "origin/$BASE_BRANCH...HEAD"`, and name the HEAD sha you reviewed at the top of your review.
 
       THE TICKET IS IN THE ENVIRONMENT VARIABLE SPEC: read it first with `printenv SPEC`. It holds the story and the acceptance criteria, and this pod cannot read Jira. Review the implementation against it. .pesto/inputs/result/implement holds the implementer's own verdict and evidence for each criterion: check it against SPEC instead of trusting it.
 
@@ -68,6 +68,7 @@ nodes:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
       SPEC: ""
+      BASE_BRANCH: main
   - name: remediate-review
     title: Address review feedback and open the pull request
     depends_on: [implement, review]
