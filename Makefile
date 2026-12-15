@@ -34,17 +34,14 @@ test:
 test-coverage:
 	$(gotestsum) --junitfile .tests/test-results.xml --jsonfile .tests/test-results.json -- -coverpkg=./... -covermode=atomic -coverprofile=.tests/coverage.out -race -mod=readonly ./...
 
-# Pinned linter, built with the Go version in go.mod: a prebuilt golangci-lint may be older than that
-# and then refuses to lint ("the Go language version ... is lower than the targeted Go version").
 GOLANGCI_LINT_VERSION ?= v2.15.0
 TOOLS_BIN ?= $(or $(shell go env GOBIN),$(shell go env GOPATH)/bin)
 
-# install-tools installs the pinned golangci-lint into TOOLS_BIN (default: your GOBIN). Run it once, or after a version bump.
+# Installs the pinned golangci-lint.
 install-tools:
 	GOBIN="$(TOOLS_BIN)" GOTOOLCHAIN="go$$(sed -n 's/^go //p' go.mod)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
 
-# betty-build is the gate the PESTO pack (data-access/data-access-go-service) runs. It installs the linter into a
-# temporary directory first, because the sandbox's own golangci-lint is too old for this module.
+# The gate Betty runs: build, lint and test.
 BETTY_TOOLS_BIN ?= $(or $(TMPDIR),/tmp)/golangci-lint-bin
 
 betty-build: TOOLS_BIN = $(BETTY_TOOLS_BIN)
