@@ -40,7 +40,7 @@ This is a Go SDK (package `sdk`) for the Collibra Data Access GraphQL API. The m
 
 ## Working with Betty (PESTO)
 
-Betty runs this repository through the pack in `.pesto/packs/data-access/`. Its gate is `make betty-build`: it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`. A change that does not pass it is not pushed. The overrides a run needs are in `.pesto/submit-overrides.json`.
+Betty runs this repository through the shared pack `data-access/data-access-go-service`, which lives in `collibra/data-access-utils` (`pesto-packs/go-service.pack.yaml`). Its gate is `make betty-build`: it installs the pinned golangci-lint, then runs `make build`, `make lint` and `make test-coverage`. A change that does not pass it is not pushed. The overrides a run needs are in `.pesto/submit-overrides.json`.
 
 - **This is a public SDK.** Exported names, signatures, types and behaviour are a contract for every consumer, `data-access-backend` above all. Keep a change scoped to its story and do not rename, remove or reshape anything exported unless the story says so.
 - **Never hand-edit `internal/schema/generated.go` or `types/generated.go`.** Change the `.graphql` file and run `make gql`. A `.graphql` change without its regenerated output is wrong.
