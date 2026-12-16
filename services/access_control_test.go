@@ -1,6 +1,7 @@
 package services_test
 
 import (
+	"context"
 	"sort"
 	"testing"
 
@@ -375,6 +376,11 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsWhoFilterAndCount(
 	createdUser := suite.createdUser
 
 	accessControl := createAccessControlWithWho(suite, accessControlClient, []schema.WhoItemInput{{User: &createdUser.Id}})
+	suite.T().Cleanup(func() { _ = accessControlClient.DeleteAccessControl(context.Background(), accessControl.Id) })
+
+	// A what access control that has accessControl as who item, so accessControl has exactly one what access control.
+	referencing := createAccessControlWithWho(suite, accessControlClient, []schema.WhoItemInput{{AccessControl: &accessControl.Id}})
+	suite.T().Cleanup(func() { _ = accessControlClient.DeleteAccessControl(context.Background(), referencing.Id) })
 
 	suite.Run("Who list with targetUser filter", func() {
 		filter := &types.AccessControlWhoListFilter{TargetUser: &createdUser.Id}
@@ -428,7 +434,9 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsWhoFilterAndCount(
 
 	suite.Run("Who count of unknown access control", func() {
 		_, err := accessControlClient.GetAccessControlWhoCount(ctx, uuid.NewString())
-		suite.Require().Error(err)
+
+		var notFound *types.ErrNotFound
+		suite.Require().ErrorAs(err, &notFound)
 	})
 
 	suite.Run("What data object count", func() {
@@ -441,13 +449,24 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsWhoFilterAndCount(
 	suite.Run("What access control count", func() {
 		count, err := accessControlClient.GetAccessControlWhatAccessControlCount(ctx, accessControl.Id, nil)
 		suite.Require().NoError(err)
-		suite.Require().NotNil(count)
+		suite.Require().NotNil(count.Total)
+		suite.Equal(1, *count.Total)
+
+		search := "no-such-what-" + uuid.NewString()
+		count, err = accessControlClient.GetAccessControlWhatAccessControlCount(ctx, accessControl.Id, &types.AccessControlWhatAccessControlFilterInput{Search: &search})
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count.Total)
+		suite.Zero(*count.Total)
 	})
 
 	suite.Run("Current permissions", func() {
 		permissions, err := accessControlClient.GetCurrentPermissions(ctx, &types.PermissionFilter{})
 		suite.Require().NoError(err)
 		suite.NotEmpty(permissions)
+
+		all, err := accessControlClient.GetCurrentPermissions(ctx, nil)
+		suite.Require().NoError(err)
+		suite.NotEmpty(all)
 
 		for _, permission := range permissions {
 			suite.NotEmpty(permission.Scope)
@@ -461,6 +480,70 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsWhoFilterAndCount(
 		suite.Require().Len(narrowed, 1)
 		suite.Equal("access_control", narrowed[0].Scope)
 		suite.Equal("createGrant", narrowed[0].Action)
+	})
+}
+
+func (suite *AccessControlServiceTestSuite) TestShareWhoListReturnsDataSourceAndRecipient() {
+	ctx := suite.T().Context()
+	accessControlClient := suite.sdkClient.AccessControl()
+	name := "Test Share " + uuid.NewString()
+	action := schema.AccessControlActionShare
+	dataSource := suite.createdDataSource.Id
+	recipient := "recipient-" + uuid.NewString()
+
+	share, err := accessControlClient.CreateAccessControl(ctx, schema.AccessControlInput{
+		Name:        &name,
+		Action:      &action,
+		DataSources: []schema.AccessControlDataSourceInput{{DataSource: dataSource}},
+		WhoItems:    []schema.WhoItemInput{{DataSource: &dataSource}, {Recipient: &recipient}},
+		WhatDataObjects: []schema.AccessControlWhatInputDO{{
+			DataObjectByName: []schema.AccessControlWhatDoByNameInput{
+				{DataSource: dataSource, FullName: "RAITO_DBT.DEFAULT.CUSTOMER"},
+			},
+		}},
+	})
+	suite.Require().NoError(err, "Failed to create share")
+	suite.T().Cleanup(func() { _ = accessControlClient.DeleteAccessControl(context.Background(), share.Id) })
+
+	check := func(items []*types.AccessWhoItem) {
+		var gotDataSource *schema.AccessWhoItemItemDataSource
+
+		var gotRecipient *schema.AccessWhoItemItemDataShareRecipient
+
+		for _, who := range items {
+			switch item := who.Item.(type) {
+			case *schema.AccessWhoItemItemDataSource:
+				gotDataSource = item
+			case *schema.AccessWhoItemItemDataShareRecipient:
+				gotRecipient = item
+			}
+		}
+
+		suite.Require().NotNil(gotDataSource, "data source who item missing")
+		suite.Equal(dataSource, gotDataSource.Id)
+		suite.NotEmpty(gotDataSource.Name)
+		suite.NotEmpty(gotDataSource.DataSourceType)
+		suite.Require().NotNil(gotRecipient, "recipient who item missing")
+		suite.Equal(recipient, gotRecipient.Id)
+	}
+
+	suite.Run("List", func() {
+		items := []*types.AccessWhoItem{}
+
+		for who, err := range accessControlClient.GetAccessControlWhoList(ctx, share.Id) {
+			suite.Require().NoError(err)
+
+			items = append(items, who)
+		}
+
+		check(items)
+	})
+
+	suite.Run("Page", func() {
+		page, err := accessControlClient.GetAccessControlWhoListPage(ctx, share.Id, types.PageRequest{Limit: 50})
+		suite.Require().NoError(err)
+
+		check(page.Items)
 	})
 }
 

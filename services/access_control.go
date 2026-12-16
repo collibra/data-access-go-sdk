@@ -619,8 +619,12 @@ func (a *AccessControlClient) GetAccessControlWhatAccessControlCount(ctx context
 }
 
 // GetCurrentPermissions returns the {scope, action} permissions the calling user holds, narrowed by the filter.
-// The backend requires a filter: pass an empty types.PermissionFilter for all permissions, or selections of scope (e.g. "access_control") and actions (e.g. "createGrant").
+// A nil filter returns all permissions (the backend requires a filter, so an empty one is sent). Selections of scope (e.g. "access_control") and actions (e.g. "createGrant").
 func (a *AccessControlClient) GetCurrentPermissions(ctx context.Context, filter *types.PermissionFilter) ([]types.GetCurrentPermissionsCurrentPermissionsApplicationPermission, error) {
+	if filter == nil {
+		filter = &types.PermissionFilter{}
+	}
+
 	output, err := schema.GetCurrentPermissions(ctx, a.client, filter)
 	if err != nil {
 		return nil, types.NewErrClient(err)
