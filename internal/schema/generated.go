@@ -1149,6 +1149,8 @@ type AccessControlFilterInput struct {
 	HasTags []TagFilter `json:"hasTags,omitempty" doc:"Filter by which tags the access control needs to have."`
 	// Only return the access controls that have the given data object in its WHAT list.
 	DataObjectInWhat *string `json:"dataObjectInWhat,omitempty" doc:"Only return the access controls that have the given data object in its WHAT list."`
+	// Only return the access controls that have at least one data object in their WHAT list (`true`), or none (`false`). Expired data objects don't count.
+	HasDataObjects *bool `json:"hasDataObjects,omitempty" doc:"Only return the access controls that have at least one data object in their WHAT list ('true'), or none ('false'). Expired data objects don't count."`
 	// Only return the access controls that have the give access control as an incoming WHO list.
 	AccessControlInWhat *string `json:"accessControlInWhat,omitempty" doc:"Only return the access controls that have the give access control as an incoming WHO list."`
 	// Only return the access controls that have the given access control in their WHO list, directly or through a chain of active grants, grant variations, delegated roles and groups.
@@ -1220,6 +1222,9 @@ func (v *AccessControlFilterInput) GetHasTags() []TagFilter { return v.HasTags }
 
 // GetDataObjectInWhat returns AccessControlFilterInput.DataObjectInWhat, and is useful for accessing the field via an interface.
 func (v *AccessControlFilterInput) GetDataObjectInWhat() *string { return v.DataObjectInWhat }
+
+// GetHasDataObjects returns AccessControlFilterInput.HasDataObjects, and is useful for accessing the field via an interface.
+func (v *AccessControlFilterInput) GetHasDataObjects() *bool { return v.HasDataObjects }
 
 // GetAccessControlInWhat returns AccessControlFilterInput.AccessControlInWhat, and is useful for accessing the field via an interface.
 func (v *AccessControlFilterInput) GetAccessControlInWhat() *string { return v.AccessControlInWhat }
