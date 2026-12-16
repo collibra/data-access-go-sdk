@@ -197,6 +197,7 @@ type AddValidationReportAddValidationReportNotFoundError = schema.AddValidationR
 type AddValidationReportAddValidationReportPermissionDeniedError = schema.AddValidationReportAddValidationReportPermissionDeniedError
 type AddValidationReportAddValidationReportValidationReportResult = schema.AddValidationReportAddValidationReportValidationReportResult
 type AddValidationReportResponse = schema.AddValidationReportResponse
+type AllowedWhoInput = schema.AllowedWhoInput
 type BinaryExpressionAggregatorOperator = schema.BinaryExpressionAggregatorOperator
 
 const (

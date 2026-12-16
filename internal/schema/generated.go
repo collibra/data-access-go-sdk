@@ -5712,6 +5712,21 @@ func (v *AddValidationReportResponse) __premarshalJSON() (*__premarshalAddValida
 	return &retval, nil
 }
 
+type AllowedWhoInput struct {
+	Users              bool     `json:"users"`
+	Groups             bool     `json:"groups"`
+	AccessControlTypes []string `json:"accessControlTypes"`
+}
+
+// GetUsers returns AllowedWhoInput.Users, and is useful for accessing the field via an interface.
+func (v *AllowedWhoInput) GetUsers() bool { return v.Users }
+
+// GetGroups returns AllowedWhoInput.Groups, and is useful for accessing the field via an interface.
+func (v *AllowedWhoInput) GetGroups() bool { return v.Groups }
+
+// GetAccessControlTypes returns AllowedWhoInput.AccessControlTypes, and is useful for accessing the field via an interface.
+func (v *AllowedWhoInput) GetAccessControlTypes() []string { return v.AccessControlTypes }
+
 // The aggregator operators for the boolean expressions.
 type BinaryExpressionAggregatorOperator string
 
@@ -18707,8 +18722,9 @@ func (v *FetchExportAccessControlsResponse) __premarshalJSON() (*__premarshalFet
 }
 
 type FilterMetadataInput struct {
-	FilterOverridePermissions []string `json:"filterOverridePermissions,omitempty"`
-	ApplicableTypes           []string `json:"applicableTypes,omitempty"`
+	FilterOverridePermissions []string         `json:"filterOverridePermissions,omitempty"`
+	ApplicableTypes           []string         `json:"applicableTypes,omitempty"`
+	AllowedWho                *AllowedWhoInput `json:"allowedWho,omitempty"`
 }
 
 // GetFilterOverridePermissions returns FilterMetadataInput.FilterOverridePermissions, and is useful for accessing the field via an interface.
@@ -18718,6 +18734,9 @@ func (v *FilterMetadataInput) GetFilterOverridePermissions() []string {
 
 // GetApplicableTypes returns FilterMetadataInput.ApplicableTypes, and is useful for accessing the field via an interface.
 func (v *FilterMetadataInput) GetApplicableTypes() []string { return v.ApplicableTypes }
+
+// GetAllowedWho returns FilterMetadataInput.AllowedWho, and is useful for accessing the field via an interface.
+func (v *FilterMetadataInput) GetAllowedWho() *AllowedWhoInput { return v.AllowedWho }
 
 type FilterRuleFeedbackImport struct {
 	RuleId     string                      `json:"ruleId"`
@@ -34729,10 +34748,11 @@ func (v *MaskingMetadata) GetMaskTypes() []MaskingMetadataMaskTypesMaskType { re
 func (v *MaskingMetadata) GetApplicableTypes() []string { return v.ApplicableTypes }
 
 type MaskingMetadataInput struct {
-	MaskTypes               []MaskTypeInput `json:"maskTypes,omitempty"`
-	DefaultMaskExternalName *string         `json:"defaultMaskExternalName,omitempty"`
-	MaskOverridePermissions []string        `json:"maskOverridePermissions,omitempty"`
-	ApplicableTypes         []string        `json:"applicableTypes,omitempty"`
+	MaskTypes               []MaskTypeInput  `json:"maskTypes,omitempty"`
+	DefaultMaskExternalName *string          `json:"defaultMaskExternalName,omitempty"`
+	MaskOverridePermissions []string         `json:"maskOverridePermissions,omitempty"`
+	ApplicableTypes         []string         `json:"applicableTypes,omitempty"`
+	AllowedWho              *AllowedWhoInput `json:"allowedWho,omitempty"`
 }
 
 // GetMaskTypes returns MaskingMetadataInput.MaskTypes, and is useful for accessing the field via an interface.
@@ -34748,6 +34768,9 @@ func (v *MaskingMetadataInput) GetMaskOverridePermissions() []string {
 
 // GetApplicableTypes returns MaskingMetadataInput.ApplicableTypes, and is useful for accessing the field via an interface.
 func (v *MaskingMetadataInput) GetApplicableTypes() []string { return v.ApplicableTypes }
+
+// GetAllowedWho returns MaskingMetadataInput.AllowedWho, and is useful for accessing the field via an interface.
+func (v *MaskingMetadataInput) GetAllowedWho() *AllowedWhoInput { return v.AllowedWho }
 
 // MaskingMetadataMaskTypesMaskType includes the requested fields of the GraphQL type MaskType.
 // The GraphQL type's documentation follows.
