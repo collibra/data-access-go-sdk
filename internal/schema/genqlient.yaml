@@ -26,3 +26,7 @@ bindings:
     unmarshaler: github.com/collibra/data-access-go-sdk/internal/scalar.UnmarshalVersion
   Any:
     type: interface{}
+  PermissionScope:
+    type: string
+  PermissionAction:
+    type: string

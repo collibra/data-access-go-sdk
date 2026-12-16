@@ -234,7 +234,16 @@ func accessControlEdge(edge *schema.AccessControlConnectionEdgesAccessControlEdg
 }
 
 type AccessControlWhoListOptions struct {
-	order []types.AccessControlWhoOrderByInput
+	order  []types.AccessControlWhoOrderByInput
+	filter *types.AccessControlWhoListFilter
+}
+
+// WithAccessControlWhoListFilter can be used to filter the returned AccessControlWhoList (search, targetUser, entityType, ...).
+// When omitted, the list is not filtered.
+func WithAccessControlWhoListFilter(filter *types.AccessControlWhoListFilter) func(options *AccessControlWhoListOptions) {
+	return func(options *AccessControlWhoListOptions) {
+		options.filter = filter
+	}
 }
 
 // WithAccessControlWhoListOrder can be used to specify the order of the returned AccessControlWhoList
@@ -261,9 +270,9 @@ func (a *AccessControlClient) GetAccessControlWhoListPage(ctx context.Context, i
 	return internal.FetchPage(ctx, request, a.accessControlWhoListLoader(id, &options), accessWhoItemEdge)
 }
 
-func (a *AccessControlClient) accessControlWhoListLoader(id string, options *AccessControlWhoListOptions) internal.PageLoader[types.AccessWhoItemConnectionEdgesAccessWhoItemEdge] {
+func (a *AccessControlClient) accessControlWhoListLoader(id string, options *AccessControlWhoListOptions) internal.PageLoader[types.AccessWhoItemConnectionEdgesAccessWhoItemEdge] { //nolint:dupl
 	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
-		output, err := schema.GetAccessControlWhoList(ctx, a.client, id, cursor, new(limit), nil, options.order)
+		output, err := schema.GetAccessControlWhoList(ctx, a.client, id, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
 		}
@@ -333,7 +342,7 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectListPage(ctx context
 	return internal.FetchPage(ctx, request, a.accessControlWhatDataObjectListLoader(id, &options), accessWhatDataObjectItemEdge)
 }
 
-func (a *AccessControlClient) accessControlWhatDataObjectListLoader(id string, options *AccessControlWhatListOptions) internal.PageLoader[types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge] {
+func (a *AccessControlClient) accessControlWhatDataObjectListLoader(id string, options *AccessControlWhatListOptions) internal.PageLoader[types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge] { //nolint:dupl
 	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) {
 		output, err := schema.GetAccessControlWhatDataObjectList(ctx, a.client, id, cursor, new(limit), options.filter, options.order)
 		if err != nil {
@@ -510,4 +519,112 @@ func (a *AccessControlClient) GetAccessControlAbacWhatScopePage(ctx context.Cont
 	}
 
 	return internal.FetchPage(ctx, request, loadPage, edgeFn)
+}
+
+// AccessControlWhoCountOptions options for counting the who items of an AccessControl.
+type AccessControlWhoCountOptions struct {
+	unpack bool
+	filter *types.AccessControlWhoListFilter
+}
+
+// WithAccessControlWhoCountUnpack counts the (unique) users reached through groups and inherited roles, instead of the direct who items.
+func WithAccessControlWhoCountUnpack(unpack bool) func(options *AccessControlWhoCountOptions) {
+	return func(options *AccessControlWhoCountOptions) {
+		options.unpack = unpack
+	}
+}
+
+// WithAccessControlWhoCountFilter restricts the count to the who items matching the filter,
+// e.g. targetUser or targetAccessControl to count a single beneficiary.
+func WithAccessControlWhoCountFilter(filter *types.AccessControlWhoListFilter) func(options *AccessControlWhoCountOptions) {
+	return func(options *AccessControlWhoCountOptions) {
+		options.filter = filter
+	}
+}
+
+// GetAccessControlWhoCount returns the number of who items of an AccessControl without listing them.
+// Without options the direct who items are counted; use WithAccessControlWhoCountUnpack and WithAccessControlWhoCountFilter
+// to count a single beneficiary reached through groups and inherited roles.
+func (a *AccessControlClient) GetAccessControlWhoCount(ctx context.Context, id string, ops ...func(*AccessControlWhoCountOptions)) (*types.Count, error) {
+	options := applyOptions(ops)
+
+	var unpack *bool
+	if options.unpack {
+		unpack = new(true)
+	}
+
+	output, err := schema.GetAccessControlWhoCount(ctx, a.client, id, unpack, options.filter)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch ap := output.AccessControl.(type) {
+	case *schema.GetAccessControlWhoCountAccessControl:
+		return &types.Count{Total: ap.NumberOfWho.Total, LimitedCount: ap.NumberOfWho.LimitedCount}, nil
+	case *schema.GetAccessControlWhoCountAccessControlNotFoundError:
+		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
+	case *schema.GetAccessControlWhoCountAccessControlPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("getAccessControlWhoCount", ap.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+	}
+}
+
+// GetAccessControlWhatDataObjectCount returns the number of WHAT data objects linked to an AccessControl,
+// directly or through inheritance, without listing them.
+func (a *AccessControlClient) GetAccessControlWhatDataObjectCount(ctx context.Context, id string) (*types.Count, error) {
+	output, err := schema.GetAccessControlWhatDataObjectCount(ctx, a.client, id)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch ap := output.AccessControl.(type) {
+	case *schema.GetAccessControlWhatDataObjectCountAccessControl:
+		if ap.NumberOfDataObjects == nil {
+			return &types.Count{}, nil
+		}
+
+		return &types.Count{Total: ap.NumberOfDataObjects.Total, LimitedCount: ap.NumberOfDataObjects.LimitedCount}, nil
+	case *schema.GetAccessControlWhatDataObjectCountAccessControlNotFoundError:
+		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
+	case *schema.GetAccessControlWhatDataObjectCountAccessControlPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("getAccessControlWhatDataObjectCount", ap.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+	}
+}
+
+// GetAccessControlWhatAccessControlCount returns the number of WHAT access controls of an AccessControl without listing them.
+// The filter is the same as the one of GetAccessControlWhatAccessControlList; nil counts all.
+func (a *AccessControlClient) GetAccessControlWhatAccessControlCount(ctx context.Context, id string, filter *types.AccessControlWhatAccessControlFilterInput) (*types.Count, error) {
+	output, err := schema.GetAccessControlWhatAccessControlCount(ctx, a.client, id, filter)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch ap := output.AccessControl.(type) {
+	case *schema.GetAccessControlWhatAccessControlCountAccessControl:
+		if ap.NumberOfWhatAccessControls == nil {
+			return &types.Count{}, nil
+		}
+
+		return &types.Count{Total: ap.NumberOfWhatAccessControls.Total, LimitedCount: ap.NumberOfWhatAccessControls.LimitedCount}, nil
+	case *schema.GetAccessControlWhatAccessControlCountAccessControlNotFoundError:
+		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
+	case *schema.GetAccessControlWhatAccessControlCountAccessControlPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("getAccessControlWhatAccessControlCount", ap.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+	}
+}
+
+// GetCurrentPermissions returns the {scope, action} permissions the calling user holds, narrowed by the filter.
+// The backend requires a filter: pass an empty types.PermissionFilter for all permissions, or selections of scope (e.g. "access_control") and actions (e.g. "createGrant").
+func (a *AccessControlClient) GetCurrentPermissions(ctx context.Context, filter *types.PermissionFilter) ([]types.GetCurrentPermissionsCurrentPermissionsApplicationPermission, error) {
+	output, err := schema.GetCurrentPermissions(ctx, a.client, filter)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	return output.CurrentPermissions, nil
 }

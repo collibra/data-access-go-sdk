@@ -121,6 +121,7 @@ fragment AccessWhatDataObjectItem on AccessWhatDataObjectItem {
     }
     globalPermissions
     permissions
+    expiresAt
 }
 
 fragment AccessWhatAccessControlItem on AccessWhatAccessControlItem {
@@ -172,6 +173,15 @@ fragment AccessWhoItem on AccessWhoItem {
         }
         ... on User {
             ...User
+        }
+        ... on DataSource {
+            id
+            name
+            # aliased: User.type has a different type, which a union selection cannot mix under one name
+            dataSourceType: type
+        }
+        ... on DataShareRecipient {
+            id
         }
     }
 }
@@ -456,5 +466,51 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
         operand {
             ... FilterCriteriaLevel2
         }
+    }
+}
+
+query GetAccessControlWhoCount($id: ID!, $unpack: Boolean, $filter: AccessControlWhoListFilter) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWho(unpack: $unpack, filter: $filter) {
+                total
+                limitedCount
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatDataObjectCount($id: ID!) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfDataObjects {
+                total
+                limitedCount
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatAccessControlCount($id: ID!, $filter: AccessControlWhatAccessControlFilterInput) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWhatAccessControls(filter: $filter) {
+                total
+                limitedCount
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetCurrentPermissions($filter: PermissionFilter) {
+    currentPermissions(filter: $filter) {
+        scope
+        action
     }
 }

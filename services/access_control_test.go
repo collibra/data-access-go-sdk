@@ -369,6 +369,101 @@ func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhoList() {
 	})
 }
 
+func (suite *AccessControlServiceTestSuite) TestAccessControlsWhoFilterAndCount() {
+	ctx := suite.T().Context()
+	accessControlClient := suite.sdkClient.AccessControl()
+	createdUser := suite.createdUser
+
+	accessControl := createAccessControlWithWho(suite, accessControlClient, []schema.WhoItemInput{{User: &createdUser.Id}})
+
+	suite.Run("Who list with targetUser filter", func() {
+		filter := &types.AccessControlWhoListFilter{TargetUser: &createdUser.Id}
+		keys := []string{}
+
+		for who, err := range accessControlClient.GetAccessControlWhoList(ctx, accessControl.Id, services.WithAccessControlWhoListFilter(filter)) {
+			suite.Require().NoError(err)
+
+			keys = append(keys, whoItemKey(who))
+		}
+
+		suite.Equal([]string{"User:" + createdUser.Id}, keys)
+	})
+
+	suite.Run("Who list with filter matching nothing", func() {
+		search := "no-such-who-" + uuid.NewString()
+		filter := &types.AccessControlWhoListFilter{Search: &search}
+		count := 0
+
+		for _, err := range accessControlClient.GetAccessControlWhoList(ctx, accessControl.Id, services.WithAccessControlWhoListFilter(filter)) {
+			suite.Require().NoError(err)
+
+			count++
+		}
+
+		suite.Zero(count)
+	})
+
+	suite.Run("Who count", func() {
+		count, err := accessControlClient.GetAccessControlWhoCount(ctx, accessControl.Id)
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count.Total)
+		suite.Equal(1, *count.Total)
+	})
+
+	suite.Run("Who count unpacked for one beneficiary", func() {
+		filter := &types.AccessControlWhoListFilter{TargetUser: &createdUser.Id}
+		count, err := accessControlClient.GetAccessControlWhoCount(ctx, accessControl.Id,
+			services.WithAccessControlWhoCountUnpack(true), services.WithAccessControlWhoCountFilter(filter))
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count.Total)
+		suite.Equal(1, *count.Total)
+
+		other := uuid.NewString()
+		count, err = accessControlClient.GetAccessControlWhoCount(ctx, accessControl.Id,
+			services.WithAccessControlWhoCountUnpack(true), services.WithAccessControlWhoCountFilter(&types.AccessControlWhoListFilter{TargetUser: &other}))
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count.Total)
+		suite.Zero(*count.Total)
+	})
+
+	suite.Run("Who count of unknown access control", func() {
+		_, err := accessControlClient.GetAccessControlWhoCount(ctx, uuid.NewString())
+		suite.Require().Error(err)
+	})
+
+	suite.Run("What data object count", func() {
+		count, err := accessControlClient.GetAccessControlWhatDataObjectCount(ctx, accessControl.Id)
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count.Total)
+		suite.Equal(1, *count.Total)
+	})
+
+	suite.Run("What access control count", func() {
+		count, err := accessControlClient.GetAccessControlWhatAccessControlCount(ctx, accessControl.Id, nil)
+		suite.Require().NoError(err)
+		suite.Require().NotNil(count)
+	})
+
+	suite.Run("Current permissions", func() {
+		permissions, err := accessControlClient.GetCurrentPermissions(ctx, &types.PermissionFilter{})
+		suite.Require().NoError(err)
+		suite.NotEmpty(permissions)
+
+		for _, permission := range permissions {
+			suite.NotEmpty(permission.Scope)
+			suite.NotEmpty(permission.Action)
+		}
+
+		narrowed, err := accessControlClient.GetCurrentPermissions(ctx, &types.PermissionFilter{
+			Permissions: []types.PermissionSelection{{Scope: "access_control", Actions: []string{"createGrant"}}},
+		})
+		suite.Require().NoError(err)
+		suite.Require().Len(narrowed, 1)
+		suite.Equal("access_control", narrowed[0].Scope)
+		suite.Equal("createGrant", narrowed[0].Action)
+	})
+}
+
 func (suite *AccessControlServiceTestSuite) TestAccessControlsGetWhatDataObjectList() {
 	ctx := suite.T().Context()
 	accessControlClient := suite.sdkClient.AccessControl()
