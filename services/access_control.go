@@ -580,17 +580,15 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectCount(ctx context.Co
 
 	switch ap := output.AccessControl.(type) {
 	case *schema.GetAccessControlWhatDataObjectCountAccessControl:
-		if ap.NumberOfDataObjects == nil {
-			return &types.Count{}, nil
+		if c := ap.NumberOfDataObjects; c != nil {
+			return &types.Count{Total: c.Total, LimitedCount: c.LimitedCount}, nil
 		}
 
-		return &types.Count{Total: ap.NumberOfDataObjects.Total, LimitedCount: ap.NumberOfDataObjects.LimitedCount}, nil
+		return &types.Count{}, nil
 	case *schema.GetAccessControlWhatDataObjectCountAccessControlNotFoundError:
 		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
-	case *schema.GetAccessControlWhatDataObjectCountAccessControlPermissionDeniedError:
-		return nil, types.NewErrPermissionDenied("getAccessControlWhatDataObjectCount", ap.Message)
 	default:
-		return nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+		return nil, countResultError("getAccessControlWhatDataObjectCount", ap)
 	}
 }
 
@@ -604,18 +602,25 @@ func (a *AccessControlClient) GetAccessControlWhatAccessControlCount(ctx context
 
 	switch ap := output.AccessControl.(type) {
 	case *schema.GetAccessControlWhatAccessControlCountAccessControl:
-		if ap.NumberOfWhatAccessControls == nil {
-			return &types.Count{}, nil
+		if c := ap.NumberOfWhatAccessControls; c != nil {
+			return &types.Count{Total: c.Total, LimitedCount: c.LimitedCount}, nil
 		}
 
-		return &types.Count{Total: ap.NumberOfWhatAccessControls.Total, LimitedCount: ap.NumberOfWhatAccessControls.LimitedCount}, nil
+		return &types.Count{}, nil
 	case *schema.GetAccessControlWhatAccessControlCountAccessControlNotFoundError:
 		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
-	case *schema.GetAccessControlWhatAccessControlCountAccessControlPermissionDeniedError:
-		return nil, types.NewErrPermissionDenied("getAccessControlWhatAccessControlCount", ap.Message)
 	default:
-		return nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+		return nil, countResultError("getAccessControlWhatAccessControlCount", ap)
 	}
+}
+
+// countResultError maps the permission denied member of a count result, or an unexpected member, to an error.
+func countResultError(operation string, result any) error {
+	if denied, ok := result.(interface{ GetMessage() string }); ok {
+		return types.NewErrPermissionDenied(operation, denied.GetMessage())
+	}
+
+	return fmt.Errorf("unexpected type '%T': %w", result, types.ErrUnknownType)
 }
 
 // GetCurrentPermissions returns the {scope, action} permissions the calling user holds, narrowed by the filter.
