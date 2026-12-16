@@ -42,3 +42,7 @@ func main() {
 	fmt.Printf("AccessControl: %+v\n", ac)
 }
 ```
+
+## Pagination
+
+Every `ListX` call has a `ListXPage` counterpart that returns a single `types.Page`. Pass a `types.PageRequest` with the page size in `Limit`, and feed each page's `NextCursor` back as `PageRequest.After` until it is `nil`: the cursor, not the number of items, marks the last page. `ListX` does this for you and yields every item. Runnable examples of both, which run offline against a test server, are in [`services/example_test.go`](services/example_test.go).
