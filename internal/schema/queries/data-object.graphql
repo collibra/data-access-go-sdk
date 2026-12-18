@@ -114,3 +114,32 @@ query DataObjectByExternalId($fullname: String!, $dataSourceId: ID!, $includeDat
         ... PermissionDeniedError
     }
 }
+# limit must be at least 1: with limit 0 the backend returns before it computes limitedCount.
+query GetDataObjectAccessCount($dataObjectId: ID!, $filter: AccessFilterInput) {
+    dataObject(id: $dataObjectId) {
+        distinctAccess(limit: 1, filter: $filter) {
+            __typename
+            ... on GroupedDataAccessReturnItemConnection {
+                limitedCount
+            }
+            ...PermissionDeniedError
+            ...NotFoundError
+            ...InvalidInputError
+        }
+    }
+}
+
+query ListDataObjectAccessControls(
+    $dataObjectId: ID!,
+    $after: String,
+    $limit: Int,
+    $filter: AccessControlForDataObjectFilterInput,
+    $order: [AccessControlOrderByInput!]
+) {
+    dataObject(id: $dataObjectId) {
+        accessControls(after: $after, limit: $limit, filter: $filter, order: $order) {
+            __typename
+            ...AccessControlConnectionResult
+        }
+    }
+}

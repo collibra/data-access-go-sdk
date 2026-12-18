@@ -1260,6 +1260,80 @@ func (v *AccessControlFinishedImport) GetWho() *StreamedPartFinishedImport { ret
 // GetWhat returns AccessControlFinishedImport.What, and is useful for accessing the field via an interface.
 func (v *AccessControlFinishedImport) GetWhat() *StreamedPartFinishedImport { return v.What }
 
+// Input object for filtering the access controls associated with a data object.
+type AccessControlForDataObjectFilterInput struct {
+	// Limit the actions the access controls must have.
+	Actions []AccessControlAction `json:"actions,omitempty" doc:"Limit the actions the access controls must have."`
+	// Limit the states the access controls must have.
+	States []AccessControlState `json:"states,omitempty" doc:"Limit the states the access controls must have."`
+	// To only filter external or internal access controls.
+	External *bool `json:"external,omitempty" doc:"To only filter external or internal access controls."`
+	// The search string to use (will do a case-insensitive 'contains').
+	Search *string `json:"search,omitempty" doc:"The search string to use (will do a case-insensitive 'contains')."`
+	// Determines if we only look at the current data object only or also its descendants and/or ancestors.
+	IncludeDataObjectInheritance *AccessControlForDataObjectInheritanceDirection `json:"includeDataObjectInheritance,omitempty" doc:"Determines if we only look at the current data object only or also its descendants and/or ancestors."`
+	// Filter on a specific user that should be a beneficiary of the access control.
+	UserInWho *string `json:"userInWho,omitempty" doc:"Filter on a specific user that should be a beneficiary of the access control."`
+	// Filter on a specific access control that should be a beneficiary of the access control.
+	AccessControlInWho *string `json:"accessControlInWho,omitempty" doc:"Filter on a specific access control that should be a beneficiary of the access control."`
+	// Filter on a specific user that should have a promise on the access control.
+	UserPartOfPromise *bool `json:"userPartOfPromise,omitempty" doc:"Filter on a specific user that should have a promise on the access control."`
+	// Filter on a specific access control that should have a promise on the access control.
+	AccessControlPartOfPromise *bool `json:"accessControlPartOfPromise,omitempty" doc:"Filter on a specific access control that should have a promise on the access control."`
+}
+
+// GetActions returns AccessControlForDataObjectFilterInput.Actions, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetActions() []AccessControlAction { return v.Actions }
+
+// GetStates returns AccessControlForDataObjectFilterInput.States, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetStates() []AccessControlState { return v.States }
+
+// GetExternal returns AccessControlForDataObjectFilterInput.External, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetExternal() *bool { return v.External }
+
+// GetSearch returns AccessControlForDataObjectFilterInput.Search, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetSearch() *string { return v.Search }
+
+// GetIncludeDataObjectInheritance returns AccessControlForDataObjectFilterInput.IncludeDataObjectInheritance, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetIncludeDataObjectInheritance() *AccessControlForDataObjectInheritanceDirection {
+	return v.IncludeDataObjectInheritance
+}
+
+// GetUserInWho returns AccessControlForDataObjectFilterInput.UserInWho, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetUserInWho() *string { return v.UserInWho }
+
+// GetAccessControlInWho returns AccessControlForDataObjectFilterInput.AccessControlInWho, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetAccessControlInWho() *string {
+	return v.AccessControlInWho
+}
+
+// GetUserPartOfPromise returns AccessControlForDataObjectFilterInput.UserPartOfPromise, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetUserPartOfPromise() *bool {
+	return v.UserPartOfPromise
+}
+
+// GetAccessControlPartOfPromise returns AccessControlForDataObjectFilterInput.AccessControlPartOfPromise, and is useful for accessing the field via an interface.
+func (v *AccessControlForDataObjectFilterInput) GetAccessControlPartOfPromise() *bool {
+	return v.AccessControlPartOfPromise
+}
+
+// The possible values for listing access controls for a data object, to also include its descendants and/or ancestors.
+type AccessControlForDataObjectInheritanceDirection string
+
+const (
+	AccessControlForDataObjectInheritanceDirectionNone   AccessControlForDataObjectInheritanceDirection = "None"
+	AccessControlForDataObjectInheritanceDirectionParent AccessControlForDataObjectInheritanceDirection = "Parent"
+	AccessControlForDataObjectInheritanceDirectionChild  AccessControlForDataObjectInheritanceDirection = "Child"
+	AccessControlForDataObjectInheritanceDirectionBoth   AccessControlForDataObjectInheritanceDirection = "Both"
+)
+
+var AllAccessControlForDataObjectInheritanceDirection = []AccessControlForDataObjectInheritanceDirection{
+	AccessControlForDataObjectInheritanceDirectionNone,
+	AccessControlForDataObjectInheritanceDirectionParent,
+	AccessControlForDataObjectInheritanceDirectionChild,
+	AccessControlForDataObjectInheritanceDirectionBoth,
+}
+
 type AccessControlImport struct {
 	ExternalId  string              `json:"externalId"`
 	Name        string              `json:"name"`
@@ -21855,6 +21929,617 @@ func (v *GetAccessControlWhatDataObjectListResponse) __premarshalJSON() (*__prem
 	return &retval, nil
 }
 
+// GetAccessControlWhoAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type GetAccessControlWhoAccessControl struct {
+	Typename *string `json:"__typename"`
+	// Retrieves the WHO items for this access control. When `unpack` is set to true, this will return all the users that are part of the WHO items, including those coming through inheritance (of grants or groups). When unpacking, deleted/inactive access controls in the inheritance chain never propagate access and are always skipped. By default, access controls whose type is not Grant, GrantVariation or Group (i.e. Mask, Filter, FilterRule) are also skipped.
+	Who GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult `json:"-"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControl.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControl) GetTypename() *string { return v.Typename }
+
+// GetWho returns GetAccessControlWhoAccessControl.Who, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControl) GetWho() GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult {
+	return v.Who
+}
+
+func (v *GetAccessControlWhoAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoAccessControl
+		Who json.RawMessage `json:"who"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Who
+		src := firstPass.Who
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessControlWhoAccessControl.Who: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoAccessControl struct {
+	Typename *string `json:"__typename"`
+
+	Who json.RawMessage `json:"who"`
+}
+
+func (v *GetAccessControlWhoAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoAccessControl) __premarshalJSON() (*__premarshalGetAccessControlWhoAccessControl, error) {
+	var retval __premarshalGetAccessControlWhoAccessControl
+
+	retval.Typename = v.Typename
+	{
+
+		dst := &retval.Who
+		src := v.Who
+		var err error
+		*dst, err = __marshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessControlWhoAccessControl.Who: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessControlWhoAccessControlAccessControlResult includes the requested fields of the GraphQL interface AccessControlResult.
+//
+// GetAccessControlWhoAccessControlAccessControlResult is implemented by the following types:
+// GetAccessControlWhoAccessControl
+// GetAccessControlWhoAccessControlInvalidInputError
+// GetAccessControlWhoAccessControlNotFoundError
+// GetAccessControlWhoAccessControlPermissionDeniedError
+type GetAccessControlWhoAccessControlAccessControlResult interface {
+	implementsGraphQLInterfaceGetAccessControlWhoAccessControlAccessControlResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessControlWhoAccessControl) implementsGraphQLInterfaceGetAccessControlWhoAccessControlAccessControlResult() {
+}
+func (v *GetAccessControlWhoAccessControlInvalidInputError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlAccessControlResult() {
+}
+func (v *GetAccessControlWhoAccessControlNotFoundError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlAccessControlResult() {
+}
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlAccessControlResult() {
+}
+
+func __unmarshalGetAccessControlWhoAccessControlAccessControlResult(b []byte, v *GetAccessControlWhoAccessControlAccessControlResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControl":
+		*v = new(GetAccessControlWhoAccessControl)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessControlWhoAccessControlInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessControlWhoAccessControlNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessControlWhoAccessControlPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessControlResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessControlWhoAccessControlAccessControlResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessControlWhoAccessControlAccessControlResult(v *GetAccessControlWhoAccessControlAccessControlResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessControlWhoAccessControl:
+		typename = "AccessControl"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessControlWhoAccessControl
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlInvalidInputError:
+		typename = "InvalidInputError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessControlWhoAccessControlInvalidInputError
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessControlWhoAccessControlNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessControlWhoAccessControlPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessControlWhoAccessControlAccessControlResult: "%T"`, v)
+	}
+}
+
+// GetAccessControlWhoAccessControlInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessControlWhoAccessControlInvalidInputError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetAccessControlWhoAccessControlNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessControlWhoAccessControlNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessControlWhoAccessControlNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessControlWhoAccessControlNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoAccessControlNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoAccessControlNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoAccessControlNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessControlWhoAccessControlNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoAccessControlNotFoundError) __premarshalJSON() (*__premarshalGetAccessControlWhoAccessControlNotFoundError, error) {
+	var retval __premarshalGetAccessControlWhoAccessControlNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessControlWhoAccessControlPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessControlWhoAccessControlPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessControlWhoAccessControlPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoAccessControlPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoAccessControlPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoAccessControlPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoAccessControlPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessControlWhoAccessControlPermissionDeniedError, error) {
+	var retval __premarshalGetAccessControlWhoAccessControlPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessControlWhoAccessControlWhoAccessWhoItemConnection includes the requested fields of the GraphQL type AccessWhoItemConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [AccessWhoItem]({{Types.AccessWhoItem}}).
+type GetAccessControlWhoAccessControlWhoAccessWhoItemConnection struct {
+	Typename                *string `json:"__typename"`
+	AccessWhoItemConnection `json:"-"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlWhoAccessWhoItemConnection.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns GetAccessControlWhoAccessControlWhoAccessWhoItemConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) GetPageInfo() AccessWhoItemConnectionPageInfo {
+	return v.AccessWhoItemConnection.PageInfo
+}
+
+// GetEdges returns GetAccessControlWhoAccessControlWhoAccessWhoItemConnection.Edges, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) GetEdges() []AccessWhoItemConnectionEdgesAccessWhoItemEdge {
+	return v.AccessWhoItemConnection.Edges
+}
+
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoAccessControlWhoAccessWhoItemConnection
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoAccessControlWhoAccessWhoItemConnection = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessWhoItemConnection)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnection struct {
+	Typename *string `json:"__typename"`
+
+	PageInfo AccessWhoItemConnectionPageInfo `json:"pageInfo"`
+
+	Edges []AccessWhoItemConnectionEdgesAccessWhoItemEdge `json:"edges"`
+}
+
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) __premarshalJSON() (*__premarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnection, error) {
+	var retval __premarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnection
+
+	retval.Typename = v.Typename
+	retval.PageInfo = v.AccessWhoItemConnection.PageInfo
+	retval.Edges = v.AccessWhoItemConnection.Edges
+	return &retval, nil
+}
+
+// GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult includes the requested fields of the GraphQL interface AccessWhoItemConnectionResult.
+//
+// GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult is implemented by the following types:
+// GetAccessControlWhoAccessControlWhoAccessWhoItemConnection
+// GetAccessControlWhoAccessControlWhoInvalidInputError
+// GetAccessControlWhoAccessControlWhoNotFoundError
+// GetAccessControlWhoAccessControlWhoPermissionDeniedError
+type GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult interface {
+	implementsGraphQLInterfaceGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection) implementsGraphQLInterfaceGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult() {
+}
+func (v *GetAccessControlWhoAccessControlWhoInvalidInputError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult() {
+}
+func (v *GetAccessControlWhoAccessControlWhoNotFoundError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult() {
+}
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) implementsGraphQLInterfaceGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult() {
+}
+
+func __unmarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult(b []byte, v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessWhoItemConnection":
+		*v = new(GetAccessControlWhoAccessControlWhoAccessWhoItemConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessControlWhoAccessControlWhoInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessControlWhoAccessControlWhoNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessControlWhoAccessControlWhoPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessWhoItemConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult(v *GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessControlWhoAccessControlWhoAccessWhoItemConnection:
+		typename = "AccessWhoItemConnection"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessControlWhoAccessControlWhoAccessWhoItemConnection
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlWhoInvalidInputError:
+		typename = "InvalidInputError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessControlWhoAccessControlWhoInvalidInputError
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlWhoNotFoundError:
+		typename = "NotFoundError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessControlWhoAccessControlWhoNotFoundError
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessControlWhoAccessControlWhoPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessControlWhoAccessControlWhoPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessControlWhoAccessControlWhoAccessWhoItemConnectionResult: "%T"`, v)
+	}
+}
+
+// GetAccessControlWhoAccessControlWhoInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessControlWhoAccessControlWhoInvalidInputError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlWhoInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetAccessControlWhoAccessControlWhoNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessControlWhoAccessControlWhoNotFoundError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlWhoNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetAccessControlWhoAccessControlWhoPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessControlWhoAccessControlWhoPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessControlWhoAccessControlWhoPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessControlWhoAccessControlWhoPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoAccessControlWhoPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoAccessControlWhoPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoAccessControlWhoPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoAccessControlWhoPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessControlWhoAccessControlWhoPermissionDeniedError, error) {
+	var retval __premarshalGetAccessControlWhoAccessControlWhoPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
 // GetAccessControlWhoCountAccessControl includes the requested fields of the GraphQL type AccessControl.
 // The GraphQL type's documentation follows.
 //
@@ -22939,6 +23624,80 @@ func (v *GetAccessControlWhoListResponse) __premarshalJSON() (*__premarshalGetAc
 	return &retval, nil
 }
 
+// GetAccessControlWhoResponse is returned by GetAccessControlWho on success.
+type GetAccessControlWhoResponse struct {
+	// Retrieves a single access control by its ID.
+	AccessControl GetAccessControlWhoAccessControlAccessControlResult `json:"-"`
+}
+
+// GetAccessControl returns GetAccessControlWhoResponse.AccessControl, and is useful for accessing the field via an interface.
+func (v *GetAccessControlWhoResponse) GetAccessControl() GetAccessControlWhoAccessControlAccessControlResult {
+	return v.AccessControl
+}
+
+func (v *GetAccessControlWhoResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessControlWhoResponse
+		AccessControl json.RawMessage `json:"accessControl"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessControlWhoResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessControl
+		src := firstPass.AccessControl
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessControlWhoAccessControlAccessControlResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessControlWhoResponse.AccessControl: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessControlWhoResponse struct {
+	AccessControl json.RawMessage `json:"accessControl"`
+}
+
+func (v *GetAccessControlWhoResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessControlWhoResponse) __premarshalJSON() (*__premarshalGetAccessControlWhoResponse, error) {
+	var retval __premarshalGetAccessControlWhoResponse
+
+	{
+
+		dst := &retval.AccessControl
+		src := v.AccessControl
+		var err error
+		*dst, err = __marshalGetAccessControlWhoAccessControlAccessControlResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessControlWhoResponse.AccessControl: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
 // GetCurrentPermissionsCurrentPermissionsApplicationPermission includes the requested fields of the GraphQL type ApplicationPermission.
 type GetCurrentPermissionsCurrentPermissionsApplicationPermission struct {
 	ApplicationPermission `json:"-"`
@@ -23009,6 +23768,425 @@ type GetCurrentPermissionsResponse struct {
 // GetCurrentPermissions returns GetCurrentPermissionsResponse.CurrentPermissions, and is useful for accessing the field via an interface.
 func (v *GetCurrentPermissionsResponse) GetCurrentPermissions() []GetCurrentPermissionsCurrentPermissionsApplicationPermission {
 	return v.CurrentPermissions
+}
+
+// GetDataObjectAccessCountDataObject includes the requested fields of the GraphQL type DataObject.
+// The GraphQL type's documentation follows.
+//
+// Represents a data object in Collibra Data Access. These represents all the data entities in a data source (e.g. database, schema, table, column, folder, file, ...).
+type GetDataObjectAccessCountDataObject struct {
+	// List the users that have access to this data object, together with the permissions the user has and through which access controls these permissions are acquired. Access acquired only through deleted/inactive access controls, or through access controls whose type is not Grant, GrantVariation or Group, is not returned.
+	DistinctAccess GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult `json:"-"`
+}
+
+// GetDistinctAccess returns GetDataObjectAccessCountDataObject.DistinctAccess, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObject) GetDistinctAccess() GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult {
+	return v.DistinctAccess
+}
+
+func (v *GetDataObjectAccessCountDataObject) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataObjectAccessCountDataObject
+		DistinctAccess json.RawMessage `json:"distinctAccess"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataObjectAccessCountDataObject = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.DistinctAccess
+		src := firstPass.DistinctAccess
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetDataObjectAccessCountDataObject.DistinctAccess: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetDataObjectAccessCountDataObject struct {
+	DistinctAccess json.RawMessage `json:"distinctAccess"`
+}
+
+func (v *GetDataObjectAccessCountDataObject) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataObjectAccessCountDataObject) __premarshalJSON() (*__premarshalGetDataObjectAccessCountDataObject, error) {
+	var retval __premarshalGetDataObjectAccessCountDataObject
+
+	{
+
+		dst := &retval.DistinctAccess
+		src := v.DistinctAccess
+		var err error
+		*dst, err = __marshalGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetDataObjectAccessCountDataObject.DistinctAccess: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection includes the requested fields of the GraphQL type GroupedDataAccessReturnItemConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [GroupedDataAccessReturnItem]({{Types.GroupedDataAccessReturnItem}}).
+type GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection struct {
+	Typename *string `json:"__typename"`
+	// The limited count of the items.
+	LimitedCount *string `json:"limitedCount"`
+}
+
+// GetTypename returns GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetLimitedCount returns GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection.LimitedCount, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection) GetLimitedCount() *string {
+	return v.LimitedCount
+}
+
+// GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult includes the requested fields of the GraphQL interface GroupedDataAccessReturnItemConnectionResult.
+//
+// GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult is implemented by the following types:
+// GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection
+// GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError
+// GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError
+// GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError
+type GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult interface {
+	implementsGraphQLInterfaceGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection) implementsGraphQLInterfaceGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult() {
+}
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) implementsGraphQLInterfaceGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult() {
+}
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) implementsGraphQLInterfaceGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult() {
+}
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) implementsGraphQLInterfaceGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult() {
+}
+
+func __unmarshalGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult(b []byte, v *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "GroupedDataAccessReturnItemConnection":
+		*v = new(GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing GroupedDataAccessReturnItemConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult(v *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection:
+		typename = "GroupedDataAccessReturnItemConnection"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnectionResult: "%T"`, v)
+	}
+}
+
+// GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError) __premarshalJSON() (*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError, error) {
+	var retval __premarshalGetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataObjectAccessCountDataObjectDistinctAccessNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError) __premarshalJSON() (*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessNotFoundError, error) {
+	var retval __premarshalGetDataObjectAccessCountDataObjectDistinctAccessNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError) __premarshalJSON() (*__premarshalGetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError, error) {
+	var retval __premarshalGetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetDataObjectAccessCountResponse is returned by GetDataObjectAccessCount on success.
+type GetDataObjectAccessCountResponse struct {
+	// Retrieves a single data object by its ID.
+	DataObject GetDataObjectAccessCountDataObject `json:"dataObject"`
+}
+
+// GetDataObject returns GetDataObjectAccessCountResponse.DataObject, and is useful for accessing the field via an interface.
+func (v *GetDataObjectAccessCountResponse) GetDataObject() GetDataObjectAccessCountDataObject {
+	return v.DataObject
 }
 
 // GetDataObjectAccessListDataObject includes the requested fields of the GraphQL type DataObject.
@@ -30240,6 +31418,484 @@ func (v *ListAccessControlsResponse) __premarshalJSON() (*__premarshalListAccess
 		}
 	}
 	return &retval, nil
+}
+
+// ListDataObjectAccessControlsDataObject includes the requested fields of the GraphQL type DataObject.
+// The GraphQL type's documentation follows.
+//
+// Represents a data object in Collibra Data Access. These represents all the data entities in a data source (e.g. database, schema, table, column, folder, file, ...).
+type ListDataObjectAccessControlsDataObject struct {
+	// Lists the access controls that are associated with this data object.
+	AccessControls ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult `json:"-"`
+}
+
+// GetAccessControls returns ListDataObjectAccessControlsDataObject.AccessControls, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObject) GetAccessControls() ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult {
+	return v.AccessControls
+}
+
+func (v *ListDataObjectAccessControlsDataObject) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListDataObjectAccessControlsDataObject
+		AccessControls json.RawMessage `json:"accessControls"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListDataObjectAccessControlsDataObject = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessControls
+		src := firstPass.AccessControls
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ListDataObjectAccessControlsDataObject.AccessControls: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalListDataObjectAccessControlsDataObject struct {
+	AccessControls json.RawMessage `json:"accessControls"`
+}
+
+func (v *ListDataObjectAccessControlsDataObject) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListDataObjectAccessControlsDataObject) __premarshalJSON() (*__premarshalListDataObjectAccessControlsDataObject, error) {
+	var retval __premarshalListDataObjectAccessControlsDataObject
+
+	{
+
+		dst := &retval.AccessControls
+		src := v.AccessControls
+		var err error
+		*dst, err = __marshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ListDataObjectAccessControlsDataObject.AccessControls: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection includes the requested fields of the GraphQL type AccessControlConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [AccessControl]({{Types.AccessControl}}).
+type ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection struct {
+	Typename                                             *string `json:"__typename"`
+	AccessControlConnectionResultAccessControlConnection `json:"-"`
+}
+
+// GetTypename returns ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection.Typename, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) GetPageInfo() AccessControlConnectionPageInfo {
+	return v.AccessControlConnectionResultAccessControlConnection.AccessControlConnection.PageInfo
+}
+
+// GetEdges returns ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection.Edges, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) GetEdges() []AccessControlConnectionEdgesAccessControlEdge {
+	return v.AccessControlConnectionResultAccessControlConnection.AccessControlConnection.Edges
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlConnectionResultAccessControlConnection)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection struct {
+	Typename *string `json:"__typename"`
+
+	PageInfo AccessControlConnectionPageInfo `json:"pageInfo"`
+
+	Edges []AccessControlConnectionEdgesAccessControlEdge `json:"edges"`
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) __premarshalJSON() (*__premarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection, error) {
+	var retval __premarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection
+
+	retval.Typename = v.Typename
+	retval.PageInfo = v.AccessControlConnectionResultAccessControlConnection.AccessControlConnection.PageInfo
+	retval.Edges = v.AccessControlConnectionResultAccessControlConnection.AccessControlConnection.Edges
+	return &retval, nil
+}
+
+// ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult includes the requested fields of the GraphQL interface AccessControlConnectionResult.
+//
+// ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult is implemented by the following types:
+// ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection
+// ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError
+// ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError
+// ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError
+type ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult interface {
+	implementsGraphQLInterfaceListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+	AccessControlConnectionResult
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection) implementsGraphQLInterfaceListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult() {
+}
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) implementsGraphQLInterfaceListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult() {
+}
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) implementsGraphQLInterfaceListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult() {
+}
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) implementsGraphQLInterfaceListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult() {
+}
+
+func __unmarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult(b []byte, v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControlConnection":
+		*v = new(ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessControlConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult(v *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection:
+		typename = "AccessControlConnection"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListDataObjectAccessControlsDataObjectAccessControlsNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnectionResult: "%T"`, v)
+	}
+}
+
+// ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError struct {
+	Typename                                       *string `json:"__typename"`
+	AccessControlConnectionResultInvalidInputError `json:"-"`
+}
+
+// GetTypename returns ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) GetMessage() string {
+	return v.AccessControlConnectionResultInvalidInputError.InvalidInputError.Message
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlConnectionResultInvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError) __premarshalJSON() (*__premarshalListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError, error) {
+	var retval __premarshalListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.AccessControlConnectionResultInvalidInputError.InvalidInputError.Message
+	return &retval, nil
+}
+
+// ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError struct {
+	Typename                                   *string `json:"__typename"`
+	AccessControlConnectionResultNotFoundError `json:"-"`
+}
+
+// GetTypename returns ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) GetMessage() string {
+	return v.AccessControlConnectionResultNotFoundError.NotFoundError.Message
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlConnectionResultNotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListDataObjectAccessControlsDataObjectAccessControlsNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError) __premarshalJSON() (*__premarshalListDataObjectAccessControlsDataObjectAccessControlsNotFoundError, error) {
+	var retval __premarshalListDataObjectAccessControlsDataObjectAccessControlsNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.AccessControlConnectionResultNotFoundError.NotFoundError.Message
+	return &retval, nil
+}
+
+// ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError struct {
+	Typename                                           *string `json:"__typename"`
+	AccessControlConnectionResultPermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) GetMessage() string {
+	return v.AccessControlConnectionResultPermissionDeniedError.PermissionDeniedError.Message
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlConnectionResultPermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError) __premarshalJSON() (*__premarshalListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError, error) {
+	var retval __premarshalListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.AccessControlConnectionResultPermissionDeniedError.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// ListDataObjectAccessControlsResponse is returned by ListDataObjectAccessControls on success.
+type ListDataObjectAccessControlsResponse struct {
+	// Retrieves a single data object by its ID.
+	DataObject ListDataObjectAccessControlsDataObject `json:"dataObject"`
+}
+
+// GetDataObject returns ListDataObjectAccessControlsResponse.DataObject, and is useful for accessing the field via an interface.
+func (v *ListDataObjectAccessControlsResponse) GetDataObject() ListDataObjectAccessControlsDataObject {
+	return v.DataObject
 }
 
 // ListDataObjectsDataObjectsDataObjectConnection includes the requested fields of the GraphQL type DataObjectConnection.
@@ -49962,6 +51618,34 @@ func (v *__GetAccessControlWhoCountInput) GetUnpack() *bool { return v.Unpack }
 // GetFilter returns __GetAccessControlWhoCountInput.Filter, and is useful for accessing the field via an interface.
 func (v *__GetAccessControlWhoCountInput) GetFilter() *AccessControlWhoListFilter { return v.Filter }
 
+// __GetAccessControlWhoInput is used internally by genqlient
+type __GetAccessControlWhoInput struct {
+	Id     string                         `json:"id"`
+	After  *string                        `json:"after,omitempty"`
+	Limit  *int                           `json:"limit,omitempty"`
+	Unpack *bool                          `json:"unpack,omitempty"`
+	Filter *AccessControlWhoListFilter    `json:"filter,omitempty"`
+	Order  []AccessControlWhoOrderByInput `json:"order,omitempty"`
+}
+
+// GetId returns __GetAccessControlWhoInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetId() string { return v.Id }
+
+// GetAfter returns __GetAccessControlWhoInput.After, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __GetAccessControlWhoInput.Limit, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetLimit() *int { return v.Limit }
+
+// GetUnpack returns __GetAccessControlWhoInput.Unpack, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetUnpack() *bool { return v.Unpack }
+
+// GetFilter returns __GetAccessControlWhoInput.Filter, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetFilter() *AccessControlWhoListFilter { return v.Filter }
+
+// GetOrder returns __GetAccessControlWhoInput.Order, and is useful for accessing the field via an interface.
+func (v *__GetAccessControlWhoInput) GetOrder() []AccessControlWhoOrderByInput { return v.Order }
+
 // __GetAccessControlWhoListInput is used internally by genqlient
 type __GetAccessControlWhoListInput struct {
 	Id     string                         `json:"id"`
@@ -49993,6 +51677,18 @@ type __GetCurrentPermissionsInput struct {
 
 // GetFilter returns __GetCurrentPermissionsInput.Filter, and is useful for accessing the field via an interface.
 func (v *__GetCurrentPermissionsInput) GetFilter() *PermissionFilter { return v.Filter }
+
+// __GetDataObjectAccessCountInput is used internally by genqlient
+type __GetDataObjectAccessCountInput struct {
+	DataObjectId string             `json:"dataObjectId"`
+	Filter       *AccessFilterInput `json:"filter,omitempty"`
+}
+
+// GetDataObjectId returns __GetDataObjectAccessCountInput.DataObjectId, and is useful for accessing the field via an interface.
+func (v *__GetDataObjectAccessCountInput) GetDataObjectId() string { return v.DataObjectId }
+
+// GetFilter returns __GetDataObjectAccessCountInput.Filter, and is useful for accessing the field via an interface.
+func (v *__GetDataObjectAccessCountInput) GetFilter() *AccessFilterInput { return v.Filter }
 
 // __GetDataObjectAccessListInput is used internally by genqlient
 type __GetDataObjectAccessListInput struct {
@@ -50167,6 +51863,32 @@ func (v *__ListAccessControlsInput) GetFilter() *AccessControlFilterInput { retu
 
 // GetOrder returns __ListAccessControlsInput.Order, and is useful for accessing the field via an interface.
 func (v *__ListAccessControlsInput) GetOrder() []AccessControlOrderByInput { return v.Order }
+
+// __ListDataObjectAccessControlsInput is used internally by genqlient
+type __ListDataObjectAccessControlsInput struct {
+	DataObjectId string                                 `json:"dataObjectId"`
+	After        *string                                `json:"after,omitempty"`
+	Limit        *int                                   `json:"limit,omitempty"`
+	Filter       *AccessControlForDataObjectFilterInput `json:"filter,omitempty"`
+	Order        []AccessControlOrderByInput            `json:"order,omitempty"`
+}
+
+// GetDataObjectId returns __ListDataObjectAccessControlsInput.DataObjectId, and is useful for accessing the field via an interface.
+func (v *__ListDataObjectAccessControlsInput) GetDataObjectId() string { return v.DataObjectId }
+
+// GetAfter returns __ListDataObjectAccessControlsInput.After, and is useful for accessing the field via an interface.
+func (v *__ListDataObjectAccessControlsInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __ListDataObjectAccessControlsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__ListDataObjectAccessControlsInput) GetLimit() *int { return v.Limit }
+
+// GetFilter returns __ListDataObjectAccessControlsInput.Filter, and is useful for accessing the field via an interface.
+func (v *__ListDataObjectAccessControlsInput) GetFilter() *AccessControlForDataObjectFilterInput {
+	return v.Filter
+}
+
+// GetOrder returns __ListDataObjectAccessControlsInput.Order, and is useful for accessing the field via an interface.
+func (v *__ListDataObjectAccessControlsInput) GetOrder() []AccessControlOrderByInput { return v.Order }
 
 // __ListDataObjectsInput is used internally by genqlient
 type __ListDataObjectsInput struct {
@@ -53765,6 +55487,116 @@ func GetAccessControlWhatDataObjectList(
 	return data_, err_
 }
 
+// The query executed by GetAccessControlWho.
+const GetAccessControlWho_Operation = `
+query GetAccessControlWho ($id: ID!, $after: String, $limit: Int, $unpack: Boolean, $filter: AccessControlWhoListFilter, $order: [AccessControlWhoOrderByInput!]) {
+	accessControl(id: $id) {
+		__typename
+		... on AccessControl {
+			who(after: $after, limit: $limit, unpack: $unpack, filter: $filter, order: $order) {
+				__typename
+				... AccessWhoItemConnection
+				... PermissionDeniedError
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+	}
+}
+fragment AccessWhoItemConnection on AccessWhoItemConnection {
+	pageInfo {
+		... PageInfo
+	}
+	edges {
+		cursor
+		node {
+			... AccessWhoItem
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment AccessWhoItem on AccessWhoItem {
+	expiresAt
+	promiseDuration
+	type
+	item {
+		__typename
+		... on AccessControl {
+			id
+			name
+		}
+		... on User {
+			... User
+		}
+		... on DataSource {
+			... AccessWhoItemDataSource
+		}
+		... on DataShareRecipient {
+			... DataShareRecipient
+		}
+	}
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessWhoItemDataSource on DataSource {
+	id
+	name
+	dataSourceType: type
+}
+fragment DataShareRecipient on DataShareRecipient {
+	id
+}
+`
+
+// Reads the `who` field, which can unpack, instead of the deprecated `whoList`.
+func GetAccessControlWho(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	after *string,
+	limit *int,
+	unpack *bool,
+	filter *AccessControlWhoListFilter,
+	order []AccessControlWhoOrderByInput,
+) (data_ *GetAccessControlWhoResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessControlWho",
+		Query:  GetAccessControlWho_Operation,
+		Variables: &__GetAccessControlWhoInput{
+			Id:     id,
+			After:  after,
+			Limit:  limit,
+			Unpack: unpack,
+			Filter: filter,
+			Order:  order,
+		},
+	}
+
+	data_ = &GetAccessControlWhoResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by GetAccessControlWhoCount.
 const GetAccessControlWhoCount_Operation = `
 query GetAccessControlWhoCount ($id: ID!, $unpack: Boolean, $filter: AccessControlWhoListFilter) {
@@ -54006,6 +55838,60 @@ func GetDataObject(
 	}
 
 	data_ = &GetDataObjectResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetDataObjectAccessCount.
+const GetDataObjectAccessCount_Operation = `
+query GetDataObjectAccessCount ($dataObjectId: ID!, $filter: AccessFilterInput) {
+	dataObject(id: $dataObjectId) {
+		distinctAccess(limit: 1, filter: $filter) {
+			__typename
+			... on GroupedDataAccessReturnItemConnection {
+				limitedCount
+			}
+			... PermissionDeniedError
+			... NotFoundError
+			... InvalidInputError
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+// limit must be at least 1: with limit 0 the backend returns before it computes limitedCount.
+func GetDataObjectAccessCount(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	dataObjectId string,
+	filter *AccessFilterInput,
+) (data_ *GetDataObjectAccessCountResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetDataObjectAccessCount",
+		Query:  GetDataObjectAccessCount_Operation,
+		Variables: &__GetDataObjectAccessCountInput{
+			DataObjectId: dataObjectId,
+			Filter:       filter,
+		},
+	}
+
+	data_ = &GetDataObjectAccessCountResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -55169,6 +57055,331 @@ func ListAccessControls(
 	}
 
 	data_ = &ListAccessControlsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by ListDataObjectAccessControls.
+const ListDataObjectAccessControls_Operation = `
+query ListDataObjectAccessControls ($dataObjectId: ID!, $after: String, $limit: Int, $filter: AccessControlForDataObjectFilterInput, $order: [AccessControlOrderByInput!]) {
+	dataObject(id: $dataObjectId) {
+		accessControls(after: $after, limit: $limit, filter: $filter, order: $order) {
+			__typename
+			... AccessControlConnectionResult
+		}
+	}
+}
+fragment AccessControlConnectionResult on AccessControlConnectionResult {
+	... AccessControlConnection
+	... PermissionDeniedError
+	... InvalidInputError
+	... NotFoundError
+}
+fragment AccessControlConnection on AccessControlConnection {
+	... on AccessControlConnection {
+		pageInfo {
+			... PageInfo
+		}
+		edges {
+			cursor
+			node {
+				... AccessControl
+			}
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment AccessControl on AccessControl {
+	id
+	createdAt
+	modifiedAt
+	name
+	namingHint
+	state
+	action
+	category {
+		... GrantCategory
+	}
+	description
+	policyRule
+	external
+	whatAbacRules {
+		... WhatAbacRule
+	}
+	whoAbacRules {
+		... WhoAbacRule
+	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
+	notInternalizable
+	complete
+	locks {
+		... AccessControlLockData
+	}
+	syncData {
+		... SyncData
+	}
+	whatUnknown
+	whoUnknown
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment WhatAbacRule on WhatAbacRule {
+	id
+	permissions
+	globalPermissions
+	doTypes
+	ruleJson
+}
+fragment WhoAbacRule on WhoAbacRule {
+	id
+	promiseDuration
+	type
+	ruleJson
+}
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
+fragment AccessControlLockData on AccessControlLockData {
+	lockKey
+	details {
+		... AccessControlLockDetails
+	}
+}
+fragment SyncData on SyncData {
+	dataSource {
+		... DataSource
+	}
+	accessControlType {
+		type
+	}
+	actualName
+	maskType {
+		... MaskType
+	}
+	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
+}
+fragment AccessControlLockDetails on AccessControlLockDetails {
+	reason
+}
+fragment DataSource on DataSource {
+	id
+	name
+	type
+	description
+	createdAt
+	modifiedAt
+	description
+	parent {
+		id
+	}
+	edgeSiteInfo {
+		__typename
+		... on DataSourceLinkedEdgeSiteInfo {
+			edgeSiteId
+			edgeConnectionId
+		}
+	}
+}
+fragment MaskType on MaskType {
+	externalId
+	displayName
+	description
+	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+}
+`
+
+func ListDataObjectAccessControls(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	dataObjectId string,
+	after *string,
+	limit *int,
+	filter *AccessControlForDataObjectFilterInput,
+	order []AccessControlOrderByInput,
+) (data_ *ListDataObjectAccessControlsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "ListDataObjectAccessControls",
+		Query:  ListDataObjectAccessControls_Operation,
+		Variables: &__ListDataObjectAccessControlsInput{
+			DataObjectId: dataObjectId,
+			After:        after,
+			Limit:        limit,
+			Filter:       filter,
+			Order:        order,
+		},
+	}
+
+	data_ = &ListDataObjectAccessControlsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

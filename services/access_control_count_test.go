@@ -20,6 +20,7 @@ import (
 type fakeGraphQLClient struct {
 	data      string
 	err       error
+	opName    string
 	variables map[string]any
 }
 
@@ -28,6 +29,8 @@ func (f *fakeGraphQLClient) MakeRequest(_ context.Context, req *graphql.Request,
 	if err != nil {
 		return err
 	}
+
+	f.opName = req.OpName
 
 	f.variables = map[string]any{}
 	if err := json.Unmarshal(raw, &f.variables); err != nil {
