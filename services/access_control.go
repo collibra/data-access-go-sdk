@@ -560,7 +560,7 @@ func (a *AccessControlClient) GetAccessControlWhoCount(ctx context.Context, id s
 
 	switch ap := output.AccessControl.(type) {
 	case *schema.GetAccessControlWhoCountAccessControl:
-		return &types.Count{Total: ap.NumberOfWho.Total, LimitedCount: ap.NumberOfWho.LimitedCount}, nil
+		return &ap.NumberOfWho.Count, nil
 	case *schema.GetAccessControlWhoCountAccessControlNotFoundError:
 		return nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
 	case *schema.GetAccessControlWhoCountAccessControlPermissionDeniedError:
@@ -571,7 +571,7 @@ func (a *AccessControlClient) GetAccessControlWhoCount(ctx context.Context, id s
 }
 
 // GetAccessControlWhatDataObjectCount returns the number of WHAT data objects linked to an AccessControl,
-// directly or through inheritance, without listing them.
+// directly or through inheritance, without listing them. Total is nil when no count is returned.
 func (a *AccessControlClient) GetAccessControlWhatDataObjectCount(ctx context.Context, id string) (*types.Count, error) {
 	output, err := schema.GetAccessControlWhatDataObjectCount(ctx, a.client, id)
 	if err != nil {
@@ -581,7 +581,7 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectCount(ctx context.Co
 	switch ap := output.AccessControl.(type) {
 	case *schema.GetAccessControlWhatDataObjectCountAccessControl:
 		if c := ap.NumberOfDataObjects; c != nil {
-			return &types.Count{Total: c.Total, LimitedCount: c.LimitedCount}, nil
+			return &c.Count, nil
 		}
 
 		return &types.Count{}, nil
@@ -594,6 +594,7 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectCount(ctx context.Co
 
 // GetAccessControlWhatAccessControlCount returns the number of WHAT access controls of an AccessControl without listing them.
 // The filter is the same as the one of GetAccessControlWhatAccessControlList; nil counts all.
+// Total is nil when no count is returned.
 func (a *AccessControlClient) GetAccessControlWhatAccessControlCount(ctx context.Context, id string, filter *types.AccessControlWhatAccessControlFilterInput) (*types.Count, error) {
 	output, err := schema.GetAccessControlWhatAccessControlCount(ctx, a.client, id, filter)
 	if err != nil {
@@ -603,7 +604,7 @@ func (a *AccessControlClient) GetAccessControlWhatAccessControlCount(ctx context
 	switch ap := output.AccessControl.(type) {
 	case *schema.GetAccessControlWhatAccessControlCountAccessControl:
 		if c := ap.NumberOfWhatAccessControls; c != nil {
-			return &types.Count{Total: c.Total, LimitedCount: c.LimitedCount}, nil
+			return &c.Count, nil
 		}
 
 		return &types.Count{}, nil
@@ -623,9 +624,10 @@ func countResultError(operation string, result any) error {
 	return fmt.Errorf("unexpected type '%T': %w", result, types.ErrUnknownType)
 }
 
-// GetCurrentPermissions returns the {scope, action} permissions the calling user holds, narrowed by the filter.
-// A nil filter returns all permissions (the backend requires a filter, so an empty one is sent). Selections of scope (e.g. "access_control") and actions (e.g. "createGrant").
-func (a *AccessControlClient) GetCurrentPermissions(ctx context.Context, filter *types.PermissionFilter) ([]types.GetCurrentPermissionsCurrentPermissionsApplicationPermission, error) {
+// GetCurrentPermissions returns the permissions (scope and action, e.g. "access_control" and "createGrant") the calling user holds,
+// narrowed by the permission selections of the filter. A nil filter returns all permissions.
+func (a *AccessControlClient) GetCurrentPermissions(ctx context.Context, filter *types.PermissionFilter) ([]types.ApplicationPermission, error) {
+	// A null filter is refused, while an empty one selects every permission.
 	if filter == nil {
 		filter = &types.PermissionFilter{}
 	}
@@ -635,5 +637,10 @@ func (a *AccessControlClient) GetCurrentPermissions(ctx context.Context, filter 
 		return nil, types.NewErrClient(err)
 	}
 
-	return output.CurrentPermissions, nil
+	permissions := make([]types.ApplicationPermission, 0, len(output.CurrentPermissions))
+	for i := range output.CurrentPermissions {
+		permissions = append(permissions, output.CurrentPermissions[i].ApplicationPermission)
+	}
+
+	return permissions, nil
 }

@@ -85,15 +85,13 @@ func TestGetAccessControlWhoCount(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("counts the direct who items without unpack or filter", func(t *testing.T) {
-		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfWho":{"total":3,"limitedCount":"3"}}}`)
+		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfWho":{"total":3}}}`)
 
 		count, err := client.GetAccessControlWhoCount(ctx, "ac-1")
 
 		require.NoError(t, err)
 		require.NotNil(t, count.Total)
 		assert.Equal(t, 3, *count.Total)
-		require.NotNil(t, count.LimitedCount)
-		assert.Equal(t, "3", *count.LimitedCount)
 		assert.Equal(t, "ac-1", fake.variables["id"])
 		assert.NotContains(t, fake.variables, "unpack")
 		assert.NotContains(t, fake.variables, "filter")
@@ -111,7 +109,6 @@ func TestGetAccessControlWhoCount(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, count.Total)
 		assert.Equal(t, 1, *count.Total)
-		assert.Nil(t, count.LimitedCount)
 		assert.Equal(t, true, fake.variables["unpack"])
 		assert.Equal(t, map[string]any{"targetUser": "user-1"}, fake.variables["filter"])
 	})
@@ -160,14 +157,13 @@ func TestGetAccessControlWhatDataObjectCount(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("returns the count", func(t *testing.T) {
-		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfDataObjects":{"limitedCount":"1000+"}}}`)
+		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfDataObjects":{"total":1200}}}`)
 
 		count, err := client.GetAccessControlWhatDataObjectCount(ctx, "ac-1")
 
 		require.NoError(t, err)
-		assert.Nil(t, count.Total)
-		require.NotNil(t, count.LimitedCount)
-		assert.Equal(t, "1000+", *count.LimitedCount)
+		require.NotNil(t, count.Total)
+		assert.Equal(t, 1200, *count.Total)
 		assert.Equal(t, "ac-1", fake.variables["id"])
 	})
 
@@ -215,7 +211,7 @@ func TestGetAccessControlWhatAccessControlCount(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("passes the filter and returns the count", func(t *testing.T) {
-		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfWhatAccessControls":{"total":2,"limitedCount":"2"}}}`)
+		client, fake := newCountClient(`{"accessControl":{"__typename":"AccessControl","numberOfWhatAccessControls":{"total":2}}}`)
 		search := "sales"
 
 		count, err := client.GetAccessControlWhatAccessControlCount(ctx, "ac-1", &types.AccessControlWhatAccessControlFilterInput{Search: &search})
@@ -284,7 +280,7 @@ func TestGetCurrentPermissions(t *testing.T) {
 		permissions, err := client.GetCurrentPermissions(ctx, &types.PermissionFilter{})
 
 		require.NoError(t, err)
-		assert.Equal(t, []types.GetCurrentPermissionsCurrentPermissionsApplicationPermission{
+		assert.Equal(t, []types.ApplicationPermission{
 			{Scope: "access_control", Action: "createGrant"},
 			{Scope: "access_control", Action: "createShare"},
 		}, permissions)

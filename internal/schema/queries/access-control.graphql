@@ -175,15 +175,24 @@ fragment AccessWhoItem on AccessWhoItem {
             ...User
         }
         ... on DataSource {
-            id
-            name
-            # aliased: User.type has a different type, which a union selection cannot mix under one name
-            dataSourceType: type
+            ...AccessWhoItemDataSource
         }
         ... on DataShareRecipient {
-            id
+            ...DataShareRecipient
         }
     }
+}
+
+# Not the DataSource fragment: its `type` field cannot share a name with User.type in the AccessWhoItem union
+# (they have different types), so `type` is aliased here.
+fragment AccessWhoItemDataSource on DataSource {
+    id
+    name
+    dataSourceType: type
+}
+
+fragment DataShareRecipient on DataShareRecipient {
+    id
 }
 
 fragment AccessWhoItemConnection on AccessWhoItemConnection {
@@ -473,8 +482,7 @@ query GetAccessControlWhoCount($id: ID!, $unpack: Boolean, $filter: AccessContro
     accessControl(id: $id) {
         ... on AccessControl {
             numberOfWho(unpack: $unpack, filter: $filter) {
-                total
-                limitedCount
+                ...Count
             }
         }
         ... PermissionDeniedError
@@ -486,8 +494,7 @@ query GetAccessControlWhatDataObjectCount($id: ID!) {
     accessControl(id: $id) {
         ... on AccessControl {
             numberOfDataObjects {
-                total
-                limitedCount
+                ...Count
             }
         }
         ... PermissionDeniedError
@@ -499,8 +506,7 @@ query GetAccessControlWhatAccessControlCount($id: ID!, $filter: AccessControlWha
     accessControl(id: $id) {
         ... on AccessControl {
             numberOfWhatAccessControls(filter: $filter) {
-                total
-                limitedCount
+                ...Count
             }
         }
         ... PermissionDeniedError
@@ -508,9 +514,17 @@ query GetAccessControlWhatAccessControlCount($id: ID!, $filter: AccessControlWha
     }
 }
 
+fragment Count on Count {
+    total
+}
+
+fragment ApplicationPermission on ApplicationPermission {
+    scope
+    action
+}
+
 query GetCurrentPermissions($filter: PermissionFilter) {
     currentPermissions(filter: $filter) {
-        scope
-        action
+        ...ApplicationPermission
     }
 }

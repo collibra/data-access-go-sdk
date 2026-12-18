@@ -160,6 +160,7 @@ type AccessWhoItemConnection = schema.AccessWhoItemConnection
 type AccessWhoItemConnectionEdgesAccessWhoItemEdge = schema.AccessWhoItemConnectionEdgesAccessWhoItemEdge
 type AccessWhoItemConnectionEdgesAccessWhoItemEdgeNodeAccessWhoItem = schema.AccessWhoItemConnectionEdgesAccessWhoItemEdgeNodeAccessWhoItem
 type AccessWhoItemConnectionPageInfo = schema.AccessWhoItemConnectionPageInfo
+type AccessWhoItemDataSource = schema.AccessWhoItemDataSource
 type AccessWhoItemItem = schema.AccessWhoItemItem
 type AccessWhoItemItemAccessControl = schema.AccessWhoItemItemAccessControl
 type AccessWhoItemItemDataShareRecipient = schema.AccessWhoItemItemDataShareRecipient
@@ -198,6 +199,7 @@ type AddValidationReportAddValidationReportPermissionDeniedError = schema.AddVal
 type AddValidationReportAddValidationReportValidationReportResult = schema.AddValidationReportAddValidationReportValidationReportResult
 type AddValidationReportResponse = schema.AddValidationReportResponse
 type AllowedWhoInput = schema.AllowedWhoInput
+type ApplicationPermission = schema.ApplicationPermission
 type BinaryExpressionAggregatorOperator = schema.BinaryExpressionAggregatorOperator
 
 const (
@@ -221,6 +223,7 @@ const (
 )
 
 type CatalogAssetInput = schema.CatalogAssetInput
+type Count = schema.Count
 type CreateAccessControlCreateAccessControl = schema.CreateAccessControlCreateAccessControl
 type CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequests = schema.CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequests
 type CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl = schema.CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl
@@ -313,6 +316,7 @@ type DataObjectSharePropertiesInput = schema.DataObjectSharePropertiesInput
 type DataObjectTypeActionInput = schema.DataObjectTypeActionInput
 type DataObjectTypeInput = schema.DataObjectTypeInput
 type DataObjectTypePermissionInput = schema.DataObjectTypePermissionInput
+type DataShareRecipient = schema.DataShareRecipient
 type DataSource = schema.DataSource
 type DataSourceCapabilities = schema.DataSourceCapabilities
 type DataSourceCapabilitiesDataObjectTypesDataObjectType = schema.DataSourceCapabilitiesDataObjectTypesDataObjectType
