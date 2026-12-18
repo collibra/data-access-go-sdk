@@ -121,6 +121,7 @@ fragment AccessWhatDataObjectItem on AccessWhatDataObjectItem {
     }
     globalPermissions
     permissions
+    expiresAt
 }
 
 fragment AccessWhatAccessControlItem on AccessWhatAccessControlItem {
@@ -173,7 +174,25 @@ fragment AccessWhoItem on AccessWhoItem {
         ... on User {
             ...User
         }
+        ... on DataSource {
+            ...AccessWhoItemDataSource
+        }
+        ... on DataShareRecipient {
+            ...DataShareRecipient
+        }
     }
+}
+
+# Not the DataSource fragment: its `type` field cannot share a name with User.type in the AccessWhoItem union
+# (they have different types), so `type` is aliased here.
+fragment AccessWhoItemDataSource on DataSource {
+    id
+    name
+    dataSourceType: type
+}
+
+fragment DataShareRecipient on DataShareRecipient {
+    id
 }
 
 fragment AccessWhoItemConnection on AccessWhoItemConnection {
@@ -456,5 +475,56 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
         operand {
             ... FilterCriteriaLevel2
         }
+    }
+}
+
+query GetAccessControlWhoCount($id: ID!, $unpack: Boolean, $filter: AccessControlWhoListFilter) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWho(unpack: $unpack, filter: $filter) {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatDataObjectCount($id: ID!) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfDataObjects {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatAccessControlCount($id: ID!, $filter: AccessControlWhatAccessControlFilterInput) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWhatAccessControls(filter: $filter) {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+fragment Count on Count {
+    total
+}
+
+fragment ApplicationPermission on ApplicationPermission {
+    scope
+    action
+}
+
+query GetCurrentPermissions($filter: PermissionFilter) {
+    currentPermissions(filter: $filter) {
+        ...ApplicationPermission
     }
 }
