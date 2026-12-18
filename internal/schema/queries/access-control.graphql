@@ -322,6 +322,21 @@ query GetAccessControlWhoList($id: ID!, $after: String, $limit: Int, $filter: Ac
     }
 }
 
+# Reads the `who` field, which can unpack, instead of the deprecated `whoList`.
+query GetAccessControlWho($id: ID!, $after: String, $limit: Int, $unpack: Boolean, $filter: AccessControlWhoListFilter, $order: [AccessControlWhoOrderByInput!]) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            who(after: $after, limit: $limit, unpack: $unpack, filter: $filter, order: $order) {
+                __typename
+                ...AccessWhoItemConnection
+                ... PermissionDeniedError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
 query ListAccessControlAbacWhatScope($id: ID!, $after: String, $limit: Int, $search: String, $abacRule: String!, $order: [AccessWhatOrderByInput!]) {
     accessControl(id: $id) {
         ... on AccessControl {
