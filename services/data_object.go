@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Khan/genqlient/graphql"
+	"github.com/google/uuid"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/collibra/data-access-go-sdk/internal"
@@ -35,6 +36,28 @@ func (c *DataObjectClient) GetDataObject(ctx context.Context, id string) (*types
 	}
 
 	return &result.DataObject.DataObject, nil
+}
+
+// SetDataObjectCatalogSystem assigns the Collibra catalog system asset to a catalog anchor data object.
+// A nil catalogSystemId clears the assignment.
+func (c *DataObjectClient) SetDataObjectCatalogSystem(ctx context.Context, dataObjectId string, catalogSystemId *uuid.UUID) (*types.DataObject, error) {
+	result, err := schema.SetDataObjectCatalogSystem(ctx, c.client, dataObjectId, catalogSystemId)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.SetDataObjectCatalogSystem.(type) {
+	case *schema.SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject:
+		return &response.DataObject, nil
+	case *schema.SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError:
+		return nil, types.NewErrNotFound(dataObjectId, response.Typename, response.Message)
+	case *schema.SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("setDataObjectCatalogSystem", response.Message)
+	case *schema.SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected response type: %T", result.SetDataObjectCatalogSystem)
+	}
 }
 
 type DataObjectListOptions struct {

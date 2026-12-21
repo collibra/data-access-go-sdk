@@ -3695,6 +3695,11 @@ func (v *AccessWhatDataObjectItemDataObject) GetDeleted() bool { return v.DataOb
 // GetDescription returns AccessWhatDataObjectItemDataObject.Description, and is useful for accessing the field via an interface.
 func (v *AccessWhatDataObjectItemDataObject) GetDescription() string { return v.DataObject.Description }
 
+// GetAssignedCatalogSystemId returns AccessWhatDataObjectItemDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *AccessWhatDataObjectItemDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
 // GetDataSource returns AccessWhatDataObjectItemDataObject.DataSource, and is useful for accessing the field via an interface.
 func (v *AccessWhatDataObjectItemDataObject) GetDataSource() *DataObjectDataSource {
 	return v.DataObject.DataSource
@@ -3745,6 +3750,8 @@ type __premarshalAccessWhatDataObjectItemDataObject struct {
 
 	Description string `json:"description"`
 
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
 	DataSource *DataObjectDataSource `json:"dataSource"`
 
 	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
@@ -3768,6 +3775,7 @@ func (v *AccessWhatDataObjectItemDataObject) __premarshalJSON() (*__premarshalAc
 	retval.DataType = v.DataObject.DataType
 	retval.Deleted = v.DataObject.Deleted
 	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
 	retval.DataSource = v.DataObject.DataSource
 	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
 	return &retval, nil
@@ -9169,6 +9177,8 @@ type DataObject struct {
 	Deleted bool `json:"deleted" doc:"Indicates if the data object is deleted (unknown) or not."`
 	// The description of the data object.
 	Description string `json:"description" doc:"The description of the data object."`
+	// The UUID of the Collibra Catalog system asset assigned to this data object. Only set on data objects for which canAssignCatalogSystemId is true. Use SetDataObjectCatalogSystem to change this value.
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId" doc:"The UUID of the Collibra Catalog system asset assigned to this data object. Only set on data objects for which canAssignCatalogSystemId is true. Use SetDataObjectCatalogSystem to change this value."`
 	// Returns the data source linked to the data object. This can be linked through its parents.
 	DataSource *DataObjectDataSource `json:"dataSource" doc:"Returns the data source linked to the data object. This can be linked through its parents."`
 	// The list of data source permissions that can be set on this data object. This includes the permissions that can be set on the descendant of this data object as well.
@@ -9195,6 +9205,9 @@ func (v *DataObject) GetDeleted() bool { return v.Deleted }
 
 // GetDescription returns DataObject.Description, and is useful for accessing the field via an interface.
 func (v *DataObject) GetDescription() string { return v.Description }
+
+// GetAssignedCatalogSystemId returns DataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *DataObject) GetAssignedCatalogSystemId() *uuid.UUID { return v.AssignedCatalogSystemId }
 
 // GetDataSource returns DataObject.DataSource, and is useful for accessing the field via an interface.
 func (v *DataObject) GetDataSource() *DataObjectDataSource { return v.DataSource }
@@ -9344,6 +9357,11 @@ func (v *DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdg
 	return v.DataObject.Description
 }
 
+// GetAssignedCatalogSystemId returns DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdgeNodeDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdgeNodeDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
 // GetDataSource returns DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdgeNodeDataObject.DataSource, and is useful for accessing the field via an interface.
 func (v *DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdgeNodeDataObject) GetDataSource() *DataObjectDataSource {
 	return v.DataObject.DataSource
@@ -9394,6 +9412,8 @@ type __premarshalDataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataO
 
 	Description string `json:"description"`
 
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
 	DataSource *DataObjectDataSource `json:"dataSource"`
 
 	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
@@ -9417,6 +9437,7 @@ func (v *DataObjectByExternalIdDataObjectsDataObjectConnectionEdgesDataObjectEdg
 	retval.DataType = v.DataObject.DataType
 	retval.Deleted = v.DataObject.Deleted
 	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
 	retval.DataSource = v.DataObject.DataSource
 	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
 	return &retval, nil
@@ -9882,6 +9903,11 @@ func (v *DataObjectConnectionEdgesDataObjectEdgeNodeDataObject) GetDescription()
 	return v.DataObject.Description
 }
 
+// GetAssignedCatalogSystemId returns DataObjectConnectionEdgesDataObjectEdgeNodeDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *DataObjectConnectionEdgesDataObjectEdgeNodeDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
 // GetDataSource returns DataObjectConnectionEdgesDataObjectEdgeNodeDataObject.DataSource, and is useful for accessing the field via an interface.
 func (v *DataObjectConnectionEdgesDataObjectEdgeNodeDataObject) GetDataSource() *DataObjectDataSource {
 	return v.DataObject.DataSource
@@ -9932,6 +9958,8 @@ type __premarshalDataObjectConnectionEdgesDataObjectEdgeNodeDataObject struct {
 
 	Description string `json:"description"`
 
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
 	DataSource *DataObjectDataSource `json:"dataSource"`
 
 	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
@@ -9955,6 +9983,7 @@ func (v *DataObjectConnectionEdgesDataObjectEdgeNodeDataObject) __premarshalJSON
 	retval.DataType = v.DataObject.DataType
 	retval.Deleted = v.DataObject.Deleted
 	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
 	retval.DataSource = v.DataObject.DataSource
 	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
 	return &retval, nil
@@ -23513,6 +23542,11 @@ func (v *GetDataObjectDataObject) GetDeleted() bool { return v.DataObject.Delete
 // GetDescription returns GetDataObjectDataObject.Description, and is useful for accessing the field via an interface.
 func (v *GetDataObjectDataObject) GetDescription() string { return v.DataObject.Description }
 
+// GetAssignedCatalogSystemId returns GetDataObjectDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *GetDataObjectDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
 // GetDataSource returns GetDataObjectDataObject.DataSource, and is useful for accessing the field via an interface.
 func (v *GetDataObjectDataObject) GetDataSource() *DataObjectDataSource {
 	return v.DataObject.DataSource
@@ -23563,6 +23597,8 @@ type __premarshalGetDataObjectDataObject struct {
 
 	Description string `json:"description"`
 
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
 	DataSource *DataObjectDataSource `json:"dataSource"`
 
 	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
@@ -23586,6 +23622,7 @@ func (v *GetDataObjectDataObject) __premarshalJSON() (*__premarshalGetDataObject
 	retval.DataType = v.DataObject.DataType
 	retval.Deleted = v.DataObject.Deleted
 	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
 	retval.DataSource = v.DataObject.DataSource
 	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
 	return &retval, nil
@@ -38571,6 +38608,535 @@ func (v *ScimAssignmentInput) GetDataSourceId() string { return v.DataSourceId }
 // GetActualName returns ScimAssignmentInput.ActualName, and is useful for accessing the field via an interface.
 func (v *ScimAssignmentInput) GetActualName() *string { return v.ActualName }
 
+// SetDataObjectCatalogSystemResponse is returned by SetDataObjectCatalogSystem on success.
+type SetDataObjectCatalogSystemResponse struct {
+	// Assign (or clear) the Collibra Catalog system asset on a data object that is a catalog system anchor
+	// (a data object whose type matches the catalogSystemDataObjectType set on the data source).
+	// Pass null as catalogSystemId to clear the assignment.
+	SetDataObjectCatalogSystem SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult `json:"-"`
+}
+
+// GetSetDataObjectCatalogSystem returns SetDataObjectCatalogSystemResponse.SetDataObjectCatalogSystem, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemResponse) GetSetDataObjectCatalogSystem() SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult {
+	return v.SetDataObjectCatalogSystem
+}
+
+func (v *SetDataObjectCatalogSystemResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetDataObjectCatalogSystemResponse
+		SetDataObjectCatalogSystem json.RawMessage `json:"setDataObjectCatalogSystem"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetDataObjectCatalogSystemResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.SetDataObjectCatalogSystem
+		src := firstPass.SetDataObjectCatalogSystem
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal SetDataObjectCatalogSystemResponse.SetDataObjectCatalogSystem: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalSetDataObjectCatalogSystemResponse struct {
+	SetDataObjectCatalogSystem json.RawMessage `json:"setDataObjectCatalogSystem"`
+}
+
+func (v *SetDataObjectCatalogSystemResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetDataObjectCatalogSystemResponse) __premarshalJSON() (*__premarshalSetDataObjectCatalogSystemResponse, error) {
+	var retval __premarshalSetDataObjectCatalogSystemResponse
+
+	{
+
+		dst := &retval.SetDataObjectCatalogSystem
+		src := v.SetDataObjectCatalogSystem
+		var err error
+		*dst, err = __marshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal SetDataObjectCatalogSystemResponse.SetDataObjectCatalogSystem: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject includes the requested fields of the GraphQL type DataObject.
+// The GraphQL type's documentation follows.
+//
+// Represents a data object in Collibra Data Access. These represents all the data entities in a data source (e.g. database, schema, table, column, folder, file, ...).
+type SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject struct {
+	Typename   *string `json:"__typename"`
+	DataObject `json:"-"`
+}
+
+// GetTypename returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Typename, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetTypename() *string {
+	return v.Typename
+}
+
+// GetId returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Id, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetId() string {
+	return v.DataObject.Id
+}
+
+// GetName returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Name, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetName() string {
+	return v.DataObject.Name
+}
+
+// GetFullName returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.FullName, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetFullName() string {
+	return v.DataObject.FullName
+}
+
+// GetType returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Type, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetType() string {
+	return v.DataObject.Type
+}
+
+// GetDataType returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.DataType, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetDataType() *string {
+	return v.DataObject.DataType
+}
+
+// GetDeleted returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Deleted, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetDeleted() bool {
+	return v.DataObject.Deleted
+}
+
+// GetDescription returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.Description, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetDescription() string {
+	return v.DataObject.Description
+}
+
+// GetAssignedCatalogSystemId returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
+// GetDataSource returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.DataSource, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetDataSource() *DataObjectDataSource {
+	return v.DataObject.DataSource
+}
+
+// GetApplicablePermissions returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject.ApplicablePermissions, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) GetApplicablePermissions() []DataObjectApplicablePermissionsPermission {
+	return v.DataObject.ApplicablePermissions
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.DataObject)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	FullName string `json:"fullName"`
+
+	Type string `json:"type"`
+
+	DataType *string `json:"dataType"`
+
+	Deleted bool `json:"deleted"`
+
+	Description string `json:"description"`
+
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
+	DataSource *DataObjectDataSource `json:"dataSource"`
+
+	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) __premarshalJSON() (*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject, error) {
+	var retval __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject
+
+	retval.Typename = v.Typename
+	retval.Id = v.DataObject.Id
+	retval.Name = v.DataObject.Name
+	retval.FullName = v.DataObject.FullName
+	retval.Type = v.DataObject.Type
+	retval.DataType = v.DataObject.DataType
+	retval.Deleted = v.DataObject.Deleted
+	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
+	retval.DataSource = v.DataObject.DataSource
+	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
+	return &retval, nil
+}
+
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult includes the requested fields of the GraphQL interface DataObjectResult.
+//
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult is implemented by the following types:
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError
+type SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult interface {
+	implementsGraphQLInterfaceSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject) implementsGraphQLInterfaceSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult() {
+}
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) implementsGraphQLInterfaceSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult() {
+}
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) implementsGraphQLInterfaceSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult() {
+}
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) implementsGraphQLInterfaceSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult() {
+}
+
+func __unmarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult(b []byte, v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "DataObject":
+		*v = new(SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing DataObjectResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult(v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject:
+		typename = "DataObject"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObject
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for SetDataObjectCatalogSystemSetDataObjectCatalogSystemDataObjectResult: "%T"`, v)
+	}
+}
+
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError) __premarshalJSON() (*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError, error) {
+	var retval __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError) __premarshalJSON() (*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError, error) {
+	var retval __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError) __premarshalJSON() (*__premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError, error) {
+	var retval __premarshalSetDataObjectCatalogSystemSetDataObjectCatalogSystemPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
 // SetDataSourceMetadataResponse is returned by SetDataSourceMetadata on success.
 type SetDataSourceMetadataResponse struct {
 	SetDataSourceMetaData SetDataSourceMetadataSetDataSourceMetaDataDataSourceResult `json:"-"`
@@ -50393,6 +50959,18 @@ func (v *__NextSyncJobForEdgeDataSourceInput) GetSyncInput() SyncJobForEdgeDataS
 	return v.SyncInput
 }
 
+// __SetDataObjectCatalogSystemInput is used internally by genqlient
+type __SetDataObjectCatalogSystemInput struct {
+	DataObjectId    string     `json:"dataObjectId"`
+	CatalogSystemId *uuid.UUID `json:"catalogSystemId,omitempty"`
+}
+
+// GetDataObjectId returns __SetDataObjectCatalogSystemInput.DataObjectId, and is useful for accessing the field via an interface.
+func (v *__SetDataObjectCatalogSystemInput) GetDataObjectId() string { return v.DataObjectId }
+
+// GetCatalogSystemId returns __SetDataObjectCatalogSystemInput.CatalogSystemId, and is useful for accessing the field via an interface.
+func (v *__SetDataObjectCatalogSystemInput) GetCatalogSystemId() *uuid.UUID { return v.CatalogSystemId }
+
 // __SetDataSourceMetadataInput is used internally by genqlient
 type __SetDataSourceMetadataInput struct {
 	DsID  string                  `json:"dsID"`
@@ -51737,6 +52315,7 @@ fragment DataObject on DataObject {
 	dataType
 	deleted
 	description
+	assignedCatalogSystemId
 	dataSource {
 		id
 	}
@@ -53714,6 +54293,7 @@ fragment DataObject on DataObject {
 	dataType
 	deleted
 	description
+	assignedCatalogSystemId
 	dataSource {
 		id
 	}
@@ -53974,6 +54554,7 @@ fragment DataObject on DataObject {
 	dataType
 	deleted
 	description
+	assignedCatalogSystemId
 	dataSource {
 		id
 	}
@@ -54806,6 +55387,7 @@ fragment DataObject on DataObject {
 	dataType
 	deleted
 	description
+	assignedCatalogSystemId
 	dataSource {
 		id
 	}
@@ -55221,6 +55803,7 @@ fragment DataObject on DataObject {
 	dataType
 	deleted
 	description
+	assignedCatalogSystemId
 	dataSource {
 		id
 	}
@@ -56333,6 +56916,75 @@ func NextSyncJobForEdgeDataSource(
 	}
 
 	data_ = &NextSyncJobForEdgeDataSourceResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by SetDataObjectCatalogSystem.
+const SetDataObjectCatalogSystem_Operation = `
+mutation SetDataObjectCatalogSystem ($dataObjectId: ID!, $catalogSystemId: UUID) {
+	setDataObjectCatalogSystem(dataObject: $dataObjectId, catalogSystemId: $catalogSystemId) {
+		__typename
+		... DataObject
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func SetDataObjectCatalogSystem(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	dataObjectId string,
+	catalogSystemId *uuid.UUID,
+) (data_ *SetDataObjectCatalogSystemResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SetDataObjectCatalogSystem",
+		Query:  SetDataObjectCatalogSystem_Operation,
+		Variables: &__SetDataObjectCatalogSystemInput{
+			DataObjectId:    dataObjectId,
+			CatalogSystemId: catalogSystemId,
+		},
+	}
+
+	data_ = &SetDataObjectCatalogSystemResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
