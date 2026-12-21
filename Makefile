@@ -35,13 +35,13 @@ test-coverage:
 	$(gotestsum) --junitfile .tests/test-results.xml --jsonfile .tests/test-results.json -- -coverpkg=./... -covermode=atomic -coverprofile=.tests/coverage.out -race -mod=readonly ./...
 
 # Runs only the tests a change can affect (see .script/changed-tests.sh).
-# One `go test` call per line the script prints: <-run regex><TAB><packages>.
+# One `go test` call per line the script prints: <-run regex, or - for none><TAB><packages>.
 TEST_BASE ?= origin/main
 test-changed:
 	@plan="$$(BASE=$(TEST_BASE) .script/changed-tests.sh)" || exit 1; \
 	if [ -z "$$plan" ]; then echo "test-changed: no test is affected by this change"; exit 0; fi; \
 	printf '%s\n' "$$plan" | while IFS="$$(printf '\t')" read -r run pkgs; do \
-		if [ -n "$$run" ]; then $(gotestsum) -- -race -mod=readonly -run "$$run" $$pkgs || exit 1; \
+		if [ "$$run" != "-" ]; then $(gotestsum) -- -race -mod=readonly -run "$$run" $$pkgs || exit 1; \
 		else $(gotestsum) -- -race -mod=readonly $$pkgs || exit 1; fi; \
 	done
 
