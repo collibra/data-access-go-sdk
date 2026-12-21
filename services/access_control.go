@@ -239,9 +239,8 @@ type AccessControlWhoListOptions struct {
 	unpack bool
 }
 
-// WithAccessControlWhoListUnpack lists the users reached through groups and inherited roles instead of the direct who items.
-// Deleted or inactive access controls in the inheritance chain never pass access on.
-// The filter set with WithAccessControlWhoListFilter applies to the unpacked list too.
+// WithAccessControlWhoListUnpack also lists the users who get access through groups and inherited roles.
+// Inactive or deleted access controls along the way are skipped.
 func WithAccessControlWhoListUnpack(unpack bool) func(options *AccessControlWhoListOptions) {
 	return func(options *AccessControlWhoListOptions) {
 		options.unpack = unpack
@@ -311,7 +310,7 @@ func (a *AccessControlClient) accessControlWhoListLoader(id string, options *Acc
 	}
 }
 
-// accessControlUnpackedWhoListLoader reads the `who` field, because the deprecated `whoList` cannot unpack.
+// accessControlUnpackedWhoListLoader reads `who`, since `whoList` can't unpack.
 func (a *AccessControlClient) accessControlUnpackedWhoListLoader(id string, options *AccessControlWhoListOptions) internal.PageLoader[types.AccessWhoItemConnectionEdgesAccessWhoItemEdge] { //nolint:dupl
 	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
 		output, err := schema.GetAccessControlWho(ctx, a.client, id, cursor, new(limit), new(true), options.filter, options.order)

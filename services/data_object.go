@@ -191,9 +191,8 @@ func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, data
 	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
-// GetDataObjectAccessCount returns the number of users that have access to the data object, counted with the same filter as
-// GetDataObjectAccessList. The count is capped by the backend: it is a number such as "42", or "150+" when there are more
-// users than the cap. The exact total is not read because the backend marks it as slow.
+// GetDataObjectAccessCount counts the users with access to the data object, using the same filter as GetDataObjectAccessList.
+// The backend caps the count, so it can come back as "150+".
 func (c *DataObjectClient) GetDataObjectAccessCount(ctx context.Context, dataObjectID string, filter *types.AccessFilterInput) (string, error) {
 	output, err := schema.GetDataObjectAccessCount(ctx, c.client, dataObjectID, filter)
 	if err != nil {
@@ -223,16 +222,15 @@ type DataObjectAccessControlListOptions struct {
 	filter *types.AccessControlForDataObjectFilterInput
 }
 
-// WithDataObjectAccessControlListOrder sets the order of the AccessControls returned by ListDataObjectAccessControls.
+// WithDataObjectAccessControlListOrder sets the order for ListDataObjectAccessControls.
 func WithDataObjectAccessControlListOrder(input ...types.AccessControlOrderByInput) func(*DataObjectAccessControlListOptions) {
 	return func(options *DataObjectAccessControlListOptions) {
 		options.order = append(options.order, input...)
 	}
 }
 
-// WithDataObjectAccessControlListFilter sets the filter applied by ListDataObjectAccessControls (search, actions, states,
-// includeDataObjectInheritance, ...). Set IncludeDataObjectInheritance to Child or Both to include the access controls on
-// the data object's descendants, such as the Masks on a table's columns.
+// WithDataObjectAccessControlListFilter sets the filter for ListDataObjectAccessControls.
+// Set IncludeDataObjectInheritance to Child or Both to include access controls on children, like Masks on a table's columns.
 func WithDataObjectAccessControlListFilter(input *types.AccessControlForDataObjectFilterInput) func(*DataObjectAccessControlListOptions) {
 	return func(options *DataObjectAccessControlListOptions) {
 		options.filter = input
@@ -240,15 +238,14 @@ func WithDataObjectAccessControlListFilter(input *types.AccessControlForDataObje
 }
 
 // ListDataObjectAccessControls returns the AccessControls that have the data object in their WHAT list.
-// Unlike AccessControlClient.ListAccessControls with DataObjectInWhat, which always looks at the data object and its
-// parents, the inheritance direction can be chosen with WithDataObjectAccessControlListFilter.
+// Unlike ListAccessControls with DataObjectInWhat, it can also look at the data object's children.
 func (c *DataObjectClient) ListDataObjectAccessControls(ctx context.Context, dataObjectID string, ops ...func(*DataObjectAccessControlListOptions)) iter.Seq2[*types.AccessControl, error] {
 	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessControl], error) {
 		return c.ListDataObjectAccessControlsPage(ctx, dataObjectID, request, ops...)
 	})
 }
 
-// ListDataObjectAccessControlsPage returns one page of the AccessControls listed by ListDataObjectAccessControls.
+// ListDataObjectAccessControlsPage returns one page of ListDataObjectAccessControls.
 func (c *DataObjectClient) ListDataObjectAccessControlsPage(ctx context.Context, dataObjectID string, request types.PageRequest, ops ...func(*DataObjectAccessControlListOptions)) (types.Page[types.AccessControl], error) {
 	options := applyOptions(ops)
 
@@ -352,8 +349,7 @@ func (c *DataObjectClient) findMissingDataSource(ctx context.Context, dataSource
 	return nil
 }
 
-// dataObjectRequestError maps a failed request on a data object to ErrNotFound when the server reports that the data object
-// does not exist, and to ErrClient otherwise.
+// dataObjectRequestError returns ErrNotFound if the data object doesn't exist, and ErrClient otherwise.
 func dataObjectRequestError(dataObjectID string, err error) error {
 	if msg, ok := notFoundGraphQLMessage(err); ok {
 		notFoundTypename := "NotFoundError"
