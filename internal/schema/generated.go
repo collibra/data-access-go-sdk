@@ -11752,8 +11752,6 @@ type DataSourceInput struct {
 	CanRequestAccessToTypes []string `json:"canRequestAccessToTypes,omitempty"`
 	// The synchronization schedule configuration.
 	SyncSchedule *DataSourceSyncScheduleInput `json:"syncSchedule,omitempty" doc:"The synchronization schedule configuration."`
-	// The optional UUID of the system asset from Collibra Catalog this data source corresponds with. Pass 00000000-0000-0000-0000-000000000000 to clear.
-	CatalogSystemId *uuid.UUID `json:"catalogSystemId,omitempty" doc:"The optional UUID of the system asset from Collibra Catalog this data source corresponds with. Pass 00000000-0000-0000-0000-000000000000 to clear."`
 	// type indicates the type of data source (Snowflake, BigQuery, etc.).
 	Type *string `json:"type,omitempty" doc:"type indicates the type of data source (Snowflake, BigQuery, etc.)."`
 	// The ID of the Edge Site associated with this data source.
@@ -11779,9 +11777,6 @@ func (v *DataSourceInput) GetCanRequestAccessToTypes() []string { return v.CanRe
 
 // GetSyncSchedule returns DataSourceInput.SyncSchedule, and is useful for accessing the field via an interface.
 func (v *DataSourceInput) GetSyncSchedule() *DataSourceSyncScheduleInput { return v.SyncSchedule }
-
-// GetCatalogSystemId returns DataSourceInput.CatalogSystemId, and is useful for accessing the field via an interface.
-func (v *DataSourceInput) GetCatalogSystemId() *uuid.UUID { return v.CatalogSystemId }
 
 // GetType returns DataSourceInput.Type, and is useful for accessing the field via an interface.
 func (v *DataSourceInput) GetType() *string { return v.Type }
