@@ -237,7 +237,7 @@ func TestGetDataObjectAccessCount(t *testing.T) {
 
 		count, err := client.GetDataObjectAccessCount(ctx, "do-1", nil)
 
-		require.ErrorIs(t, err, services.ErrNoAccessCount)
+		require.ErrorIs(t, err, types.ErrNoAccessCount)
 		assert.Empty(t, count)
 	})
 

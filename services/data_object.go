@@ -191,11 +191,8 @@ func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, data
 	return internal.FetchPage(ctx, request, loadPage, edgeFn)
 }
 
-// ErrNoAccessCount is returned by GetDataObjectAccessCount when the backend sends no count.
-var ErrNoAccessCount = errors.New("no access count returned")
-
 // GetDataObjectAccessCount counts the users with access to the data object, using the same filter as GetDataObjectAccessList.
-// The backend caps the count, so it can come back as "150+". If the backend sends no count, it returns ErrNoAccessCount.
+// The backend caps the count, so it can come back as "150+". If the backend sends no count, it returns types.ErrNoAccessCount.
 func (c *DataObjectClient) GetDataObjectAccessCount(ctx context.Context, dataObjectID string, filter *types.AccessFilterInput) (string, error) {
 	output, err := schema.GetDataObjectAccessCount(ctx, c.client, dataObjectID, filter)
 	if err != nil {
@@ -205,7 +202,7 @@ func (c *DataObjectClient) GetDataObjectAccessCount(ctx context.Context, dataObj
 	switch page := output.DataObject.DistinctAccess.(type) {
 	case *schema.GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection:
 		if page.LimitedCount == nil {
-			return "", fmt.Errorf("data object %q: %w", dataObjectID, ErrNoAccessCount)
+			return "", fmt.Errorf("data object %q: %w", dataObjectID, types.ErrNoAccessCount)
 		}
 
 		return *page.LimitedCount, nil
