@@ -114,6 +114,7 @@ query DataObjectByExternalId($fullname: String!, $dataSourceId: ID!, $includeDat
         ... PermissionDeniedError
     }
 }
+
 # limit must be at least 1: with limit 0 the backend returns before it computes limitedCount.
 query GetDataObjectAccessCount($dataObjectId: ID!, $filter: AccessFilterInput) {
     dataObject(id: $dataObjectId) {

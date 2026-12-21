@@ -239,8 +239,9 @@ type AccessControlWhoListOptions struct {
 	unpack bool
 }
 
-// WithAccessControlWhoListUnpack also lists the users who get access through groups and inherited roles.
-// Inactive or deleted access controls along the way are skipped.
+// WithAccessControlWhoListUnpack replaces the WHO items with the users behind them, including users who get access through
+// groups and inherited roles. Inactive or deleted access controls along the way are skipped, and so are Masks, Filters
+// and FilterRules by default.
 func WithAccessControlWhoListUnpack(unpack bool) func(options *AccessControlWhoListOptions) {
 	return func(options *AccessControlWhoListOptions) {
 		options.unpack = unpack
