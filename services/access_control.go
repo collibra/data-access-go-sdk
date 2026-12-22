@@ -236,6 +236,16 @@ func accessControlEdge(edge *schema.AccessControlConnectionEdgesAccessControlEdg
 type AccessControlWhoListOptions struct {
 	order  []types.AccessControlWhoOrderByInput
 	filter *types.AccessControlWhoListFilter
+	unpack bool
+}
+
+// WithAccessControlWhoListUnpack replaces the WHO items with the users behind them, including users who get access through
+// groups and inherited roles. Inactive or deleted access controls along the way are skipped, and so are Masks, Filters
+// and FilterRules by default.
+func WithAccessControlWhoListUnpack(unpack bool) func(options *AccessControlWhoListOptions) {
+	return func(options *AccessControlWhoListOptions) {
+		options.unpack = unpack
+	}
 }
 
 // WithAccessControlWhoListFilter can be used to filter the returned AccessControlWhoList (search, targetUser, entityType, ...).
@@ -271,7 +281,11 @@ func (a *AccessControlClient) GetAccessControlWhoListPage(ctx context.Context, i
 }
 
 func (a *AccessControlClient) accessControlWhoListLoader(id string, options *AccessControlWhoListOptions) internal.PageLoader[types.AccessWhoItemConnectionEdgesAccessWhoItemEdge] { //nolint:dupl
-	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
+	if options.unpack {
+		return a.accessControlUnpackedWhoListLoader(id, options)
+	}
+
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) { //nolint:dupl
 		output, err := schema.GetAccessControlWhoList(ctx, a.client, id, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
@@ -294,6 +308,34 @@ func (a *AccessControlClient) accessControlWhoListLoader(id string, options *Acc
 		}
 
 		return nil, nil, errors.New("unreachable")
+	}
+}
+
+// accessControlUnpackedWhoListLoader reads `who`, since `whoList` can't unpack.
+func (a *AccessControlClient) accessControlUnpackedWhoListLoader(id string, options *AccessControlWhoListOptions) internal.PageLoader[types.AccessWhoItemConnectionEdgesAccessWhoItemEdge] { //nolint:dupl
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhoItemConnectionEdgesAccessWhoItemEdge, error) {
+		output, err := schema.GetAccessControlWho(ctx, a.client, id, cursor, new(limit), new(true), options.filter, options.order)
+		if err != nil {
+			return nil, nil, types.NewErrClient(err)
+		}
+
+		switch ap := output.AccessControl.(type) {
+		case *schema.GetAccessControlWhoAccessControl:
+			switch who := ap.Who.(type) {
+			case *schema.GetAccessControlWhoAccessControlWhoAccessWhoItemConnection:
+				return &who.PageInfo.PageInfo, who.Edges, nil
+			case *schema.GetAccessControlWhoAccessControlWhoPermissionDeniedError:
+				return nil, nil, types.NewErrPermissionDenied("getAccessControlWho", who.Message)
+			default:
+				return nil, nil, fmt.Errorf("unexpected type '%T': %w", who, types.ErrUnknownType)
+			}
+		case *schema.GetAccessControlWhoAccessControlNotFoundError:
+			return nil, nil, types.NewErrNotFound(id, ap.Typename, ap.Message)
+		case *schema.GetAccessControlWhoAccessControlPermissionDeniedError:
+			return nil, nil, types.NewErrPermissionDenied("getAccessControlWho", ap.Message)
+		default:
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", ap, types.ErrUnknownType)
+		}
 	}
 }
 
@@ -343,7 +385,7 @@ func (a *AccessControlClient) GetAccessControlWhatDataObjectListPage(ctx context
 }
 
 func (a *AccessControlClient) accessControlWhatDataObjectListLoader(id string, options *AccessControlWhatListOptions) internal.PageLoader[types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge] { //nolint:dupl
-	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) {
+	return func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []types.AccessWhatDataObjectItemConnectionEdgesAccessWhatDataObjectItemEdge, error) { //nolint:dupl
 		output, err := schema.GetAccessControlWhatDataObjectList(ctx, a.client, id, cursor, new(limit), options.filter, options.order)
 		if err != nil {
 			return nil, nil, types.NewErrClient(err)
