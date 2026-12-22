@@ -1,0 +1,12 @@
+{
+  "defaults": {
+    "repo_url": "https://github.com/collibra/data-access-go-sdk"
+  },
+  "nodes": {
+    "implement":        {"secrets": ["data-access-go-sdk-e2e"]},
+    "remediate-review": {"secrets": ["data-access-go-sdk-e2e"]},
+    "reconcile-ci":     {"secrets": ["data-access-go-sdk-e2e"]},
+    "remediate-bots":   {"secrets": ["data-access-go-sdk-e2e"]},
+    "reconcile-ci-2":   {"secrets": ["data-access-go-sdk-e2e"]}
+  }
+}
