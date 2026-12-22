@@ -160,15 +160,10 @@ func (c *DataObjectClient) GetDataObjectAccessList(
 func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, dataObjectID string, request types.PageRequest, ops ...func(*DataObjectAccessListOptions)) (types.Page[types.GroupedDataAccessReturnItem], error) {
 	options := applyOptions(ops)
 
-	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) {
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []schema.GroupedDataAccessReturnItemConnectionEdgesGroupedDataAccessReturnItemEdge, error) { //nolint:dupl
 		output, err := schema.GetDataObjectAccessList(ctx, c.client, dataObjectID, cursor, new(limit), options.filter, options.order)
 		if err != nil {
-			if msg, ok := notFoundGraphQLMessage(err); ok {
-				notFoundTypename := "NotFoundError"
-				return nil, nil, types.NewErrNotFound(dataObjectID, &notFoundTypename, msg)
-			}
-
-			return nil, nil, types.NewErrClient(err)
+			return nil, nil, dataObjectRequestError(dataObjectID, err)
 		}
 
 		switch page := output.DataObject.DistinctAccess.(type) {
@@ -194,6 +189,87 @@ func (c *DataObjectClient) GetDataObjectAccessListPage(ctx context.Context, data
 	}
 
 	return internal.FetchPage(ctx, request, loadPage, edgeFn)
+}
+
+// GetDataObjectAccessCount counts the users with access to the data object, using the same filter as GetDataObjectAccessList.
+// The backend caps the count, so it can come back as "150+". If the backend sends no count, it returns types.ErrNoAccessCount.
+func (c *DataObjectClient) GetDataObjectAccessCount(ctx context.Context, dataObjectID string, filter *types.AccessFilterInput) (string, error) {
+	output, err := schema.GetDataObjectAccessCount(ctx, c.client, dataObjectID, filter)
+	if err != nil {
+		return "", dataObjectRequestError(dataObjectID, err)
+	}
+
+	switch page := output.DataObject.DistinctAccess.(type) {
+	case *schema.GetDataObjectAccessCountDataObjectDistinctAccessGroupedDataAccessReturnItemConnection:
+		if page.LimitedCount == nil {
+			return "", fmt.Errorf("data object %q: %w", dataObjectID, types.ErrNoAccessCount)
+		}
+
+		return *page.LimitedCount, nil
+	case *schema.GetDataObjectAccessCountDataObjectDistinctAccessPermissionDeniedError:
+		return "", types.NewErrPermissionDenied("getDataObjectAccessCount", page.Message)
+	case *schema.GetDataObjectAccessCountDataObjectDistinctAccessNotFoundError:
+		return "", types.NewErrNotFound(dataObjectID, page.Typename, page.Message)
+	case *schema.GetDataObjectAccessCountDataObjectDistinctAccessInvalidInputError:
+		return "", types.NewErrInvalidInput(page.Message)
+	default:
+		return "", fmt.Errorf("unexpected type '%T': %w", page, types.ErrUnknownType)
+	}
+}
+
+type DataObjectAccessControlListOptions struct {
+	order  []types.AccessControlOrderByInput
+	filter *types.AccessControlForDataObjectFilterInput
+}
+
+// WithDataObjectAccessControlListOrder sets the order for ListDataObjectAccessControls.
+func WithDataObjectAccessControlListOrder(input ...types.AccessControlOrderByInput) func(*DataObjectAccessControlListOptions) {
+	return func(options *DataObjectAccessControlListOptions) {
+		options.order = append(options.order, input...)
+	}
+}
+
+// WithDataObjectAccessControlListFilter sets the filter for ListDataObjectAccessControls.
+// Set IncludeDataObjectInheritance to Child or Both to include access controls on children, like Masks on a table's columns.
+func WithDataObjectAccessControlListFilter(input *types.AccessControlForDataObjectFilterInput) func(*DataObjectAccessControlListOptions) {
+	return func(options *DataObjectAccessControlListOptions) {
+		options.filter = input
+	}
+}
+
+// ListDataObjectAccessControls returns the AccessControls that have the data object in their WHAT list.
+// Unlike ListAccessControls with DataObjectInWhat, it can also look at the data object's children.
+func (c *DataObjectClient) ListDataObjectAccessControls(ctx context.Context, dataObjectID string, ops ...func(*DataObjectAccessControlListOptions)) iter.Seq2[*types.AccessControl, error] {
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessControl], error) {
+		return c.ListDataObjectAccessControlsPage(ctx, dataObjectID, request, ops...)
+	})
+}
+
+// ListDataObjectAccessControlsPage returns one page of ListDataObjectAccessControls.
+func (c *DataObjectClient) ListDataObjectAccessControlsPage(ctx context.Context, dataObjectID string, request types.PageRequest, ops ...func(*DataObjectAccessControlListOptions)) (types.Page[types.AccessControl], error) {
+	options := applyOptions(ops)
+
+	loadPage := func(ctx context.Context, cursor *string, limit int) (*types.PageInfo, []schema.AccessControlConnectionEdgesAccessControlEdge, error) { //nolint:dupl
+		output, err := schema.ListDataObjectAccessControls(ctx, c.client, dataObjectID, cursor, new(limit), options.filter, options.order)
+		if err != nil {
+			return nil, nil, dataObjectRequestError(dataObjectID, err)
+		}
+
+		switch page := output.DataObject.AccessControls.(type) {
+		case *schema.ListDataObjectAccessControlsDataObjectAccessControlsAccessControlConnection:
+			return &page.PageInfo.PageInfo, page.Edges, nil
+		case *schema.ListDataObjectAccessControlsDataObjectAccessControlsPermissionDeniedError:
+			return nil, nil, types.NewErrPermissionDenied("listDataObjectAccessControls", page.Message)
+		case *schema.ListDataObjectAccessControlsDataObjectAccessControlsNotFoundError:
+			return nil, nil, types.NewErrNotFound(dataObjectID, page.Typename, page.Message)
+		case *schema.ListDataObjectAccessControlsDataObjectAccessControlsInvalidInputError:
+			return nil, nil, types.NewErrInvalidInput(page.Message)
+		default:
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", page, types.ErrUnknownType)
+		}
+	}
+
+	return internal.FetchPage(ctx, request, loadPage, accessControlEdge)
 }
 
 // GetUserAccessToDataObject returns the access (permissions and granting AccessControls)
@@ -271,6 +347,17 @@ func (c *DataObjectClient) findMissingDataSource(ctx context.Context, dataSource
 	}
 
 	return nil
+}
+
+// dataObjectRequestError returns ErrNotFound if the data object doesn't exist, and ErrClient otherwise.
+func dataObjectRequestError(dataObjectID string, err error) error {
+	if msg, ok := notFoundGraphQLMessage(err); ok {
+		notFoundTypename := "NotFoundError"
+
+		return types.NewErrNotFound(dataObjectID, &notFoundTypename, msg)
+	}
+
+	return types.NewErrClient(err)
 }
 
 // notFoundGraphQLMessage inspects err for a raw GraphQL error signaling that the requested
