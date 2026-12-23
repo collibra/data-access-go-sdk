@@ -20,6 +20,9 @@ type ClientOptions struct {
 	// created and all retry/auth options are ignored.
 	HTTPClient *http.Client
 
+	// RelativeURL lets NewClient take an empty or path-only URL. Requires HTTPClient.
+	RelativeURL bool
+
 	// MaxRetries specifies the maximum number of retries for failed requests.
 	RetryWaitMin time.Duration
 	RetryWaitMax time.Duration
