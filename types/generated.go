@@ -885,7 +885,6 @@ type RequirementCheck = schema.RequirementCheck
 type RequirementCheckAlternativesPermissionCheck = schema.RequirementCheckAlternativesPermissionCheck
 type RequirementCheckInput = schema.RequirementCheckInput
 type Role = schema.Role
-type RoleAssetLink = schema.RoleAssetLink
 type RoleAssignment = schema.RoleAssignment
 type RoleAssignmentConnection = schema.RoleAssignmentConnection
 type RoleAssignmentConnectionEdgesRoleAssignmentEdge = schema.RoleAssignmentConnectionEdgesRoleAssignmentEdge

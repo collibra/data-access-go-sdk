@@ -15,7 +15,7 @@ fragment AccessControl on AccessControl {
     policyRule
     external
     roleAssetLink {
-        ...RoleAssetLink
+        assetId
     }
     whatAbacRules {
         ... WhatAbacRule
@@ -163,12 +163,6 @@ fragment AccessWhatAccessControlItemConnectionResult on AccessWhatAccessControlI
     ... PermissionDeniedError
     ... NotFoundError
     ... InvalidInputError
-}
-
-fragment RoleAssetLink on RoleAssetLink {
-    id
-    assetId
-    createdAt
 }
 
 fragment AccessWhoItem on AccessWhoItem {

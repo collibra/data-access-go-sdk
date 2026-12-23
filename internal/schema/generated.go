@@ -1901,67 +1901,12 @@ func (v *AccessControlOrderByInput) GetSync() *Sort { return v.Sync }
 //
 // Represents a link between an access control (Role or Group) and a Collibra asset (e.g. Data Product Port, Data Set).
 type AccessControlRoleAssetLink struct {
-	RoleAssetLink `json:"-"`
+	// The Collibra asset ID linked to the access control.
+	AssetId string `json:"assetId"`
 }
-
-// GetId returns AccessControlRoleAssetLink.Id, and is useful for accessing the field via an interface.
-func (v *AccessControlRoleAssetLink) GetId() string { return v.RoleAssetLink.Id }
 
 // GetAssetId returns AccessControlRoleAssetLink.AssetId, and is useful for accessing the field via an interface.
-func (v *AccessControlRoleAssetLink) GetAssetId() string { return v.RoleAssetLink.AssetId }
-
-// GetCreatedAt returns AccessControlRoleAssetLink.CreatedAt, and is useful for accessing the field via an interface.
-func (v *AccessControlRoleAssetLink) GetCreatedAt() time.Time { return v.RoleAssetLink.CreatedAt }
-
-func (v *AccessControlRoleAssetLink) UnmarshalJSON(b []byte) error {
-
-	if string(b) == "null" {
-		return nil
-	}
-
-	var firstPass struct {
-		*AccessControlRoleAssetLink
-		graphql.NoUnmarshalJSON
-	}
-	firstPass.AccessControlRoleAssetLink = v
-
-	err := json.Unmarshal(b, &firstPass)
-	if err != nil {
-		return err
-	}
-
-	err = json.Unmarshal(
-		b, &v.RoleAssetLink)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-type __premarshalAccessControlRoleAssetLink struct {
-	Id string `json:"id"`
-
-	AssetId string `json:"assetId"`
-
-	CreatedAt time.Time `json:"createdAt"`
-}
-
-func (v *AccessControlRoleAssetLink) MarshalJSON() ([]byte, error) {
-	premarshaled, err := v.__premarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(premarshaled)
-}
-
-func (v *AccessControlRoleAssetLink) __premarshalJSON() (*__premarshalAccessControlRoleAssetLink, error) {
-	var retval __premarshalAccessControlRoleAssetLink
-
-	retval.Id = v.RoleAssetLink.Id
-	retval.AssetId = v.RoleAssetLink.AssetId
-	retval.CreatedAt = v.RoleAssetLink.CreatedAt
-	return &retval, nil
-}
+func (v *AccessControlRoleAssetLink) GetAssetId() string { return v.AssetId }
 
 // The possible states an access control can be in.
 type AccessControlState string
@@ -39198,28 +39143,6 @@ func (v *Role) GetDescription() string { return v.Description }
 // GetName returns Role.Name, and is useful for accessing the field via an interface.
 func (v *Role) GetName() string { return v.Name }
 
-// RoleAssetLink includes the GraphQL fields of RoleAssetLink requested by the fragment RoleAssetLink.
-// The GraphQL type's documentation follows.
-//
-// Represents a link between an access control (Role or Group) and a Collibra asset (e.g. Data Product Port, Data Set).
-type RoleAssetLink struct {
-	// Unique identifier of the role asset link.
-	Id string `json:"id" doc:"Unique identifier of the role asset link."`
-	// The Collibra asset ID linked to the access control.
-	AssetId string `json:"assetId" doc:"The Collibra asset ID linked to the access control."`
-	// Timestamp when the link was created.
-	CreatedAt time.Time `json:"createdAt" doc:"Timestamp when the link was created."`
-}
-
-// GetId returns RoleAssetLink.Id, and is useful for accessing the field via an interface.
-func (v *RoleAssetLink) GetId() string { return v.Id }
-
-// GetAssetId returns RoleAssetLink.AssetId, and is useful for accessing the field via an interface.
-func (v *RoleAssetLink) GetAssetId() string { return v.AssetId }
-
-// GetCreatedAt returns RoleAssetLink.CreatedAt, and is useful for accessing the field via an interface.
-func (v *RoleAssetLink) GetCreatedAt() time.Time { return v.CreatedAt }
-
 // RoleAssignment includes the GraphQL fields of RoleAssignment requested by the fragment RoleAssignment.
 // The GraphQL type's documentation follows.
 //
@@ -53076,7 +52999,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -53114,11 +53037,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -53575,7 +53493,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -53610,11 +53528,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -54421,7 +54334,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -54459,11 +54372,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -54724,7 +54632,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -54762,11 +54670,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -55467,7 +55370,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -55505,11 +55408,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -55863,7 +55761,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -55892,11 +55790,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -57606,7 +57499,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -57635,11 +57528,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -57937,7 +57825,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -57966,11 +57854,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -59858,7 +59741,7 @@ fragment AccessControl on AccessControl {
 	policyRule
 	external
 	roleAssetLink {
-		... RoleAssetLink
+		assetId
 	}
 	whatAbacRules {
 		... WhatAbacRule
@@ -59896,11 +59779,6 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
-}
-fragment RoleAssetLink on RoleAssetLink {
-	id
-	assetId
-	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id

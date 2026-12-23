@@ -1363,8 +1363,7 @@ func TestGetAccessControlRoleAssetLink(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("linked to an asset", func(t *testing.T) {
-		client, _ := newCountClient(`{"accessControl":{"__typename":"AccessControl","id":"ac-1",
-			"roleAssetLink":{"id":"link-1","assetId":"asset-1","createdAt":"2026-01-02T03:04:05Z"}}}`)
+		client, _ := newCountClient(`{"accessControl":{"__typename":"AccessControl","id":"ac-1","roleAssetLink":{"assetId":"asset-1"}}}`)
 
 		accessControl, err := client.GetAccessControl(ctx, "ac-1")
 
