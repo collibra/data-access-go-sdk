@@ -123,10 +123,19 @@ func WithLeveledLogger(logger retryablehttp.LeveledLogger) ClientOptions {
 }
 
 // WithHTTPClient sets an existing HTTP client to use instead of creating one.
-// When provided, all retry, auth, and logger options are ignored, and the URL may be a path.
+// When provided, all retry, auth, and logger options are ignored.
 func WithHTTPClient(client *http.Client) ClientOptions {
 	return func(ops *internal.ClientOptions) {
 		ops.HTTPClient = client
+	}
+}
+
+// WithRelativeURL lets NewClient take an empty or path-only URL, such as "" or "/".
+// It requires WithHTTPClient, whose transport must set the scheme and host.
+// A cookie Jar on the client won't send or store cookies, as it needs an absolute URL.
+func WithRelativeURL() ClientOptions {
+	return func(ops *internal.ClientOptions) {
+		ops.RelativeURL = true
 	}
 }
 
@@ -141,8 +150,7 @@ func defaultClientOptions() internal.ClientOptions {
 }
 
 // NewClient creates a new CollibraClient with the given credentials.
-// url must be an absolute HTTP(S) URL. With WithHTTPClient it may also be
-// empty or a path, and the client's transport sets the scheme and host.
+// url must be an absolute HTTP(S) URL, or a path when WithRelativeURL is set.
 func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 	ops := defaultClientOptions()
 
@@ -150,7 +158,11 @@ func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 		op(&ops)
 	}
 
-	if err := validateURL(url, ops.HTTPClient != nil); err != nil {
+	if ops.RelativeURL && ops.HTTPClient == nil {
+		return nil, errors.New("WithRelativeURL requires WithHTTPClient")
+	}
+
+	if err := validateURL(url, ops.RelativeURL); err != nil {
 		return nil, err
 	}
 
@@ -220,7 +232,8 @@ func validateURL(url string, allowRelative bool) error {
 		return nil
 	}
 
-	if allowRelative && parsed.Scheme == "" && parsed.Host == "" {
+	// A leading "//" would turn the appended API path into a host, as in "//dataAccess/query".
+	if allowRelative && parsed.Scheme == "" && parsed.Host == "" && !strings.HasPrefix(url, "//") {
 		return nil
 	}
 

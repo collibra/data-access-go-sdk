@@ -52,32 +52,47 @@ func (s *NewClientTestSuite) TestQueryOrFragment() {
 		_, err := NewClient(u)
 		s.Require().Error(err, u)
 
-		_, err = NewClient(u, WithHTTPClient(&http.Client{}))
+		_, err = NewClient(u, WithHTTPClient(&http.Client{}), WithRelativeURL())
 		s.Require().Error(err, u)
 		s.Contains(err.Error(), "query or fragment", u)
 	}
 }
 
-func (s *NewClientTestSuite) TestMissingHostWithHTTPClient() {
-	for _, u := range []string{"http://", "//collibra/dataAccess", "collibra"} {
-		_, err := NewClient(u, WithHTTPClient(&http.Client{}))
+// TestRelativeURLNeedsOptIn checks that WithHTTPClient alone keeps requiring an
+// absolute URL, and that WithRelativeURL alone is an error.
+func (s *NewClientTestSuite) TestRelativeURLNeedsOptIn() {
+	_, err := NewClient("", WithHTTPClient(&http.Client{}))
+	s.Require().ErrorContains(err, "url must not be empty")
+
+	_, err = NewClient("/", WithHTTPClient(&http.Client{}))
+	s.Require().ErrorContains(err, "absolute HTTP(S) URL")
+
+	_, err = NewClient("/", WithRelativeURL())
+	s.Require().ErrorContains(err, "requires WithHTTPClient")
+}
+
+func (s *NewClientTestSuite) TestInvalidRelativeURL() {
+	for _, u := range []string{"http://", "//", "///path", "//collibra/dataAccess", "collibra"} {
+		_, err := NewClient(u, WithHTTPClient(&http.Client{}), WithRelativeURL())
 		s.Require().Error(err, u)
 	}
 }
 
-// TestRelativeURLWithHTTPClient checks that a path-only URL works with a custom
-// client and that its transport gets a request with no host.
-func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
-	tests := map[string]string{
-		"":             "/dataAccess/query",
-		"/":            "/dataAccess/query",
-		"/dataAccess":  "/dataAccess/query",
-		"/dataAccess/": "/dataAccess/query",
-		"/prefix":      "/prefix/dataAccess/query",
+// TestRelativeURLWithOptIn checks that a path-only URL works with a custom client and
+// that its transport gets a request with no host.
+func (s *NewClientTestSuite) TestRelativeURLWithOptIn() {
+	tests := []struct {
+		name, baseURL, expectedPath string
+	}{
+		{"empty", "", "/dataAccess/query"},
+		{"root", "/", "/dataAccess/query"},
+		{"data_access", "/dataAccess", "/dataAccess/query"},
+		{"data_access_slash", "/dataAccess/", "/dataAccess/query"},
+		{"prefix", "/prefix", "/prefix/dataAccess/query"},
 	}
 
-	for baseURL, expectedPath := range tests {
-		s.Run(baseURL, func() {
+	for _, tt := range tests {
+		s.Run(tt.name, func() {
 			var capturedPath, capturedHost, transportHost string
 
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -101,7 +116,7 @@ func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
 				return http.DefaultTransport.RoundTrip(r)
 			})}
 
-			client, err := NewClient(baseURL, WithHTTPClient(httpClient))
+			client, err := NewClient(tt.baseURL, WithHTTPClient(httpClient), WithRelativeURL())
 			s.Require().NoError(err)
 
 			_, err = client.User().GetCurrentUser(context.Background())
@@ -110,7 +125,7 @@ func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
 
 			s.Empty(transportHost)
 			s.Equal(target.Host, capturedHost)
-			s.Equal(expectedPath, capturedPath)
+			s.Equal(tt.expectedPath, capturedPath)
 		})
 	}
 }
