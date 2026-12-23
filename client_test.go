@@ -77,8 +77,10 @@ func (s *NewClientTestSuite) TestInvalidRelativeURL() {
 		s.Require().Error(err, u)
 	}
 
-	_, err := NewClient("//", WithHTTPClient(&http.Client{}), WithRelativeURL())
-	s.Require().ErrorContains(err, "or a path starting with a single /")
+	for _, u := range []string{"//", "/%zz"} {
+		_, err := NewClient(u, WithHTTPClient(&http.Client{}), WithRelativeURL())
+		s.Require().ErrorContains(err, "or a path starting with a single /", u)
+	}
 }
 
 // TestRelativeURLWithOptIn checks that a path-only URL works with a custom client and
@@ -144,6 +146,17 @@ func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
 func (s *NewClientTestSuite) TestDataAccessPathAppended() {
 	capturedPath := s.captureRequestPath(func(serverURL string) {
 		client, err := NewClient(serverURL, WithRetryMax(0))
+		s.Require().NoError(err)
+
+		_, _ = client.User().GetCurrentUser(context.Background())
+	})
+	s.Equal("/dataAccess/query", capturedPath)
+}
+
+// TestAbsoluteURLWithRelativeURLOption checks that WithRelativeURL still accepts an absolute URL.
+func (s *NewClientTestSuite) TestAbsoluteURLWithRelativeURLOption() {
+	capturedPath := s.captureRequestPath(func(serverURL string) {
+		client, err := NewClient(serverURL, WithHTTPClient(&http.Client{}), WithRelativeURL())
 		s.Require().NoError(err)
 
 		_, _ = client.User().GetCurrentUser(context.Background())

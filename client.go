@@ -216,25 +216,26 @@ func validateURL(url string, allowRelative bool) error {
 		return fmt.Errorf("url %q must not have a query or fragment", url)
 	}
 
+	want := "an absolute HTTP(S) URL"
+	if allowRelative {
+		want += " or a path starting with a single /"
+	}
+
 	parsed, err := neturl.Parse(url)
 	if err != nil {
-		return fmt.Errorf("url %q must be an absolute HTTP(S) URL: %w", url, err)
+		return fmt.Errorf("url %q must be %s: %w", url, want, err)
 	}
 
 	if parsed.Scheme != "" && parsed.Host != "" {
 		return nil
 	}
 
-	if !allowRelative {
-		return fmt.Errorf("url %q must be an absolute HTTP(S) URL", url)
-	}
-
 	// A leading "//" would turn the appended API path into a host, as in "//dataAccess/query".
-	if strings.HasPrefix(url, "/") && !strings.HasPrefix(url, "//") {
+	if allowRelative && strings.HasPrefix(url, "/") && !strings.HasPrefix(url, "//") {
 		return nil
 	}
 
-	return fmt.Errorf("url %q must be an absolute HTTP(S) URL or a path starting with a single /", url)
+	return fmt.Errorf("url %q must be %s", url, want)
 }
 
 // AccessControl returns the AccessControlClient
