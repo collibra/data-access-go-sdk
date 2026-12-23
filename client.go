@@ -199,6 +199,11 @@ func validateURL(url string, allowRelative bool) error {
 		return errors.New("url must not be empty")
 	}
 
+	// The API path is appended to the URL, so a query or fragment would swallow it.
+	if strings.ContainsAny(url, "?#") {
+		return fmt.Errorf("url %q must not have a query or fragment", url)
+	}
+
 	// ParseRequestURI rejects bare words like "collibra".
 	// Parse sees the host in "//host/path", as the request builder will.
 	_, err := neturl.ParseRequestURI(url)

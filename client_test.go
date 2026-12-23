@@ -47,6 +47,17 @@ func (s *NewClientTestSuite) TestMissingHost() {
 	s.Require().Error(err)
 }
 
+func (s *NewClientTestSuite) TestQueryOrFragment() {
+	for _, u := range []string{"http://host?x=1", "http://host/?", "http://host#f", "/prefix?x=1", "/#f"} {
+		_, err := NewClient(u)
+		s.Require().Error(err, u)
+
+		_, err = NewClient(u, WithHTTPClient(&http.Client{}))
+		s.Require().Error(err, u)
+		s.Contains(err.Error(), "query or fragment", u)
+	}
+}
+
 func (s *NewClientTestSuite) TestMissingHostWithHTTPClient() {
 	for _, u := range []string{"http://", "//collibra/dataAccess", "collibra"} {
 		_, err := NewClient(u, WithHTTPClient(&http.Client{}))
@@ -83,6 +94,7 @@ func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
 
 			httpClient := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 				transportHost = r.Host
+				r = r.Clone(r.Context())
 				r.URL.Scheme = target.Scheme
 				r.URL.Host = target.Host
 
@@ -92,7 +104,9 @@ func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
 			client, err := NewClient(baseURL, WithHTTPClient(httpClient))
 			s.Require().NoError(err)
 
-			_, _ = client.User().GetCurrentUser(context.Background())
+			_, err = client.User().GetCurrentUser(context.Background())
+			s.Require().Error(err)
+			s.Contains(err.Error(), "test server")
 
 			s.Empty(transportHost)
 			s.Equal(target.Host, capturedHost)
