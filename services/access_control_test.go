@@ -1358,3 +1358,26 @@ func TestGetAccessControlWhoListPageUnpack(t *testing.T) {
 		assertClientError(t, err)
 	})
 }
+
+func TestGetAccessControlRoleAssetLink(t *testing.T) {
+	ctx := t.Context()
+
+	t.Run("linked to an asset", func(t *testing.T) {
+		client, _ := newCountClient(`{"accessControl":{"__typename":"AccessControl","id":"ac-1","roleAssetLink":{"assetId":"asset-1"}}}`)
+
+		accessControl, err := client.GetAccessControl(ctx, "ac-1")
+
+		require.NoError(t, err)
+		require.NotNil(t, accessControl.RoleAssetLink)
+		assert.Equal(t, "asset-1", accessControl.RoleAssetLink.AssetId)
+	})
+
+	t.Run("not linked", func(t *testing.T) {
+		client, _ := newCountClient(`{"accessControl":{"__typename":"AccessControl","id":"ac-1","roleAssetLink":null}}`)
+
+		accessControl, err := client.GetAccessControl(ctx, "ac-1")
+
+		require.NoError(t, err)
+		assert.Nil(t, accessControl.RoleAssetLink)
+	})
+}

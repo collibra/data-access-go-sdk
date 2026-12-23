@@ -93,6 +93,7 @@ const (
 
 type AccessControlLocksAccessControlLockData = schema.AccessControlLocksAccessControlLockData
 type AccessControlOrderByInput = schema.AccessControlOrderByInput
+type AccessControlRoleAssetLink = schema.AccessControlRoleAssetLink
 type AccessControlState = schema.AccessControlState
 
 const (

@@ -14,6 +14,9 @@ fragment AccessControl on AccessControl {
     description
     policyRule
     external
+    roleAssetLink {
+        assetId
+    }
     whatAbacRules {
         ... WhatAbacRule
     }
@@ -170,6 +173,7 @@ fragment AccessWhoItem on AccessWhoItem {
         ... on AccessControl {
             id
             name
+            action
         }
         ... on User {
             ...User
