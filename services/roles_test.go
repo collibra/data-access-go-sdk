@@ -483,7 +483,11 @@ func TestListRoleAssignmentsOnAccessControlPage(t *testing.T) {
 	t.Run("role assignments not found", func(t *testing.T) {
 		_, err := listWith(`{"__typename":"NotFoundError","message":"no such access control"}`)
 
-		assertNotFound(t, err)
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "AccessControl", *notFound.Type)
+		assert.Equal(t, "ac-1", notFound.Id)
 	})
 
 	t.Run("invalid input for the role assignments", func(t *testing.T) {
@@ -536,7 +540,11 @@ func TestListRoleAssignmentsOnDataSourcePage(t *testing.T) {
 	t.Run("role assignments not found", func(t *testing.T) {
 		_, err := listWith(withRoleAssignments(`{"__typename":"NotFoundError","message":"no such data source"}`))
 
-		assertNotFound(t, err)
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "DataSource", *notFound.Type)
+		assert.Equal(t, "ds-1", notFound.Id)
 	})
 
 	t.Run("invalid input for the role assignments", func(t *testing.T) {
@@ -584,7 +592,11 @@ func TestListRoleAssignmentsOnUserPage(t *testing.T) {
 	t.Run("role assignments not found", func(t *testing.T) {
 		_, err := listWith(`{"__typename":"NotFoundError","message":"no such user"}`)
 
-		assertNotFound(t, err)
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "User", *notFound.Type)
+		assert.Equal(t, "user-1", notFound.Id)
 	})
 
 	t.Run("invalid input for the role assignments", func(t *testing.T) {

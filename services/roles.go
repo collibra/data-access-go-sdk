@@ -204,7 +204,7 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControlPage(ctx context.Context,
 			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsRoleAssignmentConnection:
 				return &ra.PageInfo.PageInfo, ra.Edges, nil
 			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsNotFoundError:
-				return nil, nil, types.NewErrNotFound(accessControlId, ra.Typename, ra.Message)
+				return nil, nil, types.NewErrNotFound(accessControlId, ap.Typename, ra.Message)
 			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsPermissionDeniedError:
 				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ra.Message)
 			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsInvalidInputError:
@@ -255,7 +255,7 @@ func (c *RoleClient) ListRoleAssignmentsOnUserPage(ctx context.Context, userId s
 			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsPermissionDeniedError:
 				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnUser", ra.Message)
 			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsNotFoundError:
-				return nil, nil, types.NewErrNotFound(userId, ra.Typename, ra.Message)
+				return nil, nil, types.NewErrNotFound(userId, r.Typename, ra.Message)
 			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsInvalidInputError:
 				return nil, nil, types.NewErrInvalidInput(ra.Message)
 			default:
