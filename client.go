@@ -123,7 +123,7 @@ func WithLeveledLogger(logger retryablehttp.LeveledLogger) ClientOptions {
 }
 
 // WithHTTPClient sets an existing HTTP client to use instead of creating one.
-// When provided, all retry, auth, and logger options are ignored.
+// When provided, all retry, auth, and logger options are ignored, and the URL may be a path.
 func WithHTTPClient(client *http.Client) ClientOptions {
 	return func(ops *internal.ClientOptions) {
 		ops.HTTPClient = client
@@ -141,24 +141,17 @@ func defaultClientOptions() internal.ClientOptions {
 }
 
 // NewClient creates a new CollibraClient with the given credentials.
-// A non-empty, valid absolute HTTP(S) URL must be provided.
+// url must be an absolute HTTP(S) URL. With WithHTTPClient it may also be
+// empty or a path, and the client's transport sets the scheme and host.
 func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
-	if url == "" {
-		return nil, errors.New("url must not be empty")
-	}
-
-	parsed, err := neturl.ParseRequestURI(url)
-	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
-		if err == nil {
-			return nil, fmt.Errorf("url '%q' must be an absolute HTTP(S) URL", url)
-		}
-		return nil, fmt.Errorf("url '%q' must be an absolute HTTP(S) URL: %s", url, err.Error())
-	}
-
 	ops := defaultClientOptions()
 
 	for _, op := range options {
 		op(&ops)
+	}
+
+	if err := validateURL(url, ops.HTTPClient != nil); err != nil {
+		return nil, err
 	}
 
 	apiUrl := url
@@ -194,6 +187,39 @@ func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 		userClient:          newSingletonClient(glcClient, services.NewUserClient),
 		siteClient:          newSingletonClient(glcClient, services.NewSiteService),
 	}, nil
+}
+
+// validateURL accepts an absolute HTTP(S) URL, or an empty or path-only one if allowRelative is set.
+func validateURL(url string, allowRelative bool) error {
+	if url == "" {
+		if allowRelative {
+			return nil
+		}
+
+		return errors.New("url must not be empty")
+	}
+
+	// ParseRequestURI rejects bare words like "collibra".
+	// Parse sees the host in "//host/path", as the request builder will.
+	_, err := neturl.ParseRequestURI(url)
+	if err != nil {
+		return fmt.Errorf("url %q must be an absolute HTTP(S) URL: %w", url, err)
+	}
+
+	parsed, err := neturl.Parse(url)
+	if err != nil {
+		return fmt.Errorf("url %q must be an absolute HTTP(S) URL: %w", url, err)
+	}
+
+	if parsed.Scheme != "" && parsed.Host != "" {
+		return nil
+	}
+
+	if allowRelative && parsed.Scheme == "" && parsed.Host == "" {
+		return nil
+	}
+
+	return fmt.Errorf("url %q must be an absolute HTTP(S) URL", url)
 }
 
 // AccessControl returns the AccessControlClient

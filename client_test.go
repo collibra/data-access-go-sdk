@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -44,6 +45,66 @@ func (s *NewClientTestSuite) TestRelativeURL() {
 func (s *NewClientTestSuite) TestMissingHost() {
 	_, err := NewClient("http://")
 	s.Require().Error(err)
+}
+
+func (s *NewClientTestSuite) TestMissingHostWithHTTPClient() {
+	for _, u := range []string{"http://", "//collibra/dataAccess", "collibra"} {
+		_, err := NewClient(u, WithHTTPClient(&http.Client{}))
+		s.Require().Error(err, u)
+	}
+}
+
+// TestRelativeURLWithHTTPClient checks that a path-only URL works with a custom
+// client and that its transport gets a request with no host.
+func (s *NewClientTestSuite) TestRelativeURLWithHTTPClient() {
+	tests := map[string]string{
+		"":             "/dataAccess/query",
+		"/":            "/dataAccess/query",
+		"/dataAccess":  "/dataAccess/query",
+		"/dataAccess/": "/dataAccess/query",
+		"/prefix":      "/prefix/dataAccess/query",
+	}
+
+	for baseURL, expectedPath := range tests {
+		s.Run(baseURL, func() {
+			var capturedPath, capturedHost, transportHost string
+
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				capturedPath = r.URL.Path
+				capturedHost = r.Host
+
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"errors":[{"message":"test server"}]}`))
+			}))
+			defer server.Close()
+
+			target, err := url.Parse(server.URL)
+			s.Require().NoError(err)
+
+			httpClient := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				transportHost = r.Host
+				r.URL.Scheme = target.Scheme
+				r.URL.Host = target.Host
+
+				return http.DefaultTransport.RoundTrip(r)
+			})}
+
+			client, err := NewClient(baseURL, WithHTTPClient(httpClient))
+			s.Require().NoError(err)
+
+			_, _ = client.User().GetCurrentUser(context.Background())
+
+			s.Empty(transportHost)
+			s.Equal(target.Host, capturedHost)
+			s.Equal(expectedPath, capturedPath)
+		})
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
 }
 
 // TestDataAccessPathAppended verifies that the /dataAccess/ segment is appended
