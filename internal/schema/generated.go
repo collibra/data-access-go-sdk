@@ -198,6 +198,8 @@ type AccessControl struct {
 	PolicyRule *string `json:"policyRule" doc:"The policy rule as a string. This is used only for certain cases, like imported row-level filters and column masks or for row-level filters that are implemented like this."`
 	// Indicates whether the access control is managed externally (in the Data Source) or internally (in the Collibra Data Access application).
 	External bool `json:"external" doc:"Indicates whether the access control is managed externally (in the Data Source) or internally (in the Collibra Data Access application)."`
+	// The linked Collibra asset (e.g. Data Product Port, Data Set) associated with this access control.
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink" doc:"The linked Collibra asset (e.g. Data Product Port, Data Set) associated with this access control."`
 	// The list of ABAC rules for calculating the WHAT items dynamically.
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules" doc:"The list of ABAC rules for calculating the WHAT items dynamically."`
 	// The list of ABAC rules for calculating the WHO items dynamically.
@@ -250,6 +252,9 @@ func (v *AccessControl) GetPolicyRule() *string { return v.PolicyRule }
 
 // GetExternal returns AccessControl.External, and is useful for accessing the field via an interface.
 func (v *AccessControl) GetExternal() bool { return v.External }
+
+// GetRoleAssetLink returns AccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *AccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink { return v.RoleAssetLink }
 
 // GetWhatAbacRules returns AccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *AccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
@@ -498,6 +503,11 @@ func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetExte
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -591,6 +601,8 @@ type __premarshalAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl 
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -632,6 +644,7 @@ func (v *AccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) __prema
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -1883,6 +1896,73 @@ func (v *AccessControlOrderByInput) GetState() *Sort { return v.State }
 // GetSync returns AccessControlOrderByInput.Sync, and is useful for accessing the field via an interface.
 func (v *AccessControlOrderByInput) GetSync() *Sort { return v.Sync }
 
+// AccessControlRoleAssetLink includes the requested fields of the GraphQL type RoleAssetLink.
+// The GraphQL type's documentation follows.
+//
+// Represents a link between an access control (Role or Group) and a Collibra asset (e.g. Data Product Port, Data Set).
+type AccessControlRoleAssetLink struct {
+	RoleAssetLink `json:"-"`
+}
+
+// GetId returns AccessControlRoleAssetLink.Id, and is useful for accessing the field via an interface.
+func (v *AccessControlRoleAssetLink) GetId() string { return v.RoleAssetLink.Id }
+
+// GetAssetId returns AccessControlRoleAssetLink.AssetId, and is useful for accessing the field via an interface.
+func (v *AccessControlRoleAssetLink) GetAssetId() string { return v.RoleAssetLink.AssetId }
+
+// GetCreatedAt returns AccessControlRoleAssetLink.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlRoleAssetLink) GetCreatedAt() time.Time { return v.RoleAssetLink.CreatedAt }
+
+func (v *AccessControlRoleAssetLink) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessControlRoleAssetLink
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessControlRoleAssetLink = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.RoleAssetLink)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessControlRoleAssetLink struct {
+	Id string `json:"id"`
+
+	AssetId string `json:"assetId"`
+
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (v *AccessControlRoleAssetLink) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessControlRoleAssetLink) __premarshalJSON() (*__premarshalAccessControlRoleAssetLink, error) {
+	var retval __premarshalAccessControlRoleAssetLink
+
+	retval.Id = v.RoleAssetLink.Id
+	retval.AssetId = v.RoleAssetLink.AssetId
+	retval.CreatedAt = v.RoleAssetLink.CreatedAt
+	return &retval, nil
+}
+
 // The possible states an access control can be in.
 type AccessControlState string
 
@@ -2872,6 +2952,11 @@ func (v *AccessWhatAccessControlItemAccessControl) GetExternal() bool {
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns AccessWhatAccessControlItemAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *AccessWhatAccessControlItemAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns AccessWhatAccessControlItemAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *AccessWhatAccessControlItemAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -2965,6 +3050,8 @@ type __premarshalAccessWhatAccessControlItemAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -3006,6 +3093,7 @@ func (v *AccessWhatAccessControlItemAccessControl) __premarshalJSON() (*__premar
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -4353,6 +4441,8 @@ type AccessWhoItemItemAccessControl struct {
 	Id string `json:"id"`
 	// Name of the access control.
 	Name string `json:"name"`
+	// Action of the access control to determine if it is a grant, mask, filter or group.
+	Action AccessControlAction `json:"action"`
 }
 
 // GetTypename returns AccessWhoItemItemAccessControl.Typename, and is useful for accessing the field via an interface.
@@ -4363,6 +4453,9 @@ func (v *AccessWhoItemItemAccessControl) GetId() string { return v.Id }
 
 // GetName returns AccessWhoItemItemAccessControl.Name, and is useful for accessing the field via an interface.
 func (v *AccessWhoItemItemAccessControl) GetName() string { return v.Name }
+
+// GetAction returns AccessWhoItemItemAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *AccessWhoItemItemAccessControl) GetAction() AccessControlAction { return v.Action }
 
 // AccessWhoItemItemDataShareRecipient includes the requested fields of the GraphQL type DataShareRecipient.
 type AccessWhoItemItemDataShareRecipient struct {
@@ -4694,6 +4787,11 @@ func (v *ActivateAccessControlActivateAccessControl) GetExternal() bool {
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns ActivateAccessControlActivateAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *ActivateAccessControlActivateAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns ActivateAccessControlActivateAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *ActivateAccessControlActivateAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -4789,6 +4887,8 @@ type __premarshalActivateAccessControlActivateAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -4831,6 +4931,7 @@ func (v *ActivateAccessControlActivateAccessControl) __premarshalJSON() (*__prem
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -6131,6 +6232,11 @@ func (v *CreateAccessControlCreateAccessControl) GetPolicyRule() *string {
 // GetExternal returns CreateAccessControlCreateAccessControl.External, and is useful for accessing the field via an interface.
 func (v *CreateAccessControlCreateAccessControl) GetExternal() bool { return v.AccessControl.External }
 
+// GetRoleAssetLink returns CreateAccessControlCreateAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *CreateAccessControlCreateAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns CreateAccessControlCreateAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *CreateAccessControlCreateAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -6224,6 +6330,8 @@ type __premarshalCreateAccessControlCreateAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -6266,6 +6374,7 @@ func (v *CreateAccessControlCreateAccessControl) __premarshalJSON() (*__premarsh
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -6361,6 +6470,11 @@ func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRe
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -6454,6 +6568,8 @@ type __premarshalCreateAccessControlCreateAccessControlAccessControlWithOptional
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -6495,6 +6611,7 @@ func (v *CreateAccessControlCreateAccessControlAccessControlWithOptionalAccessRe
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -13092,6 +13209,11 @@ func (v *DeactivateAccessControlDeactivateAccessControl) GetExternal() bool {
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns DeactivateAccessControlDeactivateAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *DeactivateAccessControlDeactivateAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns DeactivateAccessControlDeactivateAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *DeactivateAccessControlDeactivateAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -13187,6 +13309,8 @@ type __premarshalDeactivateAccessControlDeactivateAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -13229,6 +13353,7 @@ func (v *DeactivateAccessControlDeactivateAccessControl) __premarshalJSON() (*__
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -13691,6 +13816,11 @@ func (v *DeleteAccessControlDeleteAccessControl) GetPolicyRule() *string {
 // GetExternal returns DeleteAccessControlDeleteAccessControl.External, and is useful for accessing the field via an interface.
 func (v *DeleteAccessControlDeleteAccessControl) GetExternal() bool { return v.AccessControl.External }
 
+// GetRoleAssetLink returns DeleteAccessControlDeleteAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *DeleteAccessControlDeleteAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns DeleteAccessControlDeleteAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *DeleteAccessControlDeleteAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -13784,6 +13914,8 @@ type __premarshalDeleteAccessControlDeleteAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -13826,6 +13958,7 @@ func (v *DeleteAccessControlDeleteAccessControl) __premarshalJSON() (*__premarsh
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -19122,6 +19255,11 @@ func (v *GetAccessControlAccessControl) GetPolicyRule() *string { return v.Acces
 // GetExternal returns GetAccessControlAccessControl.External, and is useful for accessing the field via an interface.
 func (v *GetAccessControlAccessControl) GetExternal() bool { return v.AccessControl.External }
 
+// GetRoleAssetLink returns GetAccessControlAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *GetAccessControlAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns GetAccessControlAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *GetAccessControlAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -19211,6 +19349,8 @@ type __premarshalGetAccessControlAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -19253,6 +19393,7 @@ func (v *GetAccessControlAccessControl) __premarshalJSON() (*__premarshalGetAcce
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -39057,6 +39198,28 @@ func (v *Role) GetDescription() string { return v.Description }
 // GetName returns Role.Name, and is useful for accessing the field via an interface.
 func (v *Role) GetName() string { return v.Name }
 
+// RoleAssetLink includes the GraphQL fields of RoleAssetLink requested by the fragment RoleAssetLink.
+// The GraphQL type's documentation follows.
+//
+// Represents a link between an access control (Role or Group) and a Collibra asset (e.g. Data Product Port, Data Set).
+type RoleAssetLink struct {
+	// Unique identifier of the role asset link.
+	Id string `json:"id" doc:"Unique identifier of the role asset link."`
+	// The Collibra asset ID linked to the access control.
+	AssetId string `json:"assetId" doc:"The Collibra asset ID linked to the access control."`
+	// Timestamp when the link was created.
+	CreatedAt time.Time `json:"createdAt" doc:"Timestamp when the link was created."`
+}
+
+// GetId returns RoleAssetLink.Id, and is useful for accessing the field via an interface.
+func (v *RoleAssetLink) GetId() string { return v.Id }
+
+// GetAssetId returns RoleAssetLink.AssetId, and is useful for accessing the field via an interface.
+func (v *RoleAssetLink) GetAssetId() string { return v.AssetId }
+
+// GetCreatedAt returns RoleAssetLink.CreatedAt, and is useful for accessing the field via an interface.
+func (v *RoleAssetLink) GetCreatedAt() time.Time { return v.CreatedAt }
+
 // RoleAssignment includes the GraphQL fields of RoleAssignment requested by the fragment RoleAssignment.
 // The GraphQL type's documentation follows.
 //
@@ -46451,6 +46614,11 @@ func (v *UpdateAccessControlUpdateAccessControl) GetPolicyRule() *string {
 // GetExternal returns UpdateAccessControlUpdateAccessControl.External, and is useful for accessing the field via an interface.
 func (v *UpdateAccessControlUpdateAccessControl) GetExternal() bool { return v.AccessControl.External }
 
+// GetRoleAssetLink returns UpdateAccessControlUpdateAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *UpdateAccessControlUpdateAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns UpdateAccessControlUpdateAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *UpdateAccessControlUpdateAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -46544,6 +46712,8 @@ type __premarshalUpdateAccessControlUpdateAccessControl struct {
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -46586,6 +46756,7 @@ func (v *UpdateAccessControlUpdateAccessControl) __premarshalJSON() (*__premarsh
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -46681,6 +46852,11 @@ func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRe
 	return v.AccessControl.External
 }
 
+// GetRoleAssetLink returns UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
 // GetWhatAbacRules returns UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
 func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRequestsAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
 	return v.AccessControl.WhatAbacRules
@@ -46774,6 +46950,8 @@ type __premarshalUpdateAccessControlUpdateAccessControlAccessControlWithOptional
 
 	External bool `json:"external"`
 
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
 	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
 
 	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
@@ -46815,6 +46993,7 @@ func (v *UpdateAccessControlUpdateAccessControlAccessControlWithOptionalAccessRe
 	retval.Description = v.AccessControl.Description
 	retval.PolicyRule = v.AccessControl.PolicyRule
 	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
 	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
 	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
 	retval.FilterCriteria = v.AccessControl.FilterCriteria
@@ -52896,6 +53075,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -52932,6 +53114,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -53387,6 +53574,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -53420,6 +53610,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -54225,6 +54420,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -54261,6 +54459,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -54520,6 +54723,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -54556,6 +54762,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -55255,6 +55466,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -55291,6 +55505,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -55643,6 +55862,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -55670,6 +55892,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -56108,6 +56335,7 @@ fragment AccessWhoItem on AccessWhoItem {
 		... on AccessControl {
 			id
 			name
+			action
 		}
 		... on User {
 			... User
@@ -56272,6 +56500,7 @@ fragment AccessWhoItem on AccessWhoItem {
 		... on AccessControl {
 			id
 			name
+			action
 		}
 		... on User {
 			... User
@@ -57376,6 +57605,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -57403,6 +57635,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -57699,6 +57936,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -57726,6 +57966,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id
@@ -59612,6 +59857,9 @@ fragment AccessControl on AccessControl {
 	description
 	policyRule
 	external
+	roleAssetLink {
+		... RoleAssetLink
+	}
 	whatAbacRules {
 		... WhatAbacRule
 	}
@@ -59648,6 +59896,11 @@ fragment GrantCategory on GrantCategory {
 	namePlural
 	isSystem
 	isDefault
+}
+fragment RoleAssetLink on RoleAssetLink {
+	id
+	assetId
+	createdAt
 }
 fragment WhatAbacRule on WhatAbacRule {
 	id

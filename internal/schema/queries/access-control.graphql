@@ -14,6 +14,9 @@ fragment AccessControl on AccessControl {
     description
     policyRule
     external
+    roleAssetLink {
+        ...RoleAssetLink
+    }
     whatAbacRules {
         ... WhatAbacRule
     }
@@ -162,6 +165,12 @@ fragment AccessWhatAccessControlItemConnectionResult on AccessWhatAccessControlI
     ... InvalidInputError
 }
 
+fragment RoleAssetLink on RoleAssetLink {
+    id
+    assetId
+    createdAt
+}
+
 fragment AccessWhoItem on AccessWhoItem {
     expiresAt
     promiseDuration
@@ -170,6 +179,7 @@ fragment AccessWhoItem on AccessWhoItem {
         ... on AccessControl {
             id
             name
+            action
         }
         ... on User {
             ...User

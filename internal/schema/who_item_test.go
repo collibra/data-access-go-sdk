@@ -32,3 +32,15 @@ func TestAccessWhoItemShareItems(t *testing.T) {
 		assert.Equal(t, "acct-1", recipient.Id)
 	})
 }
+
+func TestAccessWhoItemAccessControlAction(t *testing.T) {
+	var item schema.AccessWhoItem
+
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"WhoGrant","item":{"__typename":"AccessControl","id":"ac-1","name":"EMEA Sales","action":"Group"}}`), &item))
+
+	accessControl, ok := item.Item.(*schema.AccessWhoItemItemAccessControl)
+	require.True(t, ok, "got %T", item.Item)
+	assert.Equal(t, "ac-1", accessControl.Id)
+	assert.Equal(t, "EMEA Sales", accessControl.Name)
+	assert.Equal(t, schema.AccessControlActionGroup, accessControl.Action)
+}

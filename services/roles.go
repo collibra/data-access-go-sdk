@@ -196,8 +196,18 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControlPage(ctx context.Context,
 
 		switch ap := output.AccessControl.(type) {
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControl:
-			roleAssignments := (ap.RoleAssignments).(*schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsRoleAssignmentConnection)
-			return &roleAssignments.PageInfo.PageInfo, roleAssignments.Edges, nil
+			switch ra := (ap.RoleAssignments).(type) {
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsRoleAssignmentConnection:
+				return &ra.PageInfo.PageInfo, ra.Edges, nil
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsNotFoundError:
+				return nil, nil, types.NewErrNotFound(accessControlId, ra.Typename, ra.Message)
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsPermissionDeniedError:
+				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ra.Message)
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsInvalidInputError:
+				return nil, nil, types.NewErrInvalidInput(ra.Message)
+			default:
+				return nil, nil, fmt.Errorf("unexpected type '%T'", ra)
+			}
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControlPermissionDeniedError:
 			return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ap.Message)
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControlNotFoundError:
