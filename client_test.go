@@ -72,10 +72,13 @@ func (s *NewClientTestSuite) TestRelativeURLNeedsOptIn() {
 }
 
 func (s *NewClientTestSuite) TestInvalidRelativeURL() {
-	for _, u := range []string{"http://", "//", "///path", "//collibra/dataAccess", "collibra"} {
+	for _, u := range []string{"http://", "//", "///path", "//collibra/dataAccess", "collibra", "*", "./x", "http:/path"} {
 		_, err := NewClient(u, WithHTTPClient(&http.Client{}), WithRelativeURL())
 		s.Require().Error(err, u)
 	}
+
+	_, err := NewClient("//", WithHTTPClient(&http.Client{}), WithRelativeURL())
+	s.Require().ErrorContains(err, "or a path starting with a single /")
 }
 
 // TestRelativeURLWithOptIn checks that a path-only URL works with a custom client and

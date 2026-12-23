@@ -216,13 +216,6 @@ func validateURL(url string, allowRelative bool) error {
 		return fmt.Errorf("url %q must not have a query or fragment", url)
 	}
 
-	// ParseRequestURI rejects bare words like "collibra".
-	// Parse sees the host in "//host/path", as the request builder will.
-	_, err := neturl.ParseRequestURI(url)
-	if err != nil {
-		return fmt.Errorf("url %q must be an absolute HTTP(S) URL: %w", url, err)
-	}
-
 	parsed, err := neturl.Parse(url)
 	if err != nil {
 		return fmt.Errorf("url %q must be an absolute HTTP(S) URL: %w", url, err)
@@ -232,12 +225,16 @@ func validateURL(url string, allowRelative bool) error {
 		return nil
 	}
 
+	if !allowRelative {
+		return fmt.Errorf("url %q must be an absolute HTTP(S) URL", url)
+	}
+
 	// A leading "//" would turn the appended API path into a host, as in "//dataAccess/query".
-	if allowRelative && parsed.Scheme == "" && parsed.Host == "" && !strings.HasPrefix(url, "//") {
+	if strings.HasPrefix(url, "/") && !strings.HasPrefix(url, "//") {
 		return nil
 	}
 
-	return fmt.Errorf("url %q must be an absolute HTTP(S) URL", url)
+	return fmt.Errorf("url %q must be an absolute HTTP(S) URL or a path starting with a single /", url)
 }
 
 // AccessControl returns the AccessControlClient
