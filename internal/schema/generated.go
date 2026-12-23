@@ -11917,6 +11917,8 @@ type DataSourceInput struct {
 	CanRequestAccessToTypes []string `json:"canRequestAccessToTypes,omitempty"`
 	// The synchronization schedule configuration.
 	SyncSchedule *DataSourceSyncScheduleInput `json:"syncSchedule,omitempty" doc:"The synchronization schedule configuration."`
+	// The optional UUID of the system asset from Collibra Catalog this data source corresponds with. Pass 00000000-0000-0000-0000-000000000000 to clear.
+	CatalogSystemId *uuid.UUID `json:"catalogSystemId,omitempty" doc:"The optional UUID of the system asset from Collibra Catalog this data source corresponds with. Pass 00000000-0000-0000-0000-000000000000 to clear."`
 	// type indicates the type of data source (Snowflake, BigQuery, etc.).
 	Type *string `json:"type,omitempty" doc:"type indicates the type of data source (Snowflake, BigQuery, etc.)."`
 	// The ID of the Edge Site associated with this data source.
@@ -11942,6 +11944,9 @@ func (v *DataSourceInput) GetCanRequestAccessToTypes() []string { return v.CanRe
 
 // GetSyncSchedule returns DataSourceInput.SyncSchedule, and is useful for accessing the field via an interface.
 func (v *DataSourceInput) GetSyncSchedule() *DataSourceSyncScheduleInput { return v.SyncSchedule }
+
+// GetCatalogSystemId returns DataSourceInput.CatalogSystemId, and is useful for accessing the field via an interface.
+func (v *DataSourceInput) GetCatalogSystemId() *uuid.UUID { return v.CatalogSystemId }
 
 // GetType returns DataSourceInput.Type, and is useful for accessing the field via an interface.
 func (v *DataSourceInput) GetType() *string { return v.Type }
@@ -35083,10 +35088,14 @@ func __marshalListRoleAssignmentsOnDataSourceDataSourceDataSourceResult(v *ListR
 	case *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError:
 		typename = "InvalidInputError"
 
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
 		result := struct {
 			TypeName string `json:"__typename"`
-			*ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError
-		}{typename, v}
+			*__premarshalListRoleAssignmentsOnDataSourceDataSourceInvalidInputError
+		}{typename, premarshaled}
 		return json.Marshal(result)
 	case *ListRoleAssignmentsOnDataSourceDataSourceNotFoundError:
 		typename = "NotFoundError"
@@ -35125,12 +35134,65 @@ func __marshalListRoleAssignmentsOnDataSourceDataSourceDataSourceResult(v *ListR
 //
 // Error when some of the input parameters in the request are not valid.
 type ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError struct {
-	Typename *string `json:"__typename"`
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
 }
 
 // GetTypename returns ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError.Typename, and is useful for accessing the field via an interface.
 func (v *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError) GetTypename() *string {
 	return v.Typename
+}
+
+// GetMessage returns ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListRoleAssignmentsOnDataSourceDataSourceInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError) __premarshalJSON() (*__premarshalListRoleAssignmentsOnDataSourceDataSourceInvalidInputError, error) {
+	var retval __premarshalListRoleAssignmentsOnDataSourceDataSourceInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
 }
 
 // ListRoleAssignmentsOnDataSourceDataSourceNotFoundError includes the requested fields of the GraphQL type NotFoundError.
@@ -58843,6 +58905,7 @@ query ListRoleAssignmentsOnDataSource ($dsId: ID!, $after: String, $limit: Int, 
 		}
 		... PermissionDeniedError
 		... NotFoundError
+		... InvalidInputError
 	}
 }
 fragment RoleAssignmentConnectionResult on RoleAssignmentConnectionResult {
@@ -58857,6 +58920,9 @@ fragment PermissionDeniedError on PermissionDeniedError {
 fragment NotFoundError on NotFoundError {
 	message
 }
+fragment InvalidInputError on InvalidInputError {
+	message
+}
 fragment RoleAssignmentConnection on RoleAssignmentConnection {
 	pageInfo {
 		... PageInfo
@@ -58867,9 +58933,6 @@ fragment RoleAssignmentConnection on RoleAssignmentConnection {
 			... RoleAssignment
 		}
 	}
-}
-fragment InvalidInputError on InvalidInputError {
-	message
 }
 fragment PageInfo on PageInfo {
 	hasNextPage

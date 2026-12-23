@@ -79,6 +79,7 @@ query ListRoleAssignmentsOnDataSource($dsId: ID!, $after: String, $limit: Int, $
         }
         ... PermissionDeniedError
         ... NotFoundError
+        ... InvalidInputError
     }
 }
 
