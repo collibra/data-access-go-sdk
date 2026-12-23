@@ -11,6 +11,7 @@ import (
 	"github.com/collibra/data-access-go-sdk/services"
 	"github.com/collibra/data-access-go-sdk/types"
 	"github.com/collibra/data-access-go-sdk/utils"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
@@ -193,6 +194,47 @@ func (suite *DataObjectServiceTestSuite) TestGetDataObjectIdByNameErrors() {
 		suite.Require().Error(err)
 		var notFoundErr *types.ErrNotFound
 		suite.Require().ErrorAs(err, &notFoundErr)
+	})
+}
+
+func (suite *DataObjectServiceTestSuite) TestSetDataObjectCatalogSystem() {
+	ctx := suite.T().Context()
+	anchorType := "database"
+
+	metadata := readDataSourceMetadata(&suite.Suite)
+	metadata.CatalogSystemDataObjectType = &anchorType
+	setDataSourceMetadata(&suite.Suite, suite.sdkClient.DataSource(), suite.createdDataSource.Id, &metadata)
+
+	anchorId, err := suite.dataObjectClient.GetDataObjectIdByName(ctx, "RAITO_DBT", suite.createdDataSource.Id)
+	suite.Require().NoError(err, "Failed to find the catalog anchor data object")
+
+	suite.Run("assigns and clears the catalog system", func() {
+		catalogSystemId := uuid.New()
+
+		assigned, err := suite.dataObjectClient.SetDataObjectCatalogSystem(ctx, anchorId, &catalogSystemId)
+		suite.Require().NoError(err, "Failed to assign catalog system")
+		suite.Require().NotNil(assigned.AssignedCatalogSystemId)
+		suite.Equal(catalogSystemId, *assigned.AssignedCatalogSystemId)
+
+		fetched, err := suite.dataObjectClient.GetDataObject(ctx, anchorId)
+		suite.Require().NoError(err)
+		suite.Require().NotNil(fetched.AssignedCatalogSystemId)
+		suite.Equal(catalogSystemId, *fetched.AssignedCatalogSystemId)
+
+		cleared, err := suite.dataObjectClient.SetDataObjectCatalogSystem(ctx, anchorId, nil)
+		suite.Require().NoError(err, "Failed to clear catalog system")
+		suite.Nil(cleared.AssignedCatalogSystemId)
+	})
+
+	suite.Run("rejects a data object that is not the catalog anchor", func() {
+		nonAnchorId, err := suite.dataObjectClient.GetDataObjectIdByName(ctx, "RAITO_DBT.DEFAULT", suite.createdDataSource.Id)
+		suite.Require().NoError(err)
+
+		catalogSystemId := uuid.New()
+		_, err = suite.dataObjectClient.SetDataObjectCatalogSystem(ctx, nonAnchorId, &catalogSystemId)
+		suite.Require().Error(err)
+		var invalidInput *types.ErrInvalidInput
+		suite.Require().ErrorAs(err, &invalidInput)
 	})
 }
 
