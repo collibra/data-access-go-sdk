@@ -492,4 +492,14 @@ func TestListRoleAssignmentsOnAccessControlPage(t *testing.T) {
 		var invalid *types.ErrInvalidInput
 		require.ErrorAs(t, err, &invalid)
 	})
+
+	t.Run("invalid input for the access control", func(t *testing.T) {
+		fake := &fakeGraphQLClient{data: `{"accessControl":{"__typename":"InvalidInputError","message":"bad id"}}`}
+
+		_, err := services.NewRoleClient(fake).ListRoleAssignmentsOnAccessControlPage(ctx, "ac-1", types.PageRequest{})
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+		assert.Equal(t, "bad id", invalid.ServerMsg)
+	})
 }

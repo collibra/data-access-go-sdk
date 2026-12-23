@@ -212,6 +212,8 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControlPage(ctx context.Context,
 			return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ap.Message)
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControlNotFoundError:
 			return nil, nil, types.NewErrNotFound(accessControlId, ap.Typename, ap.Message)
+		case *schema.ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError:
+			return nil, nil, types.NewErrInvalidInput(ap.Message)
 		default:
 			return nil, nil, fmt.Errorf("unexpected type '%T'", ap)
 		}

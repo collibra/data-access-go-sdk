@@ -91,6 +91,7 @@ query ListRoleAssignmentsOnAccessControl($apId: ID!, $after: String, $limit: Int
         }
         ... PermissionDeniedError
         ... NotFoundError
+        ... InvalidInputError
     }
 }
 

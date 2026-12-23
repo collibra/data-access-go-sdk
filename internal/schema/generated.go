@@ -33717,10 +33717,14 @@ func __marshalListRoleAssignmentsOnAccessControlAccessControlAccessControlResult
 	case *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError:
 		typename = "InvalidInputError"
 
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
 		result := struct {
 			TypeName string `json:"__typename"`
-			*ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError
-		}{typename, v}
+			*__premarshalListRoleAssignmentsOnAccessControlAccessControlInvalidInputError
+		}{typename, premarshaled}
 		return json.Marshal(result)
 	case *ListRoleAssignmentsOnAccessControlAccessControlNotFoundError:
 		typename = "NotFoundError"
@@ -33759,12 +33763,65 @@ func __marshalListRoleAssignmentsOnAccessControlAccessControlAccessControlResult
 //
 // Error when some of the input parameters in the request are not valid.
 type ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError struct {
-	Typename *string `json:"__typename"`
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
 }
 
 // GetTypename returns ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError.Typename, and is useful for accessing the field via an interface.
 func (v *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError) GetTypename() *string {
 	return v.Typename
+}
+
+// GetMessage returns ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListRoleAssignmentsOnAccessControlAccessControlInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError) __premarshalJSON() (*__premarshalListRoleAssignmentsOnAccessControlAccessControlInvalidInputError, error) {
+	var retval __premarshalListRoleAssignmentsOnAccessControlAccessControlInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
 }
 
 // ListRoleAssignmentsOnAccessControlAccessControlNotFoundError includes the requested fields of the GraphQL type NotFoundError.
@@ -58564,6 +58621,7 @@ query ListRoleAssignmentsOnAccessControl ($apId: ID!, $after: String, $limit: In
 		}
 		... PermissionDeniedError
 		... NotFoundError
+		... InvalidInputError
 	}
 }
 fragment RoleAssignmentConnectionResult on RoleAssignmentConnectionResult {
@@ -58578,6 +58636,9 @@ fragment PermissionDeniedError on PermissionDeniedError {
 fragment NotFoundError on NotFoundError {
 	message
 }
+fragment InvalidInputError on InvalidInputError {
+	message
+}
 fragment RoleAssignmentConnection on RoleAssignmentConnection {
 	pageInfo {
 		... PageInfo
@@ -58588,9 +58649,6 @@ fragment RoleAssignmentConnection on RoleAssignmentConnection {
 			... RoleAssignment
 		}
 	}
-}
-fragment InvalidInputError on InvalidInputError {
-	message
 }
 fragment PageInfo on PageInfo {
 	hasNextPage
