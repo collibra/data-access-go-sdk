@@ -38859,6 +38859,7 @@ type ParameterDefinitionInput struct {
 	IsAdvanced         bool                       `json:"isAdvanced"`
 	PlaceHolder        *string                    `json:"placeHolder,omitempty"`
 	Validations        []*interface{}             `json:"validations,omitempty"`
+	MandatoryWhen      *interface{}               `json:"mandatoryWhen,omitempty"`
 	MinimumDGCVersion  *string                    `json:"minimumDGCVersion,omitempty"`
 	Deprecated         bool                       `json:"deprecated"`
 	DeprecationMessage *string                    `json:"deprecationMessage,omitempty"`
@@ -38899,6 +38900,9 @@ func (v *ParameterDefinitionInput) GetPlaceHolder() *string { return v.PlaceHold
 
 // GetValidations returns ParameterDefinitionInput.Validations, and is useful for accessing the field via an interface.
 func (v *ParameterDefinitionInput) GetValidations() []*interface{} { return v.Validations }
+
+// GetMandatoryWhen returns ParameterDefinitionInput.MandatoryWhen, and is useful for accessing the field via an interface.
+func (v *ParameterDefinitionInput) GetMandatoryWhen() *interface{} { return v.MandatoryWhen }
 
 // GetMinimumDGCVersion returns ParameterDefinitionInput.MinimumDGCVersion, and is useful for accessing the field via an interface.
 func (v *ParameterDefinitionInput) GetMinimumDGCVersion() *string { return v.MinimumDGCVersion }
