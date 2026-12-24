@@ -51014,8 +51014,11 @@ func (v *UserConnectionResultUserConnection) __premarshalJSON() (*__premarshalUs
 // Defines the filter options for listing users.
 type UserFilterInput struct {
 	// Only return the users what have an account in any of the given data sources.
-	DataSources   []string `json:"dataSources,omitempty" doc:"Only return the users what have an account in any of the given data sources."`
-	AccessControl *string  `json:"accessControl,omitempty"`
+	DataSources []string `json:"dataSources,omitempty" doc:"Only return the users what have an account in any of the given data sources."`
+	// Only return the users in this access control. Same matching and permission as accessControls.
+	AccessControl *string `json:"accessControl,omitempty" doc:"Only return the users in this access control. Same matching and permission as accessControls."`
+	// Only return the users in at least one of these access controls: their WHO members, unpacked through groups and the access controls they inherit from. Users who only hold a promise are not included. Requires permission to view the who list of each one.
+	AccessControls []string `json:"accessControls,omitempty" doc:"Only return the users in at least one of these access controls: their WHO members, unpacked through groups and the access controls they inherit from. Users who only hold a promise are not included. Requires permission to view the who list of each one."`
 	// The search string to use (will do a case-insensitive 'contains').
 	Search *string `json:"search,omitempty" doc:"The search string to use (will do a case-insensitive 'contains')."`
 	// Only return users of the given type. System users are excluded unless this is explicitly set to System.
@@ -51035,6 +51038,9 @@ func (v *UserFilterInput) GetDataSources() []string { return v.DataSources }
 
 // GetAccessControl returns UserFilterInput.AccessControl, and is useful for accessing the field via an interface.
 func (v *UserFilterInput) GetAccessControl() *string { return v.AccessControl }
+
+// GetAccessControls returns UserFilterInput.AccessControls, and is useful for accessing the field via an interface.
+func (v *UserFilterInput) GetAccessControls() []string { return v.AccessControls }
 
 // GetSearch returns UserFilterInput.Search, and is useful for accessing the field via an interface.
 func (v *UserFilterInput) GetSearch() *string { return v.Search }
