@@ -158,13 +158,17 @@ func (c *RoleClient) ListRoleAssignmentsOnDataSourcePage(ctx context.Context, da
 				return nil, nil, types.NewErrNotFound(dataSourceId, ds.Typename, ra.Message)
 			case *schema.ListRoleAssignmentsOnDataSourceDataSourceRoleAssignmentsPermissionDeniedError:
 				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnDataSource", ra.Message)
+			case *schema.ListRoleAssignmentsOnDataSourceDataSourceRoleAssignmentsInvalidInputError:
+				return nil, nil, types.NewErrInvalidInput(ra.Message)
 			default:
-				return nil, nil, fmt.Errorf("unexpected type '%T'", ds)
+				return nil, nil, fmt.Errorf("unexpected type '%T'", ra)
 			}
 		case *schema.ListRoleAssignmentsOnDataSourceDataSourcePermissionDeniedError:
 			return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnDataSource", ds.Message)
 		case *schema.ListRoleAssignmentsOnDataSourceDataSourceNotFoundError:
 			return nil, nil, types.NewErrNotFound(dataSourceId, ds.Typename, ds.Message)
+		case *schema.ListRoleAssignmentsOnDataSourceDataSourceInvalidInputError:
+			return nil, nil, types.NewErrInvalidInput(ds.Message)
 		default:
 			return nil, nil, fmt.Errorf("unexpected type '%T'", ds)
 		}
@@ -196,12 +200,24 @@ func (c *RoleClient) ListRoleAssignmentsOnAccessControlPage(ctx context.Context,
 
 		switch ap := output.AccessControl.(type) {
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControl:
-			roleAssignments := (ap.RoleAssignments).(*schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsRoleAssignmentConnection)
-			return &roleAssignments.PageInfo.PageInfo, roleAssignments.Edges, nil
+			switch ra := (ap.RoleAssignments).(type) {
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsRoleAssignmentConnection:
+				return &ra.PageInfo.PageInfo, ra.Edges, nil
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsNotFoundError:
+				return nil, nil, types.NewErrNotFound(accessControlId, ap.Typename, ra.Message)
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsPermissionDeniedError:
+				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ra.Message)
+			case *schema.ListRoleAssignmentsOnAccessControlAccessControlRoleAssignmentsInvalidInputError:
+				return nil, nil, types.NewErrInvalidInput(ra.Message)
+			default:
+				return nil, nil, fmt.Errorf("unexpected type '%T'", ra)
+			}
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControlPermissionDeniedError:
 			return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnAccessControl", ap.Message)
 		case *schema.ListRoleAssignmentsOnAccessControlAccessControlNotFoundError:
 			return nil, nil, types.NewErrNotFound(accessControlId, ap.Typename, ap.Message)
+		case *schema.ListRoleAssignmentsOnAccessControlAccessControlInvalidInputError:
+			return nil, nil, types.NewErrInvalidInput(ap.Message)
 		default:
 			return nil, nil, fmt.Errorf("unexpected type '%T'", ap)
 		}
@@ -239,7 +255,9 @@ func (c *RoleClient) ListRoleAssignmentsOnUserPage(ctx context.Context, userId s
 			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsPermissionDeniedError:
 				return nil, nil, types.NewErrPermissionDenied("listRoleAssignmentsOnUser", ra.Message)
 			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsNotFoundError:
-				return nil, nil, types.NewErrNotFound(userId, ra.Typename, ra.Message)
+				return nil, nil, types.NewErrNotFound(userId, r.Typename, ra.Message)
+			case *schema.ListRoleAssignmentsOnUserUserRoleAssignmentsInvalidInputError:
+				return nil, nil, types.NewErrInvalidInput(ra.Message)
 			default:
 				return nil, nil, fmt.Errorf("unexpected type '%T'", ra)
 			}

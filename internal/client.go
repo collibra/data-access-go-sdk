@@ -20,10 +20,16 @@ type ClientOptions struct {
 	// created and all retry/auth options are ignored.
 	HTTPClient *http.Client
 
+	// RelativeURL lets NewClient take an empty or path-only URL. Requires HTTPClient.
+	RelativeURL bool
+
 	// MaxRetries specifies the maximum number of retries for failed requests.
 	RetryWaitMin time.Duration
 	RetryWaitMax time.Duration
 	RetryMax     int
+
+	// RequestTimeout bounds each HTTP attempt (not the whole retry sequence). Zero disables it.
+	RequestTimeout time.Duration
 
 	Backoff retryablehttp.Backoff
 
@@ -61,6 +67,8 @@ func CreateHttpClient(options *ClientOptions) *http.Client {
 	retryableClient := &retryablehttp.Client{
 		HTTPClient: &http.Client{
 			Transport: authRoundTripper,
+			// retryablehttp calls this client once per attempt, so this is a per-attempt timeout.
+			Timeout: options.RequestTimeout,
 		},
 		Logger:       logger,
 		RetryWaitMin: options.RetryWaitMin,

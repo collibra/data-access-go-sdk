@@ -72,6 +72,14 @@ func WithRetryMax(retries int) ClientOptions {
 	}
 }
 
+// WithRequestTimeout bounds each HTTP attempt, including the body read; default 60s, d <= 0 disables.
+// A timeout before the response headers is retried; one during the body read is not. Ignored with WithHTTPClient.
+func WithRequestTimeout(d time.Duration) ClientOptions {
+	return func(ops *internal.ClientOptions) {
+		ops.RequestTimeout = d
+	}
+}
+
 func WithLinearJitterBackoff() ClientOptions {
 	return func(ops *internal.ClientOptions) {
 		ops.Backoff = retryablehttp.LinearJitterBackoff
@@ -122,30 +130,40 @@ func WithHTTPClient(client *http.Client) ClientOptions {
 	}
 }
 
+// WithRelativeURL lets NewClient take an empty or path-only URL, such as "" or "/".
+// It requires WithHTTPClient, whose transport must set the scheme and host.
+// A cookie Jar on the client won't send or store cookies, as it needs an absolute URL.
+func WithRelativeURL() ClientOptions {
+	return func(ops *internal.ClientOptions) {
+		ops.RelativeURL = true
+	}
+}
+
+func defaultClientOptions() internal.ClientOptions {
+	return internal.ClientOptions{
+		RetryWaitMin:   550 * time.Millisecond,
+		RetryWaitMax:   30 * time.Second,
+		RetryMax:       4,
+		RequestTimeout: internal.DefaultRequestTimeout,
+		Backoff:        retryablehttp.DefaultBackoff,
+	}
+}
+
 // NewClient creates a new CollibraClient with the given credentials.
-// A non-empty, valid absolute HTTP(S) URL must be provided.
+// url must be an absolute HTTP(S) URL, or a path when WithRelativeURL is set.
 func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
-	if url == "" {
-		return nil, errors.New("url must not be empty")
-	}
-
-	parsed, err := neturl.ParseRequestURI(url)
-	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
-		if err == nil {
-			return nil, fmt.Errorf("url '%q' must be an absolute HTTP(S) URL", url)
-		}
-		return nil, fmt.Errorf("url '%q' must be an absolute HTTP(S) URL: %s", url, err.Error())
-	}
-
-	ops := internal.ClientOptions{
-		RetryWaitMin: 550 * time.Millisecond,
-		RetryWaitMax: 30 * time.Second,
-		RetryMax:     4,
-		Backoff:      retryablehttp.DefaultBackoff,
-	}
+	ops := defaultClientOptions()
 
 	for _, op := range options {
 		op(&ops)
+	}
+
+	if ops.RelativeURL && ops.HTTPClient == nil {
+		return nil, errors.New("WithRelativeURL requires WithHTTPClient")
+	}
+
+	if err := validateURL(url, ops.RelativeURL); err != nil {
+		return nil, err
 	}
 
 	apiUrl := url
@@ -181,6 +199,43 @@ func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 		userClient:          newSingletonClient(glcClient, services.NewUserClient),
 		siteClient:          newSingletonClient(glcClient, services.NewSiteService),
 	}, nil
+}
+
+// validateURL accepts an absolute HTTP(S) URL, or an empty or path-only one if allowRelative is set.
+func validateURL(url string, allowRelative bool) error {
+	if url == "" {
+		if allowRelative {
+			return nil
+		}
+
+		return errors.New("url must not be empty")
+	}
+
+	// The API path is appended to the URL, so a query or fragment would swallow it.
+	if strings.ContainsAny(url, "?#") {
+		return fmt.Errorf("url %q must not have a query or fragment", url)
+	}
+
+	want := "an absolute HTTP(S) URL"
+	if allowRelative {
+		want += " or a path starting with a single /"
+	}
+
+	parsed, err := neturl.Parse(url)
+	if err != nil {
+		return fmt.Errorf("url %q must be %s: %w", url, want, err)
+	}
+
+	if parsed.Scheme != "" && parsed.Host != "" {
+		return nil
+	}
+
+	// A leading "//" would turn the appended API path into a host, as in "//dataAccess/query".
+	if allowRelative && strings.HasPrefix(url, "/") && !strings.HasPrefix(url, "//") {
+		return nil
+	}
+
+	return fmt.Errorf("url %q must be %s", url, want)
 }
 
 // AccessControl returns the AccessControlClient

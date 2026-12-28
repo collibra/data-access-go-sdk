@@ -14,6 +14,9 @@ fragment AccessControl on AccessControl {
     description
     policyRule
     external
+    roleAssetLink {
+        assetId
+    }
     whatAbacRules {
         ... WhatAbacRule
     }
@@ -121,6 +124,7 @@ fragment AccessWhatDataObjectItem on AccessWhatDataObjectItem {
     }
     globalPermissions
     permissions
+    expiresAt
 }
 
 fragment AccessWhatAccessControlItem on AccessWhatAccessControlItem {
@@ -169,11 +173,30 @@ fragment AccessWhoItem on AccessWhoItem {
         ... on AccessControl {
             id
             name
+            action
         }
         ... on User {
             ...User
         }
+        ... on DataSource {
+            ...AccessWhoItemDataSource
+        }
+        ... on DataShareRecipient {
+            ...DataShareRecipient
+        }
     }
+}
+
+# Not the DataSource fragment: its `type` field cannot share a name with User.type in the AccessWhoItem union
+# (they have different types), so `type` is aliased here.
+fragment AccessWhoItemDataSource on DataSource {
+    id
+    name
+    dataSourceType: type
+}
+
+fragment DataShareRecipient on DataShareRecipient {
+    id
 }
 
 fragment AccessWhoItemConnection on AccessWhoItemConnection {
@@ -293,6 +316,21 @@ query GetAccessControlWhoList($id: ID!, $after: String, $limit: Int, $filter: Ac
     accessControl(id: $id) {
         ... on AccessControl {
             whoList(after: $after, limit: $limit, filter: $filter, order: $order) {
+                __typename
+                ...AccessWhoItemConnection
+                ... PermissionDeniedError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+# Reads the `who` field, which can unpack, instead of the deprecated `whoList`.
+query GetAccessControlWho($id: ID!, $after: String, $limit: Int, $unpack: Boolean, $filter: AccessControlWhoListFilter, $order: [AccessControlWhoOrderByInput!]) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            who(after: $after, limit: $limit, unpack: $unpack, filter: $filter, order: $order) {
                 __typename
                 ...AccessWhoItemConnection
                 ... PermissionDeniedError
@@ -456,5 +494,56 @@ fragment FilterCriteriaLevel1 on DataComparisonExpression {
         operand {
             ... FilterCriteriaLevel2
         }
+    }
+}
+
+query GetAccessControlWhoCount($id: ID!, $unpack: Boolean, $filter: AccessControlWhoListFilter) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWho(unpack: $unpack, filter: $filter) {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatDataObjectCount($id: ID!) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfDataObjects {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+query GetAccessControlWhatAccessControlCount($id: ID!, $filter: AccessControlWhatAccessControlFilterInput) {
+    accessControl(id: $id) {
+        ... on AccessControl {
+            numberOfWhatAccessControls(filter: $filter) {
+                ...Count
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+    }
+}
+
+fragment Count on Count {
+    total
+}
+
+fragment ApplicationPermission on ApplicationPermission {
+    scope
+    action
+}
+
+query GetCurrentPermissions($filter: PermissionFilter) {
+    currentPermissions(filter: $filter) {
+        ...ApplicationPermission
     }
 }

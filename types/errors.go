@@ -9,6 +9,9 @@ var ErrUnknownType = errors.New("unknown type")
 
 var ErrMissingPageCursor = errors.New("server reported a next page but returned no cursor to continue from")
 
+// ErrNoAccessCount is returned by DataObjectClient.GetDataObjectAccessCount when the backend sends no count.
+var ErrNoAccessCount = errors.New("no access count returned")
+
 type ErrNotFound struct {
 	Type      *string
 	Id        string

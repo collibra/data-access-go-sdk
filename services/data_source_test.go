@@ -117,7 +117,6 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 		canRequestAccess := true
 		canRequestAccessToTypes := []string{"table", "schema"}
 		sampleCronExpression := "0 0 * * *"
-		catalogSystemId := uuid.New()
 		input := &schema.DataSourceInput{
 			Name:                    &dataSourceName,
 			Description:             &dataSourceDescription,
@@ -132,7 +131,6 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 				AccessFromTargetSync: &sampleCronExpression,
 				UsageSync:            &sampleCronExpression,
 			},
-			CatalogSystemId: &catalogSystemId,
 		}
 
 		createdDataSource = createDataSource(&suite.Suite, dataSourceClient, input)
@@ -250,7 +248,6 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 		canRequestAccess := false
 		canRequestAccessToTypes := []string{"schema"}
 		sampleCronExpression := "0 0 * * *"
-		catalogSystemId := uuid.New()
 		input := &schema.DataSourceInput{
 			Name:                    &dataSourceName,
 			Description:             &dataSourceDescription,
@@ -265,7 +262,6 @@ func (suite *DataSourceServiceTestSuite) TestDataSources() {
 				AccessFromTargetSync: &sampleCronExpression,
 				UsageSync:            &sampleCronExpression,
 			},
-			CatalogSystemId: &catalogSystemId,
 		}
 
 		updatedDataSource, err := suite.dataSourceClient.UpdateDataSource(ctx, createdDataSource.Id, *input)

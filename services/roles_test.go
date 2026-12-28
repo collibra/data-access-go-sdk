@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
 	sdk "github.com/collibra/data-access-go-sdk"
@@ -450,5 +452,158 @@ func (suite *RoleServiceTestSuite) TestListRoleAssignmentsOnUser() {
 				suite.Require().Equal(suite.roleId, ra.Role.Id, "Assignment has unexpected role ID")
 			}
 		}
+	})
+}
+
+func TestListRoleAssignmentsOnAccessControlPage(t *testing.T) {
+	ctx := t.Context()
+
+	listWith := func(roleAssignments string) (types.Page[types.RoleAssignment], error) {
+		fake := &fakeGraphQLClient{data: `{"accessControl":{"__typename":"AccessControl","roleAssignments":` + roleAssignments + `}}`}
+
+		return services.NewRoleClient(fake).ListRoleAssignmentsOnAccessControlPage(ctx, "ac-1", types.PageRequest{})
+	}
+
+	t.Run("returns the assignments", func(t *testing.T) {
+		page, err := listWith(`{"__typename":"RoleAssignmentConnection","pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{
+			"__typename":"RoleAssignment","id":"ra-1","role":{"id":"OwnerRole"},
+			"on":{"__typename":"AccessControl","id":"ac-1"},"to":{"__typename":"User","id":"user-1"}}}]}`)
+
+		require.NoError(t, err)
+		require.Len(t, page.Items, 1)
+		assert.Equal(t, "ra-1", page.Items[0].Id)
+	})
+
+	t.Run("permission denied on the role assignments", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"PermissionDeniedError","message":"not allowed"}`)
+
+		assertPermissionDenied(t, err)
+	})
+
+	t.Run("role assignments not found", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"NotFoundError","message":"no such access control"}`)
+
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "AccessControl", *notFound.Type)
+		assert.Equal(t, "ac-1", notFound.Id)
+	})
+
+	t.Run("invalid input for the role assignments", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"InvalidInputError","message":"bad filter"}`)
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+	})
+
+	t.Run("invalid input for the access control", func(t *testing.T) {
+		fake := &fakeGraphQLClient{data: `{"accessControl":{"__typename":"InvalidInputError","message":"bad id"}}`}
+
+		_, err := services.NewRoleClient(fake).ListRoleAssignmentsOnAccessControlPage(ctx, "ac-1", types.PageRequest{})
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+		assert.Equal(t, "bad id", invalid.ServerMsg)
+	})
+}
+
+func TestListRoleAssignmentsOnDataSourcePage(t *testing.T) {
+	ctx := t.Context()
+
+	listWith := func(dataSource string) (types.Page[types.RoleAssignment], error) {
+		fake := &fakeGraphQLClient{data: `{"dataSource":` + dataSource + `}`}
+
+		return services.NewRoleClient(fake).ListRoleAssignmentsOnDataSourcePage(ctx, "ds-1", types.PageRequest{})
+	}
+
+	withRoleAssignments := func(roleAssignments string) string {
+		return `{"__typename":"DataSource","roleAssignments":` + roleAssignments + `}`
+	}
+
+	t.Run("returns the assignments", func(t *testing.T) {
+		page, err := listWith(withRoleAssignments(`{"__typename":"RoleAssignmentConnection","pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{
+			"__typename":"RoleAssignment","id":"ra-1","role":{"id":"OwnerRole"},
+			"on":{"__typename":"DataSource","id":"ds-1"},"to":{"__typename":"User","id":"user-1"}}}]}`))
+
+		require.NoError(t, err)
+		require.Len(t, page.Items, 1)
+		assert.Equal(t, "ra-1", page.Items[0].Id)
+	})
+
+	t.Run("permission denied on the role assignments", func(t *testing.T) {
+		_, err := listWith(withRoleAssignments(`{"__typename":"PermissionDeniedError","message":"not allowed"}`))
+
+		assertPermissionDenied(t, err)
+	})
+
+	t.Run("role assignments not found", func(t *testing.T) {
+		_, err := listWith(withRoleAssignments(`{"__typename":"NotFoundError","message":"no such data source"}`))
+
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "DataSource", *notFound.Type)
+		assert.Equal(t, "ds-1", notFound.Id)
+	})
+
+	t.Run("invalid input for the role assignments", func(t *testing.T) {
+		_, err := listWith(withRoleAssignments(`{"__typename":"InvalidInputError","message":"bad filter"}`))
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+		assert.Equal(t, "bad filter", invalid.ServerMsg)
+	})
+
+	t.Run("invalid input for the data source", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"InvalidInputError","message":"bad id"}`)
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+		assert.Equal(t, "bad id", invalid.ServerMsg)
+	})
+}
+
+func TestListRoleAssignmentsOnUserPage(t *testing.T) {
+	ctx := t.Context()
+
+	listWith := func(roleAssignments string) (types.Page[types.RoleAssignment], error) {
+		fake := &fakeGraphQLClient{data: `{"user":{"__typename":"User","roleAssignments":` + roleAssignments + `}}`}
+
+		return services.NewRoleClient(fake).ListRoleAssignmentsOnUserPage(ctx, "user-1", types.PageRequest{})
+	}
+
+	t.Run("returns the assignments", func(t *testing.T) {
+		page, err := listWith(`{"__typename":"RoleAssignmentConnection","pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{
+			"__typename":"RoleAssignment","id":"ra-1","role":{"id":"OwnerRole"},
+			"on":{"__typename":"DataSource","id":"ds-1"},"to":{"__typename":"User","id":"user-1"}}}]}`)
+
+		require.NoError(t, err)
+		require.Len(t, page.Items, 1)
+		assert.Equal(t, "ra-1", page.Items[0].Id)
+	})
+
+	t.Run("permission denied on the role assignments", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"PermissionDeniedError","message":"not allowed"}`)
+
+		assertPermissionDenied(t, err)
+	})
+
+	t.Run("role assignments not found", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"NotFoundError","message":"no such user"}`)
+
+		var notFound *types.ErrNotFound
+		require.ErrorAs(t, err, &notFound)
+		require.NotNil(t, notFound.Type)
+		assert.Equal(t, "User", *notFound.Type)
+		assert.Equal(t, "user-1", notFound.Id)
+	})
+
+	t.Run("invalid input for the role assignments", func(t *testing.T) {
+		_, err := listWith(`{"__typename":"InvalidInputError","message":"bad filter"}`)
+
+		var invalid *types.ErrInvalidInput
+		require.ErrorAs(t, err, &invalid)
+		assert.Equal(t, "bad filter", invalid.ServerMsg)
 	})
 }
