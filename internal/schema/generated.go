@@ -2640,6 +2640,44 @@ func (v *AccessRequest) GetAnyExpirationAllowed() bool { return v.AnyExpirationA
 // GetWorkflowInstanceId returns AccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
 func (v *AccessRequest) GetWorkflowInstanceId() *string { return v.WorkflowInstanceId }
 
+// AccessRequestAccessControl includes the GraphQL fields of AccessControl requested by the fragment AccessRequestAccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type AccessRequestAccessControl struct {
+	// Unique identifier of the access control.
+	Id string `json:"id"`
+	// Name of the access control.
+	Name string `json:"name"`
+	// Action of the access control to determine if it is a grant, mask, filter or group.
+	Action AccessControlAction `json:"action"`
+	// State of the access control.
+	State AccessControlState `json:"state"`
+}
+
+// GetId returns AccessRequestAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestAccessControl) GetId() string { return v.Id }
+
+// GetName returns AccessRequestAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestAccessControl) GetName() string { return v.Name }
+
+// GetAction returns AccessRequestAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *AccessRequestAccessControl) GetAction() AccessControlAction { return v.Action }
+
+// GetState returns AccessRequestAccessControl.State, and is useful for accessing the field via an interface.
+func (v *AccessRequestAccessControl) GetState() AccessControlState { return v.State }
+
+// Filter options for the access-control beneficiary list of an access request.
+type AccessRequestAccessControlListFilterInput struct {
+	// Only return beneficiaries whose access control has one of these actions (e.g. pass `Group` to get only groups). When omitted, all access-control beneficiaries including groups are returned.
+	Actions []AccessControlAction `json:"actions,omitempty" doc:"Only return beneficiaries whose access control has one of these actions (e.g. pass 'Group' to get only groups). When omitted, all access-control beneficiaries including groups are returned."`
+}
+
+// GetActions returns AccessRequestAccessControlListFilterInput.Actions, and is useful for accessing the field via an interface.
+func (v *AccessRequestAccessControlListFilterInput) GetActions() []AccessControlAction {
+	return v.Actions
+}
+
 // Input type for a WHAT item for an access request, in case it is a access control.
 type AccessRequestAccessControlWhatInput struct {
 	// The ID of the access control.
@@ -2670,6 +2708,517 @@ func (v *AccessRequestDataObjectWhatInput) GetGlobalPermissions() []string {
 	return v.GlobalPermissions
 }
 
+// AccessRequestDetails includes the GraphQL fields of AccessRequest requested by the fragment AccessRequestDetails.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type AccessRequestDetails struct {
+	AccessRequest `json:"-"`
+	// The user that created the access request.
+	CreatedBy *AccessRequestDetailsCreatedByUser `json:"createdBy"`
+	// The list of assignees for implementing the access request.
+	ImplementationAssignees []*AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity `json:"-"`
+}
+
+// GetCreatedBy returns AccessRequestDetails.CreatedBy, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetCreatedBy() *AccessRequestDetailsCreatedByUser { return v.CreatedBy }
+
+// GetImplementationAssignees returns AccessRequestDetails.ImplementationAssignees, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetImplementationAssignees() []*AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity {
+	return v.ImplementationAssignees
+}
+
+// GetId returns AccessRequestDetails.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetId() string { return v.AccessRequest.Id }
+
+// GetCreatedAt returns AccessRequestDetails.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetCreatedAt() time.Time { return v.AccessRequest.CreatedAt }
+
+// GetModifiedAt returns AccessRequestDetails.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetModifiedAt() time.Time { return v.AccessRequest.ModifiedAt }
+
+// GetClosedAt returns AccessRequestDetails.ClosedAt, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetClosedAt() *time.Time { return v.AccessRequest.ClosedAt }
+
+// GetName returns AccessRequestDetails.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetName() *string { return v.AccessRequest.Name }
+
+// GetDescription returns AccessRequestDetails.Description, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetDescription() string { return v.AccessRequest.Description }
+
+// GetStatus returns AccessRequestDetails.Status, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetStatus() AccessRequestStatus { return v.AccessRequest.Status }
+
+// GetOutcome returns AccessRequestDetails.Outcome, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetOutcome() AccessRequestOutcome { return v.AccessRequest.Outcome }
+
+// GetProcessingSteps returns AccessRequestDetails.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns AccessRequestDetails.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns AccessRequestDetails.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetAnyExpirationAllowed() bool {
+	return v.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns AccessRequestDetails.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetails) GetWorkflowInstanceId() *string {
+	return v.AccessRequest.WorkflowInstanceId
+}
+
+func (v *AccessRequestDetails) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestDetails
+		ImplementationAssignees []json.RawMessage `json:"implementationAssignees"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestDetails = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequest)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.ImplementationAssignees
+		src := firstPass.ImplementationAssignees
+		*dst = make(
+			[]*AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			if len(src) != 0 && string(src) != "null" {
+				*dst = new(AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity)
+				err = __unmarshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(
+					src, *dst)
+				if err != nil {
+					return fmt.Errorf(
+						"unable to unmarshal AccessRequestDetails.ImplementationAssignees: %w", err)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalAccessRequestDetails struct {
+	CreatedBy *AccessRequestDetailsCreatedByUser `json:"createdBy"`
+
+	ImplementationAssignees []json.RawMessage `json:"implementationAssignees"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *AccessRequestDetails) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestDetails) __premarshalJSON() (*__premarshalAccessRequestDetails, error) {
+	var retval __premarshalAccessRequestDetails
+
+	retval.CreatedBy = v.CreatedBy
+	{
+
+		dst := &retval.ImplementationAssignees
+		src := v.ImplementationAssignees
+		*dst = make(
+			[]json.RawMessage,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			if src != nil {
+				var err error
+				*dst, err = __marshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(
+					src)
+				if err != nil {
+					return nil, fmt.Errorf(
+						"unable to marshal AccessRequestDetails.ImplementationAssignees: %w", err)
+				}
+			}
+		}
+	}
+	retval.Id = v.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequest.Name
+	retval.Description = v.AccessRequest.Description
+	retval.Status = v.AccessRequest.Status
+	retval.Outcome = v.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// AccessRequestDetailsCreatedByUser includes the requested fields of the GraphQL type User.
+// The GraphQL type's documentation follows.
+//
+// Represents a user in Collibra Data Access. It can be a human user or a machine user (service account) which groups accounts in different data sources.
+type AccessRequestDetailsCreatedByUser struct {
+	User `json:"-"`
+}
+
+// GetId returns AccessRequestDetailsCreatedByUser.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsCreatedByUser) GetId() string { return v.User.Id }
+
+// GetName returns AccessRequestDetailsCreatedByUser.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsCreatedByUser) GetName() string { return v.User.Name }
+
+// GetEmail returns AccessRequestDetailsCreatedByUser.Email, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsCreatedByUser) GetEmail() *string { return v.User.Email }
+
+// GetType returns AccessRequestDetailsCreatedByUser.Type, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsCreatedByUser) GetType() UserType { return v.User.Type }
+
+func (v *AccessRequestDetailsCreatedByUser) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestDetailsCreatedByUser
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestDetailsCreatedByUser = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.User)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestDetailsCreatedByUser struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Email *string `json:"email"`
+
+	Type UserType `json:"type"`
+}
+
+func (v *AccessRequestDetailsCreatedByUser) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestDetailsCreatedByUser) __premarshalJSON() (*__premarshalAccessRequestDetailsCreatedByUser, error) {
+	var retval __premarshalAccessRequestDetailsCreatedByUser
+
+	retval.Id = v.User.Id
+	retval.Name = v.User.Name
+	retval.Email = v.User.Email
+	retval.Type = v.User.Type
+	return &retval, nil
+}
+
+// AccessRequestDetailsImplementationAssigneesAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type AccessRequestDetailsImplementationAssigneesAccessControl struct {
+	Typename                   *string `json:"__typename"`
+	AccessRequestAccessControl `json:"-"`
+}
+
+// GetTypename returns AccessRequestDetailsImplementationAssigneesAccessControl.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetTypename() *string {
+	return v.Typename
+}
+
+// GetId returns AccessRequestDetailsImplementationAssigneesAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetId() string {
+	return v.AccessRequestAccessControl.Id
+}
+
+// GetName returns AccessRequestDetailsImplementationAssigneesAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetName() string {
+	return v.AccessRequestAccessControl.Name
+}
+
+// GetAction returns AccessRequestDetailsImplementationAssigneesAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetAction() AccessControlAction {
+	return v.AccessRequestAccessControl.Action
+}
+
+// GetState returns AccessRequestDetailsImplementationAssigneesAccessControl.State, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetState() AccessControlState {
+	return v.AccessRequestAccessControl.State
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestDetailsImplementationAssigneesAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestDetailsImplementationAssigneesAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestAccessControl)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestDetailsImplementationAssigneesAccessControl struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Action AccessControlAction `json:"action"`
+
+	State AccessControlState `json:"state"`
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) __premarshalJSON() (*__premarshalAccessRequestDetailsImplementationAssigneesAccessControl, error) {
+	var retval __premarshalAccessRequestDetailsImplementationAssigneesAccessControl
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessRequestAccessControl.Id
+	retval.Name = v.AccessRequestAccessControl.Name
+	retval.Action = v.AccessRequestAccessControl.Action
+	retval.State = v.AccessRequestAccessControl.State
+	return &retval, nil
+}
+
+// AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity includes the requested fields of the GraphQL interface AccessRequestAssigneeIdentity.
+//
+// AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity is implemented by the following types:
+// AccessRequestDetailsImplementationAssigneesAccessControl
+// AccessRequestDetailsImplementationAssigneesUser
+type AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity interface {
+	implementsGraphQLInterfaceAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) implementsGraphQLInterfaceAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity() {
+}
+func (v *AccessRequestDetailsImplementationAssigneesUser) implementsGraphQLInterfaceAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity() {
+}
+
+func __unmarshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(b []byte, v *AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControl":
+		*v = new(AccessRequestDetailsImplementationAssigneesAccessControl)
+		return json.Unmarshal(b, *v)
+	case "User":
+		*v = new(AccessRequestDetailsImplementationAssigneesUser)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestAssigneeIdentity.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(v *AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *AccessRequestDetailsImplementationAssigneesAccessControl:
+		typename = "AccessControl"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAccessRequestDetailsImplementationAssigneesAccessControl
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *AccessRequestDetailsImplementationAssigneesUser:
+		typename = "User"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAccessRequestDetailsImplementationAssigneesUser
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity: "%T"`, v)
+	}
+}
+
+// AccessRequestDetailsImplementationAssigneesUser includes the requested fields of the GraphQL type User.
+// The GraphQL type's documentation follows.
+//
+// Represents a user in Collibra Data Access. It can be a human user or a machine user (service account) which groups accounts in different data sources.
+type AccessRequestDetailsImplementationAssigneesUser struct {
+	Typename *string `json:"__typename"`
+	User     `json:"-"`
+}
+
+// GetTypename returns AccessRequestDetailsImplementationAssigneesUser.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesUser) GetTypename() *string { return v.Typename }
+
+// GetId returns AccessRequestDetailsImplementationAssigneesUser.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesUser) GetId() string { return v.User.Id }
+
+// GetName returns AccessRequestDetailsImplementationAssigneesUser.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesUser) GetName() string { return v.User.Name }
+
+// GetEmail returns AccessRequestDetailsImplementationAssigneesUser.Email, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesUser) GetEmail() *string { return v.User.Email }
+
+// GetType returns AccessRequestDetailsImplementationAssigneesUser.Type, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesUser) GetType() UserType { return v.User.Type }
+
+func (v *AccessRequestDetailsImplementationAssigneesUser) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestDetailsImplementationAssigneesUser
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestDetailsImplementationAssigneesUser = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.User)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestDetailsImplementationAssigneesUser struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Email *string `json:"email"`
+
+	Type UserType `json:"type"`
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesUser) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestDetailsImplementationAssigneesUser) __premarshalJSON() (*__premarshalAccessRequestDetailsImplementationAssigneesUser, error) {
+	var retval __premarshalAccessRequestDetailsImplementationAssigneesUser
+
+	retval.Typename = v.Typename
+	retval.Id = v.User.Id
+	retval.Name = v.User.Name
+	retval.Email = v.User.Email
+	retval.Type = v.User.Type
+	return &retval, nil
+}
+
 // Wraps a Mask or FilterRule AccessControl to be applied as an exception to the parent role in an AR with variations.
 type AccessRequestExceptionInput struct {
 	// The Mask or FilterRule AccessControl to apply as an exception to the parent role.
@@ -2678,6 +3227,57 @@ type AccessRequestExceptionInput struct {
 
 // GetAccessControl returns AccessRequestExceptionInput.AccessControl, and is useful for accessing the field via an interface.
 func (v *AccessRequestExceptionInput) GetAccessControl() string { return v.AccessControl }
+
+// Defines the filter options for listing access requests.
+type AccessRequestFilterInput struct {
+	// The search string to use (will do a case-insensitive 'contains')
+	Search *string `json:"search,omitempty" doc:"The search string to use (will do a case-insensitive 'contains')"`
+	// The data source that is involved in the access request.
+	Datasource *string `json:"datasource,omitempty" doc:"The data source that is involved in the access request."`
+	// Filter on the user that created the access request.
+	CreatedBy *string `json:"createdBy,omitempty" doc:"Filter on the user that created the access request."`
+	// Filter on the states of access request.
+	States []AccessRequestStatus `json:"states,omitempty" doc:"Filter on the states of access request."`
+	// Filter on the outcomes of the access request.
+	Outcomes []AccessRequestOutcome `json:"outcomes,omitempty" doc:"Filter on the outcomes of the access request."`
+	// Filter on the beneficiaries for the access request.
+	Who []string `json:"who,omitempty" doc:"Filter on the beneficiaries for the access request."`
+	// Filter on the assignees for the access request.
+	Assignees []string `json:"assignees,omitempty" doc:"Filter on the assignees for the access request."`
+	// Filter on the workflow instance that owns the access request.
+	WorkflowInstanceId *string `json:"workflowInstanceId,omitempty" doc:"Filter on the workflow instance that owns the access request."`
+	// Only return access requests that request access to this access control (it is one of their WHAT items).
+	RequestedAccessControl *string `json:"requestedAccessControl,omitempty" doc:"Only return access requests that request access to this access control (it is one of their WHAT items)."`
+}
+
+// GetSearch returns AccessRequestFilterInput.Search, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetSearch() *string { return v.Search }
+
+// GetDatasource returns AccessRequestFilterInput.Datasource, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetDatasource() *string { return v.Datasource }
+
+// GetCreatedBy returns AccessRequestFilterInput.CreatedBy, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetCreatedBy() *string { return v.CreatedBy }
+
+// GetStates returns AccessRequestFilterInput.States, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetStates() []AccessRequestStatus { return v.States }
+
+// GetOutcomes returns AccessRequestFilterInput.Outcomes, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetOutcomes() []AccessRequestOutcome { return v.Outcomes }
+
+// GetWho returns AccessRequestFilterInput.Who, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetWho() []string { return v.Who }
+
+// GetAssignees returns AccessRequestFilterInput.Assignees, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetAssignees() []string { return v.Assignees }
+
+// GetWorkflowInstanceId returns AccessRequestFilterInput.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetWorkflowInstanceId() *string { return v.WorkflowInstanceId }
+
+// GetRequestedAccessControl returns AccessRequestFilterInput.RequestedAccessControl, and is useful for accessing the field via an interface.
+func (v *AccessRequestFilterInput) GetRequestedAccessControl() *string {
+	return v.RequestedAccessControl
+}
 
 // Input type for creating and updating access requests.
 type AccessRequestInput struct {
@@ -2732,6 +3332,18 @@ func (v *AccessRequestInput) GetCatalogAsset() *CatalogAssetInput { return v.Cat
 
 // GetExceptions returns AccessRequestInput.Exceptions, and is useful for accessing the field via an interface.
 func (v *AccessRequestInput) GetExceptions() []AccessRequestExceptionInput { return v.Exceptions }
+
+// Defines the sorting configuration for access request lists.
+type AccessRequestOrderByInput struct {
+	Name      *Sort `json:"name,omitempty"`
+	CreatedAt *Sort `json:"createdAt,omitempty"`
+}
+
+// GetName returns AccessRequestOrderByInput.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestOrderByInput) GetName() *Sort { return v.Name }
+
+// GetCreatedAt returns AccessRequestOrderByInput.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AccessRequestOrderByInput) GetCreatedAt() *Sort { return v.CreatedAt }
 
 // The possible outcomes for an access request
 type AccessRequestOutcome string
@@ -2804,6 +3416,497 @@ func (v *AccessRequestWhatInput) GetDataObject() *AccessRequestDataObjectWhatInp
 func (v *AccessRequestWhatInput) GetAccessControl() *AccessRequestAccessControlWhatInput {
 	return v.AccessControl
 }
+
+// AccessRequestWhatItem includes the GraphQL fields of AccessRequestWhatItem requested by the fragment AccessRequestWhatItem.
+// The GraphQL type's documentation follows.
+//
+// Represents a WHAT item in the access request.
+type AccessRequestWhatItem struct {
+	// The current output (implementation state) of this WHAT item.
+	Outcome *AccessRequestOutcome `json:"outcome" doc:"The current output (implementation state) of this WHAT item."`
+	// The data object of the WHAT item.
+	DataObject *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem `json:"dataObject" doc:"The data object of the WHAT item."`
+	// The access control of the WHAT item.
+	AccessControl *AccessRequestWhatItemAccessControlAccessControlResult `json:"-" doc:"The access control of the WHAT item."`
+}
+
+// GetOutcome returns AccessRequestWhatItem.Outcome, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItem) GetOutcome() *AccessRequestOutcome { return v.Outcome }
+
+// GetDataObject returns AccessRequestWhatItem.DataObject, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItem) GetDataObject() *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem {
+	return v.DataObject
+}
+
+// GetAccessControl returns AccessRequestWhatItem.AccessControl, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItem) GetAccessControl() *AccessRequestWhatItemAccessControlAccessControlResult {
+	return v.AccessControl
+}
+
+func (v *AccessRequestWhatItem) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItem
+		AccessControl json.RawMessage `json:"accessControl"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItem = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessControl
+		src := firstPass.AccessControl
+		if len(src) != 0 && string(src) != "null" {
+			*dst = new(AccessRequestWhatItemAccessControlAccessControlResult)
+			err = __unmarshalAccessRequestWhatItemAccessControlAccessControlResult(
+				src, *dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal AccessRequestWhatItem.AccessControl: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItem struct {
+	Outcome *AccessRequestOutcome `json:"outcome"`
+
+	DataObject *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem `json:"dataObject"`
+
+	AccessControl json.RawMessage `json:"accessControl"`
+}
+
+func (v *AccessRequestWhatItem) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItem) __premarshalJSON() (*__premarshalAccessRequestWhatItem, error) {
+	var retval __premarshalAccessRequestWhatItem
+
+	retval.Outcome = v.Outcome
+	retval.DataObject = v.DataObject
+	{
+
+		dst := &retval.AccessControl
+		src := v.AccessControl
+		if src != nil {
+			var err error
+			*dst, err = __marshalAccessRequestWhatItemAccessControlAccessControlResult(
+				src)
+			if err != nil {
+				return nil, fmt.Errorf(
+					"unable to marshal AccessRequestWhatItem.AccessControl: %w", err)
+			}
+		}
+	}
+	return &retval, nil
+}
+
+// AccessRequestWhatItemAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type AccessRequestWhatItemAccessControl struct {
+	Typename                   *string `json:"__typename"`
+	AccessRequestAccessControl `json:"-"`
+}
+
+// GetTypename returns AccessRequestWhatItemAccessControl.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetTypename() *string { return v.Typename }
+
+// GetId returns AccessRequestWhatItemAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetId() string { return v.AccessRequestAccessControl.Id }
+
+// GetName returns AccessRequestWhatItemAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetName() string {
+	return v.AccessRequestAccessControl.Name
+}
+
+// GetAction returns AccessRequestWhatItemAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetAction() AccessControlAction {
+	return v.AccessRequestAccessControl.Action
+}
+
+// GetState returns AccessRequestWhatItemAccessControl.State, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetState() AccessControlState {
+	return v.AccessRequestAccessControl.State
+}
+
+func (v *AccessRequestWhatItemAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItemAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItemAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestAccessControl)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItemAccessControl struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Action AccessControlAction `json:"action"`
+
+	State AccessControlState `json:"state"`
+}
+
+func (v *AccessRequestWhatItemAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItemAccessControl) __premarshalJSON() (*__premarshalAccessRequestWhatItemAccessControl, error) {
+	var retval __premarshalAccessRequestWhatItemAccessControl
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessRequestAccessControl.Id
+	retval.Name = v.AccessRequestAccessControl.Name
+	retval.Action = v.AccessRequestAccessControl.Action
+	retval.State = v.AccessRequestAccessControl.State
+	return &retval, nil
+}
+
+// AccessRequestWhatItemAccessControlAccessControlResult includes the requested fields of the GraphQL interface AccessControlResult.
+//
+// AccessRequestWhatItemAccessControlAccessControlResult is implemented by the following types:
+// AccessRequestWhatItemAccessControl
+// AccessRequestWhatItemAccessControlInvalidInputError
+// AccessRequestWhatItemAccessControlNotFoundError
+// AccessRequestWhatItemAccessControlPermissionDeniedError
+type AccessRequestWhatItemAccessControlAccessControlResult interface {
+	implementsGraphQLInterfaceAccessRequestWhatItemAccessControlAccessControlResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *AccessRequestWhatItemAccessControl) implementsGraphQLInterfaceAccessRequestWhatItemAccessControlAccessControlResult() {
+}
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) implementsGraphQLInterfaceAccessRequestWhatItemAccessControlAccessControlResult() {
+}
+func (v *AccessRequestWhatItemAccessControlNotFoundError) implementsGraphQLInterfaceAccessRequestWhatItemAccessControlAccessControlResult() {
+}
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) implementsGraphQLInterfaceAccessRequestWhatItemAccessControlAccessControlResult() {
+}
+
+func __unmarshalAccessRequestWhatItemAccessControlAccessControlResult(b []byte, v *AccessRequestWhatItemAccessControlAccessControlResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControl":
+		*v = new(AccessRequestWhatItemAccessControl)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(AccessRequestWhatItemAccessControlInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(AccessRequestWhatItemAccessControlNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(AccessRequestWhatItemAccessControlPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessControlResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for AccessRequestWhatItemAccessControlAccessControlResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalAccessRequestWhatItemAccessControlAccessControlResult(v *AccessRequestWhatItemAccessControlAccessControlResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *AccessRequestWhatItemAccessControl:
+		typename = "AccessControl"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAccessRequestWhatItemAccessControl
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *AccessRequestWhatItemAccessControlInvalidInputError:
+		typename = "InvalidInputError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*AccessRequestWhatItemAccessControlInvalidInputError
+		}{typename, v}
+		return json.Marshal(result)
+	case *AccessRequestWhatItemAccessControlNotFoundError:
+		typename = "NotFoundError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*AccessRequestWhatItemAccessControlNotFoundError
+		}{typename, v}
+		return json.Marshal(result)
+	case *AccessRequestWhatItemAccessControlPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*AccessRequestWhatItemAccessControlPermissionDeniedError
+		}{typename, v}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for AccessRequestWhatItemAccessControlAccessControlResult: "%T"`, v)
+	}
+}
+
+// AccessRequestWhatItemAccessControlInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type AccessRequestWhatItemAccessControlInvalidInputError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns AccessRequestWhatItemAccessControlInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// AccessRequestWhatItemAccessControlNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type AccessRequestWhatItemAccessControlNotFoundError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns AccessRequestWhatItemAccessControlNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlNotFoundError) GetTypename() *string { return v.Typename }
+
+// AccessRequestWhatItemAccessControlPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type AccessRequestWhatItemAccessControlPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns AccessRequestWhatItemAccessControlPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem includes the requested fields of the GraphQL type AccessRequestDataObjectWhatItem.
+// The GraphQL type's documentation follows.
+//
+// Represents a WHAT item of the access request in case it is a data object.
+type AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem struct {
+	// The permissions that are requested on this data object.
+	Permissions []string `json:"permissions"`
+	// The global permissions that are requested on this data object.
+	GlobalPermissions []string `json:"globalPermissions"`
+	// The data object that is requested access to.
+	DataObject AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject `json:"dataObject"`
+}
+
+// GetPermissions returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem.Permissions, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem) GetPermissions() []string {
+	return v.Permissions
+}
+
+// GetGlobalPermissions returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem.GlobalPermissions, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem) GetGlobalPermissions() []string {
+	return v.GlobalPermissions
+}
+
+// GetDataObject returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem.DataObject, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem) GetDataObject() AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject {
+	return v.DataObject
+}
+
+// AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject includes the requested fields of the GraphQL type DataObject.
+// The GraphQL type's documentation follows.
+//
+// Represents a data object in Collibra Data Access. These represents all the data entities in a data source (e.g. database, schema, table, column, folder, file, ...).
+type AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject struct {
+	DataObject `json:"-"`
+}
+
+// GetId returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.Id, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetId() string {
+	return v.DataObject.Id
+}
+
+// GetName returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.Name, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetName() string {
+	return v.DataObject.Name
+}
+
+// GetFullName returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.FullName, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetFullName() string {
+	return v.DataObject.FullName
+}
+
+// GetType returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.Type, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetType() string {
+	return v.DataObject.Type
+}
+
+// GetDataType returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.DataType, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetDataType() *string {
+	return v.DataObject.DataType
+}
+
+// GetDeleted returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.Deleted, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetDeleted() bool {
+	return v.DataObject.Deleted
+}
+
+// GetDescription returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.Description, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetDescription() string {
+	return v.DataObject.Description
+}
+
+// GetAssignedCatalogSystemId returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
+// GetDataSource returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.DataSource, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetDataSource() *DataObjectDataSource {
+	return v.DataObject.DataSource
+}
+
+// GetApplicablePermissions returns AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject.ApplicablePermissions, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) GetApplicablePermissions() []DataObjectApplicablePermissionsPermission {
+	return v.DataObject.ApplicablePermissions
+}
+
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.DataObject)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	FullName string `json:"fullName"`
+
+	Type string `json:"type"`
+
+	DataType *string `json:"dataType"`
+
+	Deleted bool `json:"deleted"`
+
+	Description string `json:"description"`
+
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
+	DataSource *DataObjectDataSource `json:"dataSource"`
+
+	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
+}
+
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject) __premarshalJSON() (*__premarshalAccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject, error) {
+	var retval __premarshalAccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItemDataObject
+
+	retval.Id = v.DataObject.Id
+	retval.Name = v.DataObject.Name
+	retval.FullName = v.DataObject.FullName
+	retval.Type = v.DataObject.Type
+	retval.DataType = v.DataObject.DataType
+	retval.Deleted = v.DataObject.Deleted
+	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
+	retval.DataSource = v.DataObject.DataSource
+	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
+	return &retval, nil
+}
+
+// Defines the sorting configuration for access request WHAT items.
+type AccessRequestWhatItemFilterByInput struct {
+	Search *string `json:"search,omitempty"`
+}
+
+// GetSearch returns AccessRequestWhatItemFilterByInput.Search, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemFilterByInput) GetSearch() *string { return v.Search }
 
 // Input type for the WHO items of an access request.
 type AccessRequestWhoInput struct {
@@ -23813,6 +24916,3502 @@ func (v *GetAccessControlWhoResponse) __premarshalJSON() (*__premarshalGetAccess
 	return &retval, nil
 }
 
+// GetAccessRequestAccessControlListAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type GetAccessRequestAccessControlListAccessRequest struct {
+	Typename *string `json:"__typename"`
+	// The list of access controls for which the access is requested.
+	AccessControlList GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetAccessControlList returns GetAccessRequestAccessControlListAccessRequest.AccessControlList, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequest) GetAccessControlList() GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult {
+	return v.AccessControlList
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequest
+		AccessControlList json.RawMessage `json:"accessControlList"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessControlList
+		src := firstPass.AccessControlList
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestAccessControlListAccessRequest.AccessControlList: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	AccessControlList json.RawMessage `json:"accessControlList"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequest) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequest, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequest
+
+	retval.Typename = v.Typename
+	{
+
+		dst := &retval.AccessControlList
+		src := v.AccessControlList
+		var err error
+		*dst, err = __marshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestAccessControlListAccessRequest.AccessControlList: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection includes the requested fields of the GraphQL type AccessControlConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [AccessControl]({{Types.AccessControl}}).
+type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection struct {
+	Typename *string `json:"__typename"`
+	// Pagination information for the retrieved items.
+	PageInfo GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo `json:"pageInfo"`
+	// The list of edges containing the actual queried items.
+	Edges []GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge `json:"edges"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection) GetPageInfo() GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo {
+	return v.PageInfo
+}
+
+// GetEdges returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection.Edges, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection) GetEdges() []GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge {
+	return v.Edges
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge includes the requested fields of the GraphQL type AccessControlEdge.
+// The GraphQL type's documentation follows.
+//
+// The edge type for [AccessControlConnection]({{Types.AccessControlConnection}})
+type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge struct {
+	// The cursor of this item for pagination.
+	Cursor *string `json:"cursor"`
+	// The actual access control object.
+	Node *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl `json:"node"`
+}
+
+// GetCursor returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge.Cursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge) GetCursor() *string {
+	return v.Cursor
+}
+
+// GetNode returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge.Node, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge) GetNode() *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl {
+	return v.Node
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl struct {
+	AccessRequestAccessControl `json:"-"`
+}
+
+// GetId returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetId() string {
+	return v.AccessRequestAccessControl.Id
+}
+
+// GetName returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetName() string {
+	return v.AccessRequestAccessControl.Name
+}
+
+// GetAction returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetAction() AccessControlAction {
+	return v.AccessRequestAccessControl.Action
+}
+
+// GetState returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.State, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetState() AccessControlState {
+	return v.AccessRequestAccessControl.State
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestAccessControl)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Action AccessControlAction `json:"action"`
+
+	State AccessControlState `json:"state"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl
+
+	retval.Id = v.AccessRequestAccessControl.Id
+	retval.Name = v.AccessRequestAccessControl.Name
+	retval.Action = v.AccessRequestAccessControl.Action
+	retval.State = v.AccessRequestAccessControl.State
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo struct {
+	PageInfo `json:"-"`
+}
+
+// GetHasNextPage returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo) GetHasNextPage() *bool {
+	return v.PageInfo.HasNextPage
+}
+
+// GetStartCursor returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo.StartCursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo) GetStartCursor() *string {
+	return v.PageInfo.StartCursor
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo struct {
+	HasNextPage *bool `json:"hasNextPage"`
+
+	StartCursor *string `json:"startCursor"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionPageInfo
+
+	retval.HasNextPage = v.PageInfo.HasNextPage
+	retval.StartCursor = v.PageInfo.StartCursor
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult includes the requested fields of the GraphQL interface AccessControlConnectionResult.
+//
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult is implemented by the following types:
+// GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection
+// GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError
+// GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError
+// GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError
+type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult interface {
+	implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult() {
+}
+
+func __unmarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult(b []byte, v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControlConnection":
+		*v = new(GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessControlConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult(v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection:
+		typename = "AccessControlConnection"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// GetAccessRequestAccessControlListAccessRequestAccessRequestResult is implemented by the following types:
+// GetAccessRequestAccessControlListAccessRequest
+// GetAccessRequestAccessControlListAccessRequestInvalidInputError
+// GetAccessRequestAccessControlListAccessRequestNotFoundError
+// GetAccessRequestAccessControlListAccessRequestPermissionDeniedError
+type GetAccessRequestAccessControlListAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequest) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestAccessControlListAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalGetAccessRequestAccessControlListAccessRequestAccessRequestResult(b []byte, v *GetAccessRequestAccessControlListAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(GetAccessRequestAccessControlListAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestAccessControlListAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessControlListAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestAccessControlListAccessRequestAccessRequestResult(v *GetAccessRequestAccessControlListAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestAccessControlListAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessControlListAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessControlListAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestAccessControlListAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestAccessControlListAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestAccessControlListAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestNotFoundError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestAccessControlListAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessControlListAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestAccessControlListAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestAccessControlListAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessControlListResponse is returned by GetAccessRequestAccessControlList on success.
+type GetAccessRequestAccessControlListResponse struct {
+	// Retrieves a single access request by its ID.
+	AccessRequest GetAccessRequestAccessControlListAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetAccessRequest returns GetAccessRequestAccessControlListResponse.AccessRequest, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListResponse) GetAccessRequest() GetAccessRequestAccessControlListAccessRequestAccessRequestResult {
+	return v.AccessRequest
+}
+
+func (v *GetAccessRequestAccessControlListResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessControlListResponse
+		AccessRequest json.RawMessage `json:"accessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessControlListResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequest
+		src := firstPass.AccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestAccessControlListAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestAccessControlListResponse.AccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessControlListResponse struct {
+	AccessRequest json.RawMessage `json:"accessRequest"`
+}
+
+func (v *GetAccessRequestAccessControlListResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessControlListResponse) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListResponse, error) {
+	var retval __premarshalGetAccessRequestAccessControlListResponse
+
+	{
+
+		dst := &retval.AccessRequest
+		src := v.AccessRequest
+		var err error
+		*dst, err = __marshalGetAccessRequestAccessControlListAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestAccessControlListResponse.AccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type GetAccessRequestAccessRequest struct {
+	Typename             *string `json:"__typename"`
+	AccessRequestDetails `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetCreatedBy returns GetAccessRequestAccessRequest.CreatedBy, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetCreatedBy() *AccessRequestDetailsCreatedByUser {
+	return v.AccessRequestDetails.CreatedBy
+}
+
+// GetImplementationAssignees returns GetAccessRequestAccessRequest.ImplementationAssignees, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetImplementationAssignees() []*AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity {
+	return v.AccessRequestDetails.ImplementationAssignees
+}
+
+// GetId returns GetAccessRequestAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetId() string {
+	return v.AccessRequestDetails.AccessRequest.Id
+}
+
+// GetCreatedAt returns GetAccessRequestAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequestDetails.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns GetAccessRequestAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequestDetails.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns GetAccessRequestAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequestDetails.AccessRequest.ClosedAt
+}
+
+// GetName returns GetAccessRequestAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetName() *string {
+	return v.AccessRequestDetails.AccessRequest.Name
+}
+
+// GetDescription returns GetAccessRequestAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetDescription() string {
+	return v.AccessRequestDetails.AccessRequest.Description
+}
+
+// GetStatus returns GetAccessRequestAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequestDetails.AccessRequest.Status
+}
+
+// GetOutcome returns GetAccessRequestAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequestDetails.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns GetAccessRequestAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequestDetails.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns GetAccessRequestAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequestDetails.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns GetAccessRequestAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequestDetails.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns GetAccessRequestAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequestDetails.AccessRequest.WorkflowInstanceId
+}
+
+func (v *GetAccessRequestAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestDetails)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	CreatedBy *AccessRequestDetailsCreatedByUser `json:"createdBy"`
+
+	ImplementationAssignees []json.RawMessage `json:"implementationAssignees"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *GetAccessRequestAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessRequest) __premarshalJSON() (*__premarshalGetAccessRequestAccessRequest, error) {
+	var retval __premarshalGetAccessRequestAccessRequest
+
+	retval.Typename = v.Typename
+	retval.CreatedBy = v.AccessRequestDetails.CreatedBy
+	{
+
+		dst := &retval.ImplementationAssignees
+		src := v.AccessRequestDetails.ImplementationAssignees
+		*dst = make(
+			[]json.RawMessage,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			if src != nil {
+				var err error
+				*dst, err = __marshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(
+					src)
+				if err != nil {
+					return nil, fmt.Errorf(
+						"unable to marshal GetAccessRequestAccessRequest.AccessRequestDetails.ImplementationAssignees: %w", err)
+				}
+			}
+		}
+	}
+	retval.Id = v.AccessRequestDetails.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequestDetails.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequestDetails.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequestDetails.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequestDetails.AccessRequest.Name
+	retval.Description = v.AccessRequestDetails.AccessRequest.Description
+	retval.Status = v.AccessRequestDetails.AccessRequest.Status
+	retval.Outcome = v.AccessRequestDetails.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequestDetails.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequestDetails.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequestDetails.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequestDetails.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// GetAccessRequestAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// GetAccessRequestAccessRequestAccessRequestResult is implemented by the following types:
+// GetAccessRequestAccessRequest
+// GetAccessRequestAccessRequestInvalidInputError
+// GetAccessRequestAccessRequestNotFoundError
+// GetAccessRequestAccessRequestPermissionDeniedError
+type GetAccessRequestAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceGetAccessRequestAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestAccessRequest) implementsGraphQLInterfaceGetAccessRequestAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessRequestInvalidInputError) implementsGraphQLInterfaceGetAccessRequestAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessRequestNotFoundError) implementsGraphQLInterfaceGetAccessRequestAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalGetAccessRequestAccessRequestAccessRequestResult(b []byte, v *GetAccessRequestAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(GetAccessRequestAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestAccessRequestAccessRequestResult(v *GetAccessRequestAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessRequestAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestAccessRequestInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessRequestAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessRequestNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestAccessRequestNotFoundError, error) {
+	var retval __premarshalGetAccessRequestAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessRequestAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestResponse is returned by GetAccessRequest on success.
+type GetAccessRequestResponse struct {
+	// Retrieves a single access request by its ID.
+	AccessRequest GetAccessRequestAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetAccessRequest returns GetAccessRequestResponse.AccessRequest, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestResponse) GetAccessRequest() GetAccessRequestAccessRequestAccessRequestResult {
+	return v.AccessRequest
+}
+
+func (v *GetAccessRequestResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestResponse
+		AccessRequest json.RawMessage `json:"accessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequest
+		src := firstPass.AccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestResponse.AccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestResponse struct {
+	AccessRequest json.RawMessage `json:"accessRequest"`
+}
+
+func (v *GetAccessRequestResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestResponse) __premarshalJSON() (*__premarshalGetAccessRequestResponse, error) {
+	var retval __premarshalGetAccessRequestResponse
+
+	{
+
+		dst := &retval.AccessRequest
+		src := v.AccessRequest
+		var err error
+		*dst, err = __marshalGetAccessRequestAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestResponse.AccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type GetAccessRequestUserListAccessRequest struct {
+	Typename *string `json:"__typename"`
+	// The list of users for which the access is requested (beneficiaries).
+	UserList GetAccessRequestUserListAccessRequestUserListUserConnectionResult `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetUserList returns GetAccessRequestUserListAccessRequest.UserList, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequest) GetUserList() GetAccessRequestUserListAccessRequestUserListUserConnectionResult {
+	return v.UserList
+}
+
+func (v *GetAccessRequestUserListAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequest
+		UserList json.RawMessage `json:"userList"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.UserList
+		src := firstPass.UserList
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestUserListAccessRequestUserListUserConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestUserListAccessRequest.UserList: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	UserList json.RawMessage `json:"userList"`
+}
+
+func (v *GetAccessRequestUserListAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequest) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequest, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequest
+
+	retval.Typename = v.Typename
+	{
+
+		dst := &retval.UserList
+		src := v.UserList
+		var err error
+		*dst, err = __marshalGetAccessRequestUserListAccessRequestUserListUserConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestUserListAccessRequest.UserList: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// GetAccessRequestUserListAccessRequestAccessRequestResult is implemented by the following types:
+// GetAccessRequestUserListAccessRequest
+// GetAccessRequestUserListAccessRequestInvalidInputError
+// GetAccessRequestUserListAccessRequestNotFoundError
+// GetAccessRequestUserListAccessRequestPermissionDeniedError
+type GetAccessRequestUserListAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestUserListAccessRequest) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalGetAccessRequestUserListAccessRequestAccessRequestResult(b []byte, v *GetAccessRequestUserListAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(GetAccessRequestUserListAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestUserListAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestUserListAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestUserListAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestUserListAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestUserListAccessRequestAccessRequestResult(v *GetAccessRequestUserListAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestUserListAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestUserListAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestUserListAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestUserListAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestUserListAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestUserListAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessRequestUserListAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestNotFoundError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestUserListAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestUserListAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestUserListAccessRequestUserListInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestUserListInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestUserListAccessRequestUserListInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestUserListInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestUserListInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestUserListInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestUserListInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestUserListInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestUserListAccessRequestUserListNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestUserListNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestUserListAccessRequestUserListNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestUserListNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestUserListNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestUserListNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestUserListNotFoundError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestUserListNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestUserListAccessRequestUserListPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestUserListPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestUserListAccessRequestUserListPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestUserListPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestUserListPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestUserListPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestUserListPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestUserListPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListUserConnection includes the requested fields of the GraphQL type UserConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [User]({{Types.User}}).
+type GetAccessRequestUserListAccessRequestUserListUserConnection struct {
+	Typename *string `json:"__typename"`
+	// Pagination information for the retrieved items.
+	PageInfo GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo `json:"pageInfo"`
+	// The list of edges containing the actual queried items.
+	Edges []GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge `json:"edges"`
+}
+
+// GetTypename returns GetAccessRequestUserListAccessRequestUserListUserConnection.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns GetAccessRequestUserListAccessRequestUserListUserConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnection) GetPageInfo() GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo {
+	return v.PageInfo
+}
+
+// GetEdges returns GetAccessRequestUserListAccessRequestUserListUserConnection.Edges, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnection) GetEdges() []GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge {
+	return v.Edges
+}
+
+// GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge includes the requested fields of the GraphQL type UserEdge.
+// The GraphQL type's documentation follows.
+//
+// The edge type for [UserConnection]({{Types.UserConnection}})
+type GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge struct {
+	// The cursor of this item for pagination.
+	Cursor *string `json:"cursor"`
+	// The actual user object.
+	Node *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser `json:"node"`
+}
+
+// GetCursor returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge.Cursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge) GetCursor() *string {
+	return v.Cursor
+}
+
+// GetNode returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge.Node, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge) GetNode() *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser {
+	return v.Node
+}
+
+// GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser includes the requested fields of the GraphQL type User.
+// The GraphQL type's documentation follows.
+//
+// Represents a user in Collibra Data Access. It can be a human user or a machine user (service account) which groups accounts in different data sources.
+type GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser struct {
+	User `json:"-"`
+}
+
+// GetId returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser.Id, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) GetId() string {
+	return v.User.Id
+}
+
+// GetName returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser.Name, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) GetName() string {
+	return v.User.Name
+}
+
+// GetEmail returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser.Email, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) GetEmail() *string {
+	return v.User.Email
+}
+
+// GetType returns GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser.Type, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) GetType() UserType {
+	return v.User.Type
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.User)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Email *string `json:"email"`
+
+	Type UserType `json:"type"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdgeNodeUser
+
+	retval.Id = v.User.Id
+	retval.Name = v.User.Name
+	retval.Email = v.User.Email
+	retval.Type = v.User.Type
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+type GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo struct {
+	PageInfo `json:"-"`
+}
+
+// GetHasNextPage returns GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo) GetHasNextPage() *bool {
+	return v.PageInfo.HasNextPage
+}
+
+// GetStartCursor returns GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo.StartCursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo) GetStartCursor() *string {
+	return v.PageInfo.StartCursor
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo struct {
+	HasNextPage *bool `json:"hasNextPage"`
+
+	StartCursor *string `json:"startCursor"`
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo) __premarshalJSON() (*__premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo, error) {
+	var retval __premarshalGetAccessRequestUserListAccessRequestUserListUserConnectionPageInfo
+
+	retval.HasNextPage = v.PageInfo.HasNextPage
+	retval.StartCursor = v.PageInfo.StartCursor
+	return &retval, nil
+}
+
+// GetAccessRequestUserListAccessRequestUserListUserConnectionResult includes the requested fields of the GraphQL interface UserConnectionResult.
+//
+// GetAccessRequestUserListAccessRequestUserListUserConnectionResult is implemented by the following types:
+// GetAccessRequestUserListAccessRequestUserListInvalidInputError
+// GetAccessRequestUserListAccessRequestUserListNotFoundError
+// GetAccessRequestUserListAccessRequestUserListPermissionDeniedError
+// GetAccessRequestUserListAccessRequestUserListUserConnection
+type GetAccessRequestUserListAccessRequestUserListUserConnectionResult interface {
+	implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestUserListUserConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestUserListAccessRequestUserListInvalidInputError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestUserListUserConnectionResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestUserListNotFoundError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestUserListUserConnectionResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestUserListUserConnectionResult() {
+}
+func (v *GetAccessRequestUserListAccessRequestUserListUserConnection) implementsGraphQLInterfaceGetAccessRequestUserListAccessRequestUserListUserConnectionResult() {
+}
+
+func __unmarshalGetAccessRequestUserListAccessRequestUserListUserConnectionResult(b []byte, v *GetAccessRequestUserListAccessRequestUserListUserConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "InvalidInputError":
+		*v = new(GetAccessRequestUserListAccessRequestUserListInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestUserListAccessRequestUserListNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestUserListAccessRequestUserListPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "UserConnection":
+		*v = new(GetAccessRequestUserListAccessRequestUserListUserConnection)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing UserConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestUserListAccessRequestUserListUserConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestUserListAccessRequestUserListUserConnectionResult(v *GetAccessRequestUserListAccessRequestUserListUserConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestUserListAccessRequestUserListInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestUserListInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestUserListNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestUserListNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestUserListPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestUserListAccessRequestUserListPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestUserListAccessRequestUserListUserConnection:
+		typename = "UserConnection"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessRequestUserListAccessRequestUserListUserConnection
+		}{typename, v}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestUserListAccessRequestUserListUserConnectionResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestUserListResponse is returned by GetAccessRequestUserList on success.
+type GetAccessRequestUserListResponse struct {
+	// Retrieves a single access request by its ID.
+	AccessRequest GetAccessRequestUserListAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetAccessRequest returns GetAccessRequestUserListResponse.AccessRequest, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestUserListResponse) GetAccessRequest() GetAccessRequestUserListAccessRequestAccessRequestResult {
+	return v.AccessRequest
+}
+
+func (v *GetAccessRequestUserListResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestUserListResponse
+		AccessRequest json.RawMessage `json:"accessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestUserListResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequest
+		src := firstPass.AccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestUserListAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestUserListResponse.AccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestUserListResponse struct {
+	AccessRequest json.RawMessage `json:"accessRequest"`
+}
+
+func (v *GetAccessRequestUserListResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestUserListResponse) __premarshalJSON() (*__premarshalGetAccessRequestUserListResponse, error) {
+	var retval __premarshalGetAccessRequestUserListResponse
+
+	{
+
+		dst := &retval.AccessRequest
+		src := v.AccessRequest
+		var err error
+		*dst, err = __marshalGetAccessRequestUserListAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestUserListResponse.AccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type GetAccessRequestWhatListAccessRequest struct {
+	Typename *string `json:"__typename"`
+	// The list of items that the requester is access to.
+	WhatList GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetWhatList returns GetAccessRequestWhatListAccessRequest.WhatList, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequest) GetWhatList() GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult {
+	return v.WhatList
+}
+
+func (v *GetAccessRequestWhatListAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequest
+		WhatList json.RawMessage `json:"whatList"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.WhatList
+		src := firstPass.WhatList
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestWhatListAccessRequest.WhatList: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	WhatList json.RawMessage `json:"whatList"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequest) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequest, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequest
+
+	retval.Typename = v.Typename
+	{
+
+		dst := &retval.WhatList
+		src := v.WhatList
+		var err error
+		*dst, err = __marshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestWhatListAccessRequest.WhatList: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// GetAccessRequestWhatListAccessRequestAccessRequestResult is implemented by the following types:
+// GetAccessRequestWhatListAccessRequest
+// GetAccessRequestWhatListAccessRequestInvalidInputError
+// GetAccessRequestWhatListAccessRequestNotFoundError
+// GetAccessRequestWhatListAccessRequestPermissionDeniedError
+type GetAccessRequestWhatListAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestWhatListAccessRequest) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalGetAccessRequestWhatListAccessRequestAccessRequestResult(b []byte, v *GetAccessRequestWhatListAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(GetAccessRequestWhatListAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestWhatListAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestWhatListAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestWhatListAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestWhatListAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestWhatListAccessRequestAccessRequestResult(v *GetAccessRequestWhatListAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestWhatListAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestWhatListAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestWhatListAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestWhatListAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestWhatListAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestNotFoundError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestWhatListAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection includes the requested fields of the GraphQL type AccessRequestWhatItemConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [AccessRequestWhatItem]({{Types.AccessRequestWhatItem}}).
+type GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection struct {
+	Typename *string `json:"__typename"`
+	// Pagination information for the retrieved items.
+	PageInfo GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo `json:"pageInfo"`
+	// The list of edges containing the actual queried items.
+	Edges []GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge `json:"edges"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection) GetPageInfo() GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo {
+	return v.PageInfo
+}
+
+// GetEdges returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection.Edges, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection) GetEdges() []GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge {
+	return v.Edges
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge includes the requested fields of the GraphQL type AccessRequestWhatItemEdge.
+// The GraphQL type's documentation follows.
+//
+// The edge type for [AccessRequestWhatItemConnection]({{Types.AccessRequestWhatItemConnection}})
+type GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge struct {
+	// The cursor of this item for pagination.
+	Cursor *string `json:"cursor"`
+	// The actual access request WHAT item.
+	Node *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem `json:"node"`
+}
+
+// GetCursor returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge.Cursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge) GetCursor() *string {
+	return v.Cursor
+}
+
+// GetNode returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge.Node, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge) GetNode() *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem {
+	return v.Node
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem includes the requested fields of the GraphQL type AccessRequestWhatItem.
+// The GraphQL type's documentation follows.
+//
+// Represents a WHAT item in the access request.
+type GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem struct {
+	AccessRequestWhatItem `json:"-"`
+}
+
+// GetOutcome returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem.Outcome, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) GetOutcome() *AccessRequestOutcome {
+	return v.AccessRequestWhatItem.Outcome
+}
+
+// GetDataObject returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem.DataObject, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) GetDataObject() *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem {
+	return v.AccessRequestWhatItem.DataObject
+}
+
+// GetAccessControl returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem.AccessControl, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) GetAccessControl() *AccessRequestWhatItemAccessControlAccessControlResult {
+	return v.AccessRequestWhatItem.AccessControl
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestWhatItem)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem struct {
+	Outcome *AccessRequestOutcome `json:"outcome"`
+
+	DataObject *AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem `json:"dataObject"`
+
+	AccessControl json.RawMessage `json:"accessControl"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem
+
+	retval.Outcome = v.AccessRequestWhatItem.Outcome
+	retval.DataObject = v.AccessRequestWhatItem.DataObject
+	{
+
+		dst := &retval.AccessControl
+		src := v.AccessRequestWhatItem.AccessControl
+		if src != nil {
+			var err error
+			*dst, err = __marshalAccessRequestWhatItemAccessControlAccessControlResult(
+				src)
+			if err != nil {
+				return nil, fmt.Errorf(
+					"unable to marshal GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdgeNodeAccessRequestWhatItem.AccessRequestWhatItem.AccessControl: %w", err)
+			}
+		}
+	}
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+type GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo struct {
+	PageInfo `json:"-"`
+}
+
+// GetHasNextPage returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo) GetHasNextPage() *bool {
+	return v.PageInfo.HasNextPage
+}
+
+// GetStartCursor returns GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo.StartCursor, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo) GetStartCursor() *string {
+	return v.PageInfo.StartCursor
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo struct {
+	HasNextPage *bool `json:"hasNextPage"`
+
+	StartCursor *string `json:"startCursor"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionPageInfo
+
+	retval.HasNextPage = v.PageInfo.HasNextPage
+	retval.StartCursor = v.PageInfo.StartCursor
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult includes the requested fields of the GraphQL interface AccessRequestWhatItemConnectionResult.
+//
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult is implemented by the following types:
+// GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection
+// GetAccessRequestWhatListAccessRequestWhatListInvalidInputError
+// GetAccessRequestWhatListAccessRequestWhatListNotFoundError
+// GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError
+type GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult interface {
+	implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult() {
+}
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult() {
+}
+
+func __unmarshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult(b []byte, v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequestWhatItemConnection":
+		*v = new(GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestWhatListAccessRequestWhatListInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestWhatListAccessRequestWhatListNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestWhatItemConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult(v *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection:
+		typename = "AccessRequestWhatItemConnection"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestWhatListInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestWhatListNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestWhatListNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestWhatListAccessRequestWhatListInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestWhatListInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestWhatListInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestWhatListInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestWhatListInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestWhatListInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestWhatListInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestWhatListInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestWhatListAccessRequestWhatListNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestWhatListNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestWhatListNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestWhatListNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestWhatListNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestWhatListNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestWhatListNotFoundError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestWhatListNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestWhatListResponse is returned by GetAccessRequestWhatList on success.
+type GetAccessRequestWhatListResponse struct {
+	// Retrieves a single access request by its ID.
+	AccessRequest GetAccessRequestWhatListAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetAccessRequest returns GetAccessRequestWhatListResponse.AccessRequest, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestWhatListResponse) GetAccessRequest() GetAccessRequestWhatListAccessRequestAccessRequestResult {
+	return v.AccessRequest
+}
+
+func (v *GetAccessRequestWhatListResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestWhatListResponse
+		AccessRequest json.RawMessage `json:"accessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestWhatListResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequest
+		src := firstPass.AccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestWhatListAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestWhatListResponse.AccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestWhatListResponse struct {
+	AccessRequest json.RawMessage `json:"accessRequest"`
+}
+
+func (v *GetAccessRequestWhatListResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestWhatListResponse) __premarshalJSON() (*__premarshalGetAccessRequestWhatListResponse, error) {
+	var retval __premarshalGetAccessRequestWhatListResponse
+
+	{
+
+		dst := &retval.AccessRequest
+		src := v.AccessRequest
+		var err error
+		*dst, err = __marshalGetAccessRequestWhatListAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestWhatListResponse.AccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
 // GetCurrentPermissionsCurrentPermissionsApplicationPermission includes the requested fields of the GraphQL type ApplicationPermission.
 type GetCurrentPermissionsCurrentPermissionsApplicationPermission struct {
 	ApplicationPermission `json:"-"`
@@ -31538,6 +36137,677 @@ func (v *ListAccessControlsResponse) __premarshalJSON() (*__premarshalListAccess
 		if err != nil {
 			return nil, fmt.Errorf(
 				"unable to marshal ListAccessControlsResponse.AccessControls: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ListAccessRequestsAccessRequestsAccessRequestConnection includes the requested fields of the GraphQL type AccessRequestConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [AccessRequest]({{Types.AccessRequest}}).
+type ListAccessRequestsAccessRequestsAccessRequestConnection struct {
+	Typename *string `json:"__typename"`
+	// Pagination information for the retrieved items.
+	PageInfo ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo `json:"pageInfo"`
+	// The list of edges containing the actual queried items.
+	Edges []ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge `json:"edges"`
+}
+
+// GetTypename returns ListAccessRequestsAccessRequestsAccessRequestConnection.Typename, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnection) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPageInfo returns ListAccessRequestsAccessRequestsAccessRequestConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnection) GetPageInfo() ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo {
+	return v.PageInfo
+}
+
+// GetEdges returns ListAccessRequestsAccessRequestsAccessRequestConnection.Edges, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnection) GetEdges() []ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge {
+	return v.Edges
+}
+
+// ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge includes the requested fields of the GraphQL type AccessRequestEdge.
+// The GraphQL type's documentation follows.
+//
+// The edge type for [AccessRequestConnection]({{Types.AccessRequestConnection}})
+type ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge struct {
+	// The cursor of this item for pagination.
+	Cursor *string `json:"cursor"`
+	// The actual access request object.
+	Node *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest `json:"node"`
+}
+
+// GetCursor returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge.Cursor, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge) GetCursor() *string {
+	return v.Cursor
+}
+
+// GetNode returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge.Node, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdge) GetNode() *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest {
+	return v.Node
+}
+
+// ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest struct {
+	AccessRequestDetails `json:"-"`
+}
+
+// GetCreatedBy returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.CreatedBy, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetCreatedBy() *AccessRequestDetailsCreatedByUser {
+	return v.AccessRequestDetails.CreatedBy
+}
+
+// GetImplementationAssignees returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.ImplementationAssignees, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetImplementationAssignees() []*AccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity {
+	return v.AccessRequestDetails.ImplementationAssignees
+}
+
+// GetId returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetId() string {
+	return v.AccessRequestDetails.AccessRequest.Id
+}
+
+// GetCreatedAt returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequestDetails.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequestDetails.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequestDetails.AccessRequest.ClosedAt
+}
+
+// GetName returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetName() *string {
+	return v.AccessRequestDetails.AccessRequest.Name
+}
+
+// GetDescription returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetDescription() string {
+	return v.AccessRequestDetails.AccessRequest.Description
+}
+
+// GetStatus returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequestDetails.AccessRequest.Status
+}
+
+// GetOutcome returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequestDetails.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequestDetails.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequestDetails.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequestDetails.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequestDetails.AccessRequest.WorkflowInstanceId
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequestDetails)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest struct {
+	CreatedBy *AccessRequestDetailsCreatedByUser `json:"createdBy"`
+
+	ImplementationAssignees []json.RawMessage `json:"implementationAssignees"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest) __premarshalJSON() (*__premarshalListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest, error) {
+	var retval __premarshalListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest
+
+	retval.CreatedBy = v.AccessRequestDetails.CreatedBy
+	{
+
+		dst := &retval.ImplementationAssignees
+		src := v.AccessRequestDetails.ImplementationAssignees
+		*dst = make(
+			[]json.RawMessage,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			if src != nil {
+				var err error
+				*dst, err = __marshalAccessRequestDetailsImplementationAssigneesAccessRequestAssigneeIdentity(
+					src)
+				if err != nil {
+					return nil, fmt.Errorf(
+						"unable to marshal ListAccessRequestsAccessRequestsAccessRequestConnectionEdgesAccessRequestEdgeNodeAccessRequest.AccessRequestDetails.ImplementationAssignees: %w", err)
+				}
+			}
+		}
+	}
+	retval.Id = v.AccessRequestDetails.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequestDetails.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequestDetails.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequestDetails.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequestDetails.AccessRequest.Name
+	retval.Description = v.AccessRequestDetails.AccessRequest.Description
+	retval.Status = v.AccessRequestDetails.AccessRequest.Status
+	retval.Outcome = v.AccessRequestDetails.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequestDetails.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequestDetails.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequestDetails.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequestDetails.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+type ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo struct {
+	PageInfo `json:"-"`
+}
+
+// GetHasNextPage returns ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo) GetHasNextPage() *bool {
+	return v.PageInfo.HasNextPage
+}
+
+// GetStartCursor returns ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo.StartCursor, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo) GetStartCursor() *string {
+	return v.PageInfo.StartCursor
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo struct {
+	HasNextPage *bool `json:"hasNextPage"`
+
+	StartCursor *string `json:"startCursor"`
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo) __premarshalJSON() (*__premarshalListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo, error) {
+	var retval __premarshalListAccessRequestsAccessRequestsAccessRequestConnectionPageInfo
+
+	retval.HasNextPage = v.PageInfo.HasNextPage
+	retval.StartCursor = v.PageInfo.StartCursor
+	return &retval, nil
+}
+
+// ListAccessRequestsAccessRequestsAccessRequestConnectionResult includes the requested fields of the GraphQL interface AccessRequestConnectionResult.
+//
+// ListAccessRequestsAccessRequestsAccessRequestConnectionResult is implemented by the following types:
+// ListAccessRequestsAccessRequestsAccessRequestConnection
+// ListAccessRequestsAccessRequestsInvalidInputError
+// ListAccessRequestsAccessRequestsNotFoundError
+// ListAccessRequestsAccessRequestsPermissionDeniedError
+type ListAccessRequestsAccessRequestsAccessRequestConnectionResult interface {
+	implementsGraphQLInterfaceListAccessRequestsAccessRequestsAccessRequestConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *ListAccessRequestsAccessRequestsAccessRequestConnection) implementsGraphQLInterfaceListAccessRequestsAccessRequestsAccessRequestConnectionResult() {
+}
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) implementsGraphQLInterfaceListAccessRequestsAccessRequestsAccessRequestConnectionResult() {
+}
+func (v *ListAccessRequestsAccessRequestsNotFoundError) implementsGraphQLInterfaceListAccessRequestsAccessRequestsAccessRequestConnectionResult() {
+}
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) implementsGraphQLInterfaceListAccessRequestsAccessRequestsAccessRequestConnectionResult() {
+}
+
+func __unmarshalListAccessRequestsAccessRequestsAccessRequestConnectionResult(b []byte, v *ListAccessRequestsAccessRequestsAccessRequestConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequestConnection":
+		*v = new(ListAccessRequestsAccessRequestsAccessRequestConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(ListAccessRequestsAccessRequestsInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(ListAccessRequestsAccessRequestsNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(ListAccessRequestsAccessRequestsPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ListAccessRequestsAccessRequestsAccessRequestConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalListAccessRequestsAccessRequestsAccessRequestConnectionResult(v *ListAccessRequestsAccessRequestsAccessRequestConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ListAccessRequestsAccessRequestsAccessRequestConnection:
+		typename = "AccessRequestConnection"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*ListAccessRequestsAccessRequestsAccessRequestConnection
+		}{typename, v}
+		return json.Marshal(result)
+	case *ListAccessRequestsAccessRequestsInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListAccessRequestsAccessRequestsInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListAccessRequestsAccessRequestsNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListAccessRequestsAccessRequestsNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListAccessRequestsAccessRequestsPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListAccessRequestsAccessRequestsPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ListAccessRequestsAccessRequestsAccessRequestConnectionResult: "%T"`, v)
+	}
+}
+
+// ListAccessRequestsAccessRequestsInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type ListAccessRequestsAccessRequestsInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns ListAccessRequestsAccessRequestsInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListAccessRequestsAccessRequestsInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsAccessRequestsInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsAccessRequestsInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsAccessRequestsInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsAccessRequestsInvalidInputError) __premarshalJSON() (*__premarshalListAccessRequestsAccessRequestsInvalidInputError, error) {
+	var retval __premarshalListAccessRequestsAccessRequestsInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// ListAccessRequestsAccessRequestsNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type ListAccessRequestsAccessRequestsNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns ListAccessRequestsAccessRequestsNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListAccessRequestsAccessRequestsNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *ListAccessRequestsAccessRequestsNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsAccessRequestsNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsAccessRequestsNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsAccessRequestsNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListAccessRequestsAccessRequestsNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsAccessRequestsNotFoundError) __premarshalJSON() (*__premarshalListAccessRequestsAccessRequestsNotFoundError, error) {
+	var retval __premarshalListAccessRequestsAccessRequestsNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// ListAccessRequestsAccessRequestsPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type ListAccessRequestsAccessRequestsPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns ListAccessRequestsAccessRequestsPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns ListAccessRequestsAccessRequestsPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsAccessRequestsPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsAccessRequestsPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsAccessRequestsPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsAccessRequestsPermissionDeniedError) __premarshalJSON() (*__premarshalListAccessRequestsAccessRequestsPermissionDeniedError, error) {
+	var retval __premarshalListAccessRequestsAccessRequestsPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// ListAccessRequestsResponse is returned by ListAccessRequests on success.
+type ListAccessRequestsResponse struct {
+	// Retrieves a paginated list of access requests.
+	AccessRequests ListAccessRequestsAccessRequestsAccessRequestConnectionResult `json:"-"`
+}
+
+// GetAccessRequests returns ListAccessRequestsResponse.AccessRequests, and is useful for accessing the field via an interface.
+func (v *ListAccessRequestsResponse) GetAccessRequests() ListAccessRequestsAccessRequestsAccessRequestConnectionResult {
+	return v.AccessRequests
+}
+
+func (v *ListAccessRequestsResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListAccessRequestsResponse
+		AccessRequests json.RawMessage `json:"accessRequests"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListAccessRequestsResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequests
+		src := firstPass.AccessRequests
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalListAccessRequestsAccessRequestsAccessRequestConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ListAccessRequestsResponse.AccessRequests: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalListAccessRequestsResponse struct {
+	AccessRequests json.RawMessage `json:"accessRequests"`
+}
+
+func (v *ListAccessRequestsResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListAccessRequestsResponse) __premarshalJSON() (*__premarshalListAccessRequestsResponse, error) {
+	var retval __premarshalListAccessRequestsResponse
+
+	{
+
+		dst := &retval.AccessRequests
+		src := v.AccessRequests
+		var err error
+		*dst, err = __marshalListAccessRequestsAccessRequestsAccessRequestConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ListAccessRequestsResponse.AccessRequests: %w", err)
 		}
 	}
 	return &retval, nil
@@ -52462,6 +57732,82 @@ func (v *__GetAccessControlWhoListInput) GetFilter() *AccessControlWhoListFilter
 // GetOrder returns __GetAccessControlWhoListInput.Order, and is useful for accessing the field via an interface.
 func (v *__GetAccessControlWhoListInput) GetOrder() []AccessControlWhoOrderByInput { return v.Order }
 
+// __GetAccessRequestAccessControlListInput is used internally by genqlient
+type __GetAccessRequestAccessControlListInput struct {
+	Id     string                                     `json:"id"`
+	After  *string                                    `json:"after,omitempty"`
+	Limit  *int                                       `json:"limit,omitempty"`
+	Search *string                                    `json:"search,omitempty"`
+	Filter *AccessRequestAccessControlListFilterInput `json:"filter,omitempty"`
+}
+
+// GetId returns __GetAccessRequestAccessControlListInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestAccessControlListInput) GetId() string { return v.Id }
+
+// GetAfter returns __GetAccessRequestAccessControlListInput.After, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestAccessControlListInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __GetAccessRequestAccessControlListInput.Limit, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestAccessControlListInput) GetLimit() *int { return v.Limit }
+
+// GetSearch returns __GetAccessRequestAccessControlListInput.Search, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestAccessControlListInput) GetSearch() *string { return v.Search }
+
+// GetFilter returns __GetAccessRequestAccessControlListInput.Filter, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestAccessControlListInput) GetFilter() *AccessRequestAccessControlListFilterInput {
+	return v.Filter
+}
+
+// __GetAccessRequestInput is used internally by genqlient
+type __GetAccessRequestInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __GetAccessRequestInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestInput) GetId() string { return v.Id }
+
+// __GetAccessRequestUserListInput is used internally by genqlient
+type __GetAccessRequestUserListInput struct {
+	Id     string  `json:"id"`
+	After  *string `json:"after,omitempty"`
+	Limit  *int    `json:"limit,omitempty"`
+	Search *string `json:"search,omitempty"`
+}
+
+// GetId returns __GetAccessRequestUserListInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestUserListInput) GetId() string { return v.Id }
+
+// GetAfter returns __GetAccessRequestUserListInput.After, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestUserListInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __GetAccessRequestUserListInput.Limit, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestUserListInput) GetLimit() *int { return v.Limit }
+
+// GetSearch returns __GetAccessRequestUserListInput.Search, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestUserListInput) GetSearch() *string { return v.Search }
+
+// __GetAccessRequestWhatListInput is used internally by genqlient
+type __GetAccessRequestWhatListInput struct {
+	Id     string                              `json:"id"`
+	After  *string                             `json:"after,omitempty"`
+	Limit  *int                                `json:"limit,omitempty"`
+	Filter *AccessRequestWhatItemFilterByInput `json:"filter,omitempty"`
+}
+
+// GetId returns __GetAccessRequestWhatListInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestWhatListInput) GetId() string { return v.Id }
+
+// GetAfter returns __GetAccessRequestWhatListInput.After, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestWhatListInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __GetAccessRequestWhatListInput.Limit, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestWhatListInput) GetLimit() *int { return v.Limit }
+
+// GetFilter returns __GetAccessRequestWhatListInput.Filter, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestWhatListInput) GetFilter() *AccessRequestWhatItemFilterByInput {
+	return v.Filter
+}
+
 // __GetCurrentPermissionsInput is used internally by genqlient
 type __GetCurrentPermissionsInput struct {
 	Filter *PermissionFilter `json:"filter,omitempty"`
@@ -52655,6 +58001,26 @@ func (v *__ListAccessControlsInput) GetFilter() *AccessControlFilterInput { retu
 
 // GetOrder returns __ListAccessControlsInput.Order, and is useful for accessing the field via an interface.
 func (v *__ListAccessControlsInput) GetOrder() []AccessControlOrderByInput { return v.Order }
+
+// __ListAccessRequestsInput is used internally by genqlient
+type __ListAccessRequestsInput struct {
+	After  *string                     `json:"after,omitempty"`
+	Limit  *int                        `json:"limit,omitempty"`
+	Filter *AccessRequestFilterInput   `json:"filter,omitempty"`
+	Order  []AccessRequestOrderByInput `json:"order,omitempty"`
+}
+
+// GetAfter returns __ListAccessRequestsInput.After, and is useful for accessing the field via an interface.
+func (v *__ListAccessRequestsInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __ListAccessRequestsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__ListAccessRequestsInput) GetLimit() *int { return v.Limit }
+
+// GetFilter returns __ListAccessRequestsInput.Filter, and is useful for accessing the field via an interface.
+func (v *__ListAccessRequestsInput) GetFilter() *AccessRequestFilterInput { return v.Filter }
+
+// GetOrder returns __ListAccessRequestsInput.Order, and is useful for accessing the field via an interface.
+func (v *__ListAccessRequestsInput) GetOrder() []AccessRequestOrderByInput { return v.Order }
 
 // __ListDataObjectAccessControlsInput is used internally by genqlient
 type __ListDataObjectAccessControlsInput struct {
@@ -56584,6 +61950,371 @@ func GetAccessControlWhoList(
 	return data_, err_
 }
 
+// The query executed by GetAccessRequest.
+const GetAccessRequest_Operation = `
+query GetAccessRequest ($id: ID!) {
+	accessRequest(id: $id) {
+		__typename
+		... AccessRequestDetails
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment AccessRequestDetails on AccessRequest {
+	... AccessRequest
+	createdBy {
+		... User
+	}
+	implementationAssignees {
+		__typename
+		... on User {
+			... User
+		}
+		... AccessRequestAccessControl
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessRequestAccessControl on AccessControl {
+	id
+	name
+	action
+	state
+}
+`
+
+func GetAccessRequest(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *GetAccessRequestResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessRequest",
+		Query:  GetAccessRequest_Operation,
+		Variables: &__GetAccessRequestInput{
+			Id: id,
+		},
+	}
+
+	data_ = &GetAccessRequestResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetAccessRequestAccessControlList.
+const GetAccessRequestAccessControlList_Operation = `
+query GetAccessRequestAccessControlList ($id: ID!, $after: String, $limit: Int, $search: String, $filter: AccessRequestAccessControlListFilterInput) {
+	accessRequest(id: $id) {
+		__typename
+		... on AccessRequest {
+			accessControlList(after: $after, limit: $limit, search: $search, filter: $filter, order: [{name:Asc}]) {
+				__typename
+				... on AccessControlConnection {
+					pageInfo {
+						... PageInfo
+					}
+					edges {
+						cursor
+						node {
+							... AccessRequestAccessControl
+						}
+					}
+				}
+				... PermissionDeniedError
+				... NotFoundError
+				... InvalidInputError
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment AccessRequestAccessControl on AccessControl {
+	id
+	name
+	action
+	state
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func GetAccessRequestAccessControlList(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	after *string,
+	limit *int,
+	search *string,
+	filter *AccessRequestAccessControlListFilterInput,
+) (data_ *GetAccessRequestAccessControlListResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessRequestAccessControlList",
+		Query:  GetAccessRequestAccessControlList_Operation,
+		Variables: &__GetAccessRequestAccessControlListInput{
+			Id:     id,
+			After:  after,
+			Limit:  limit,
+			Search: search,
+			Filter: filter,
+		},
+	}
+
+	data_ = &GetAccessRequestAccessControlListResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetAccessRequestUserList.
+const GetAccessRequestUserList_Operation = `
+query GetAccessRequestUserList ($id: ID!, $after: String, $limit: Int, $search: String) {
+	accessRequest(id: $id) {
+		__typename
+		... on AccessRequest {
+			userList(after: $after, limit: $limit, search: $search, order: [{name:Asc}]) {
+				__typename
+				... on UserConnection {
+					pageInfo {
+						... PageInfo
+					}
+					edges {
+						cursor
+						node {
+							... User
+						}
+					}
+				}
+				... PermissionDeniedError
+				... NotFoundError
+				... InvalidInputError
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func GetAccessRequestUserList(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	after *string,
+	limit *int,
+	search *string,
+) (data_ *GetAccessRequestUserListResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessRequestUserList",
+		Query:  GetAccessRequestUserList_Operation,
+		Variables: &__GetAccessRequestUserListInput{
+			Id:     id,
+			After:  after,
+			Limit:  limit,
+			Search: search,
+		},
+	}
+
+	data_ = &GetAccessRequestUserListResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetAccessRequestWhatList.
+const GetAccessRequestWhatList_Operation = `
+query GetAccessRequestWhatList ($id: ID!, $after: String, $limit: Int, $filter: AccessRequestWhatItemFilterByInput) {
+	accessRequest(id: $id) {
+		__typename
+		... on AccessRequest {
+			whatList(after: $after, limit: $limit, filter: $filter) {
+				__typename
+				... on AccessRequestWhatItemConnection {
+					pageInfo {
+						... PageInfo
+					}
+					edges {
+						cursor
+						node {
+							... AccessRequestWhatItem
+						}
+					}
+				}
+				... PermissionDeniedError
+				... NotFoundError
+				... InvalidInputError
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment AccessRequestWhatItem on AccessRequestWhatItem {
+	outcome
+	dataObject {
+		permissions
+		globalPermissions
+		dataObject {
+			... DataObject
+		}
+	}
+	accessControl {
+		__typename
+		... AccessRequestAccessControl
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment AccessRequestAccessControl on AccessControl {
+	id
+	name
+	action
+	state
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func GetAccessRequestWhatList(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	after *string,
+	limit *int,
+	filter *AccessRequestWhatItemFilterByInput,
+) (data_ *GetAccessRequestWhatListResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessRequestWhatList",
+		Query:  GetAccessRequestWhatList_Operation,
+		Variables: &__GetAccessRequestWhatListInput{
+			Id:     id,
+			After:  after,
+			Limit:  limit,
+			Filter: filter,
+		},
+	}
+
+	data_ = &GetAccessRequestWhatListResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by GetCurrentPermissions.
 const GetCurrentPermissions_Operation = `
 query GetCurrentPermissions ($filter: PermissionFilter) {
@@ -57886,6 +63617,112 @@ func ListAccessControls(
 	}
 
 	data_ = &ListAccessControlsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by ListAccessRequests.
+const ListAccessRequests_Operation = `
+query ListAccessRequests ($after: String, $limit: Int, $filter: AccessRequestFilterInput, $order: [AccessRequestOrderByInput!]) {
+	accessRequests(after: $after, limit: $limit, filter: $filter, order: $order) {
+		__typename
+		... on AccessRequestConnection {
+			pageInfo {
+				... PageInfo
+			}
+			edges {
+				cursor
+				node {
+					... AccessRequestDetails
+				}
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment AccessRequestDetails on AccessRequest {
+	... AccessRequest
+	createdBy {
+		... User
+	}
+	implementationAssignees {
+		__typename
+		... on User {
+			... User
+		}
+		... AccessRequestAccessControl
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessRequestAccessControl on AccessControl {
+	id
+	name
+	action
+	state
+}
+`
+
+func ListAccessRequests(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	after *string,
+	limit *int,
+	filter *AccessRequestFilterInput,
+	order []AccessRequestOrderByInput,
+) (data_ *ListAccessRequestsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "ListAccessRequests",
+		Query:  ListAccessRequests_Operation,
+		Variables: &__ListAccessRequestsInput{
+			After:  after,
+			Limit:  limit,
+			Filter: filter,
+			Order:  order,
+		},
+	}
+
+	data_ = &ListAccessRequestsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
