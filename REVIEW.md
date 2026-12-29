@@ -25,4 +25,5 @@ This is a public SDK, so a diff-reader misses these most often:
 - An error returned without `ErrClient` wrapping, or a domain error that `errors.Is` cannot match.
 - A nil pointer, empty slice or zero value that the GraphQL schema distinguishes (leave unchanged versus clear) sent the wrong way.
 - A `.graphql` change whose generated output was not regenerated.
+- A new fragment whose fields an existing fragment on the same type already covers (name the one to reuse), or a new exception in `allowedOverlaps` without a good reason.
 - A service test that would still pass if the behaviour it names were removed, or that creates data on the shared test instance without a unique name or without cleaning up.

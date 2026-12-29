@@ -40,6 +40,7 @@ This is a Go SDK (package `sdk`) for the Collibra Data Access GraphQL API. The m
 - **Pagination**: Every list operation `ListX` except `ListGrantCategories` (returns a slice) has a page function `ListXPage(ctx, …, types.PageRequest, ops...)` that returns a `types.Page[T]` via `internal.FetchPage`. `ListX` is a thin wrapper: `internal.Iterate` over `ListXPage`. The cursor and limit contract is documented on `types.PageRequest` and `types.Page`.
 - **Error wrapping**: GraphQL client errors are wrapped in `ErrClient`. Match error types such as `*types.ErrNotFound` with `errors.As`, and sentinel values such as `types.ErrMissingPageCursor` with `errors.Is`.
 - **Adding a new operation**: write `.graphql` file in `internal/schema/queries/`, run `make gql` (needs the gitignored `internal/schema/schema.graphql`; get it with `make fetch-schema`), add method to the relevant service in `services/`.
+- **Fragments**: a fragment names a public Go type. Before adding one, list the existing fragments on that GraphQL type (`grep -rn "on <Type> {" internal/schema/queries`) and reuse one that has the fields you need, even if it has a few more. Add a new one only if none fits and the type is used in more than one place or returned by a service method. Otherwise inline the fields. `TestFragmentsAreReused` fails on a fragment that another one already covers; add an exception there only with a reason.
 
 ## Working with Betty (PESTO)
 
