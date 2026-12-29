@@ -8,6 +8,11 @@ on:
   workflow_call:
   workflow_dispatch:
 
+# A newer push to a PR replaces its running validation. Other events get their own group, so they never cancel.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on:
