@@ -255,6 +255,10 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 		var assigneeIds []string
 
 		for _, assignee := range details.ImplementationAssignees {
+			if assignee == nil {
+				continue
+			}
+
 			if user, ok := (*assignee).(*types.AccessRequestDetailsImplementationAssigneesUser); ok {
 				assigneeIds = append(assigneeIds, user.Id)
 			}

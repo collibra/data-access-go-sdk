@@ -13,13 +13,13 @@ import (
 	"github.com/collibra/data-access-go-sdk/types"
 )
 
-// stubGraphQLClient answers every request with a canned JSON data document and keeps the variables it was sent.
-type stubGraphQLClient struct {
+// accessRequestStub answers every request with a canned JSON data document and keeps the variables it was sent.
+type accessRequestStub struct {
 	data      string
 	variables map[string]any
 }
 
-func (c *stubGraphQLClient) MakeRequest(_ context.Context, req *graphql.Request, resp *graphql.Response) error {
+func (c *accessRequestStub) MakeRequest(_ context.Context, req *graphql.Request, resp *graphql.Response) error {
 	raw, err := json.Marshal(req.Variables)
 	if err != nil {
 		return err //nolint:wrapcheck
@@ -32,41 +32,42 @@ func (c *stubGraphQLClient) MakeRequest(_ context.Context, req *graphql.Request,
 	return json.Unmarshal([]byte(c.data), resp.Data) //nolint:wrapcheck
 }
 
-func stubAccessRequestClient(data string) (*services.AccessRequestClient, *stubGraphQLClient) {
-	stub := &stubGraphQLClient{data: data}
+func stubAccessRequestClient(data string) (*services.AccessRequestClient, *accessRequestStub) {
+	stub := &accessRequestStub{data: data}
 
 	return services.NewAccessRequestClient(stub), stub
 }
 
-const (
-	permissionDenied = `{"__typename":"PermissionDeniedError","message":"no access"}`
-	notFound         = `{"__typename":"NotFoundError","message":"gone"}`
-	invalidInput     = `{"__typename":"InvalidInputError","message":"bad"}`
-)
+// accessRequestErrors are the error answers of the server, by the kind assertAccessRequestError checks.
+var accessRequestErrors = map[string]string{
+	"denied":   `{"__typename":"PermissionDeniedError","message":"no access"}`,
+	"notFound": `{"__typename":"NotFoundError","message":"gone"}`,
+	"invalid":  `{"__typename":"InvalidInputError","message":"bad"}`,
+}
 
 func TestAccessRequestGetErrors(t *testing.T) {
-	ctx := t.Context()
+	for kind, payload := range accessRequestErrors {
+		t.Run(kind, func(t *testing.T) {
+			client, _ := stubAccessRequestClient(`{"accessRequest":` + payload + `}`)
+			_, err := client.GetAccessRequest(t.Context(), "ar1")
+			assertAccessRequestError(t, kind, err)
+		})
+	}
 
-	client, _ := stubAccessRequestClient(`{"accessRequest":` + permissionDenied + `}`)
-	_, err := client.GetAccessRequest(ctx, "ar1")
+	t.Run("unknown type", func(t *testing.T) {
+		client, _ := stubAccessRequestClient(`{"accessRequest":null}`)
+		_, err := client.GetAccessRequest(t.Context(), "ar1")
+		require.ErrorIs(t, err, types.ErrUnknownType)
+	})
+}
 
-	var denied *types.ErrPermissionDenied
+func TestAccessRequestGetNilAssignee(t *testing.T) {
+	client, _ := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","id":"ar1","implementationAssignees":[null]}}`)
 
-	require.ErrorAs(t, err, &denied)
-
-	client, _ = stubAccessRequestClient(`{"accessRequest":` + notFound + `}`)
-	_, err = client.GetAccessRequest(ctx, "ar1")
-
-	var missing *types.ErrNotFound
-
-	require.ErrorAs(t, err, &missing)
-
-	client, _ = stubAccessRequestClient(`{"accessRequest":` + invalidInput + `}`)
-	_, err = client.GetAccessRequest(ctx, "ar1")
-
-	var invalid *types.ErrInvalidInput
-
-	require.ErrorAs(t, err, &invalid)
+	details, err := client.GetAccessRequest(t.Context(), "ar1")
+	require.NoError(t, err)
+	require.Len(t, details.ImplementationAssignees, 1)
+	assert.Nil(t, details.ImplementationAssignees[0])
 }
 
 func TestAccessRequestGetAssigneeThroughGroup(t *testing.T) {
@@ -117,16 +118,22 @@ func TestAccessRequestListNextCursor(t *testing.T) {
 }
 
 func TestAccessRequestListErrors(t *testing.T) {
-	for typename, payload := range map[string]string{"denied": permissionDenied, "notFound": notFound, "invalid": invalidInput} {
-		t.Run(typename, func(t *testing.T) {
+	for kind, payload := range accessRequestErrors {
+		t.Run(kind, func(t *testing.T) {
 			client, _ := stubAccessRequestClient(`{"accessRequests":` + payload + `}`)
 			_, err := client.ListAccessRequestsPage(t.Context(), types.PageRequest{})
-			assertTypedError(t, typename, err)
+			assertAccessRequestError(t, kind, err)
 		})
 	}
+
+	t.Run("unknown type", func(t *testing.T) {
+		client, _ := stubAccessRequestClient(`{"accessRequests":null}`)
+		_, err := client.ListAccessRequestsPage(t.Context(), types.PageRequest{})
+		require.ErrorIs(t, err, types.ErrUnknownType)
+	})
 }
 
-func assertTypedError(t *testing.T, kind string, err error) {
+func assertAccessRequestError(t *testing.T, kind string, err error) {
 	t.Helper()
 	require.Error(t, err)
 
@@ -139,60 +146,63 @@ func assertTypedError(t *testing.T, kind string, err error) {
 		var target *types.ErrNotFound
 
 		require.ErrorAs(t, err, &target)
-	default:
+	case "invalid":
 		var target *types.ErrInvalidInput
 
 		require.ErrorAs(t, err, &target)
+	default:
+		t.Fatalf("unknown error kind %q", kind)
 	}
-}
-
-// nestedErrorCases are the answers of the nested lists, on the access request and on the list itself.
-func nestedErrorCases(listField string) map[string]string {
-	cases := map[string]string{}
-
-	for kind, payload := range map[string]string{"denied": permissionDenied, "notFound": notFound, "invalid": invalidInput} {
-		cases[kind+" on request"] = `{"accessRequest":` + payload + `}`
-		cases[kind+" on list"] = `{"accessRequest":{"__typename":"AccessRequest","` + listField + `":` + payload + `}}`
-	}
-
-	return cases
-}
-
-func kindOf(name string) string {
-	for _, kind := range []string{"denied", "notFound", "invalid"} {
-		if len(name) >= len(kind) && name[:len(kind)] == kind {
-			return kind
-		}
-	}
-
-	return ""
 }
 
 func TestAccessRequestNestedListErrors(t *testing.T) {
-	ctx := t.Context()
-
-	for name, data := range nestedErrorCases("whatList") {
-		t.Run("what "+name, func(t *testing.T) {
-			client, _ := stubAccessRequestClient(data)
+	lists := map[string]func(ctx context.Context, client *services.AccessRequestClient) error{
+		"whatList": func(ctx context.Context, client *services.AccessRequestClient) error {
 			_, err := client.GetAccessRequestWhatListPage(ctx, "ar1", types.PageRequest{})
-			assertTypedError(t, kindOf(name), err)
-		})
-	}
 
-	for name, data := range nestedErrorCases("userList") {
-		t.Run("users "+name, func(t *testing.T) {
-			client, _ := stubAccessRequestClient(data)
+			return err //nolint:wrapcheck
+		},
+		"userList": func(ctx context.Context, client *services.AccessRequestClient) error {
 			_, err := client.GetAccessRequestUserListPage(ctx, "ar1", types.PageRequest{})
-			assertTypedError(t, kindOf(name), err)
-		})
+
+			return err //nolint:wrapcheck
+		},
+		"accessControlList": func(ctx context.Context, client *services.AccessRequestClient) error {
+			_, err := client.GetAccessRequestAccessControlListPage(ctx, "ar1", types.PageRequest{})
+
+			return err //nolint:wrapcheck
+		},
 	}
 
-	for name, data := range nestedErrorCases("accessControlList") {
-		t.Run("access controls "+name, func(t *testing.T) {
-			client, _ := stubAccessRequestClient(data)
-			_, err := client.GetAccessRequestAccessControlListPage(ctx, "ar1", types.PageRequest{})
-			assertTypedError(t, kindOf(name), err)
-		})
+	for field, getPage := range lists {
+		for kind, payload := range accessRequestErrors {
+			answers := map[string]string{
+				"request": `{"accessRequest":` + payload + `}`,
+				"list":    `{"accessRequest":{"__typename":"AccessRequest","` + field + `":` + payload + `}}`,
+			}
+
+			for level, data := range answers {
+				t.Run(field+" "+kind+" on "+level, func(t *testing.T) {
+					client, _ := stubAccessRequestClient(data)
+					err := getPage(t.Context(), client)
+					assertAccessRequestError(t, kind, err)
+
+					if kind == "notFound" {
+						assert.ErrorContains(t, err, `"ar1"`, "Expected the ID of the access request in the error")
+					}
+				})
+			}
+		}
+
+		for level, data := range map[string]string{
+			"request": `{"accessRequest":null}`,
+			"list":    `{"accessRequest":{"__typename":"AccessRequest","` + field + `":null}}`,
+		} {
+			t.Run(field+" unknown type on "+level, func(t *testing.T) {
+				client, _ := stubAccessRequestClient(data)
+				require.ErrorIs(t, getPage(t.Context(), client), types.ErrUnknownType)
+			})
+		}
 	}
 }
 

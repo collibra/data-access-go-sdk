@@ -47,6 +47,7 @@ func (a *AccessRequestClient) CreateAccessRequest(ctx context.Context, input typ
 
 // GetAccessRequest returns the access request with the given ID, with its creator and implementation assignees.
 // It returns types.ErrNotFound for an unknown ID and types.ErrPermissionDenied when the caller may not read it.
+// ImplementationAssignees can contain nil entries.
 func (a *AccessRequestClient) GetAccessRequest(ctx context.Context, id string) (*types.AccessRequestDetails, error) {
 	result, err := schema.GetAccessRequest(ctx, a.client, id)
 	if err != nil {
@@ -63,7 +64,7 @@ func (a *AccessRequestClient) GetAccessRequest(ctx context.Context, id string) (
 	case *schema.GetAccessRequestAccessRequestInvalidInputError:
 		return nil, types.NewErrInvalidInput(response.Message)
 	default:
-		return nil, fmt.Errorf("unexpected response type: %T", response)
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 	}
 }
 
@@ -119,7 +120,7 @@ func (a *AccessRequestClient) listAccessRequestsLoader(options *AccessRequestLis
 		case *schema.ListAccessRequestsAccessRequestsPermissionDeniedError:
 			return nil, nil, types.NewErrPermissionDenied("listAccessRequests", response.Message)
 		default:
-			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 		}
 	}
 }
@@ -144,6 +145,7 @@ func WithAccessRequestWhatListFilter(input *types.AccessRequestWhatItemFilterByI
 }
 
 // GetAccessRequestWhatList returns what the access request asks for: data objects with their permissions and access controls, each with its outcome.
+// The order cannot be changed.
 // AccessRequestWhatItem.AccessControl is a union: *types.AccessRequestWhatItemAccessControl on success, or an error type such as
 // *types.AccessRequestWhatItemAccessControlPermissionDeniedError when that access control cannot be read, so type-switch on it.
 // To close the iterator ensure to cancel the context.
@@ -170,7 +172,7 @@ func (a *AccessRequestClient) whatListLoader(id string, options *AccessRequestWh
 
 		switch response := output.AccessRequest.(type) {
 		case *schema.GetAccessRequestWhatListAccessRequest:
-			return whatListConnection(response.WhatList)
+			return whatListConnection(id, response.WhatList)
 		case *schema.GetAccessRequestWhatListAccessRequestNotFoundError:
 			return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 		case *schema.GetAccessRequestWhatListAccessRequestPermissionDeniedError:
@@ -178,23 +180,23 @@ func (a *AccessRequestClient) whatListLoader(id string, options *AccessRequestWh
 		case *schema.GetAccessRequestWhatListAccessRequestInvalidInputError:
 			return nil, nil, types.NewErrInvalidInput(response.Message)
 		default:
-			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 		}
 	}
 }
 
-func whatListConnection(list schema.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult) (*types.PageInfo, []types.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge, error) {
+func whatListConnection(id string, list schema.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionResult) (*types.PageInfo, []types.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnectionEdgesAccessRequestWhatItemEdge, error) {
 	switch response := list.(type) {
 	case *schema.GetAccessRequestWhatListAccessRequestWhatListAccessRequestWhatItemConnection:
 		return &response.PageInfo.PageInfo, response.Edges, nil
 	case *schema.GetAccessRequestWhatListAccessRequestWhatListNotFoundError:
-		return nil, nil, types.NewErrNotFound("", response.Typename, response.Message)
+		return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 	case *schema.GetAccessRequestWhatListAccessRequestWhatListPermissionDeniedError:
 		return nil, nil, types.NewErrPermissionDenied("getAccessRequestWhatList", response.Message)
 	case *schema.GetAccessRequestWhatListAccessRequestWhatListInvalidInputError:
 		return nil, nil, types.NewErrInvalidInput(response.Message)
 	default:
-		return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+		return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 	}
 }
 
@@ -217,7 +219,7 @@ func WithAccessRequestUserListSearch(search string) func(options *AccessRequestU
 	}
 }
 
-// GetAccessRequestUserList returns the beneficiary users of the access request, ordered by name.
+// GetAccessRequestUserList returns the beneficiary users of the access request, always ordered by name.
 // To close the iterator ensure to cancel the context.
 func (a *AccessRequestClient) GetAccessRequestUserList(ctx context.Context, id string, ops ...func(options *AccessRequestUserListOptions)) iter.Seq2[*types.User, error] {
 	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.User], error) {
@@ -241,7 +243,7 @@ func (a *AccessRequestClient) userListLoader(id string, options *AccessRequestUs
 
 		switch response := output.AccessRequest.(type) {
 		case *schema.GetAccessRequestUserListAccessRequest:
-			return userListConnection(response.UserList)
+			return userListConnection(id, response.UserList)
 		case *schema.GetAccessRequestUserListAccessRequestNotFoundError:
 			return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 		case *schema.GetAccessRequestUserListAccessRequestPermissionDeniedError:
@@ -249,23 +251,23 @@ func (a *AccessRequestClient) userListLoader(id string, options *AccessRequestUs
 		case *schema.GetAccessRequestUserListAccessRequestInvalidInputError:
 			return nil, nil, types.NewErrInvalidInput(response.Message)
 		default:
-			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 		}
 	}
 }
 
-func userListConnection(list schema.GetAccessRequestUserListAccessRequestUserListUserConnectionResult) (*types.PageInfo, []types.GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge, error) {
+func userListConnection(id string, list schema.GetAccessRequestUserListAccessRequestUserListUserConnectionResult) (*types.PageInfo, []types.GetAccessRequestUserListAccessRequestUserListUserConnectionEdgesUserEdge, error) {
 	switch response := list.(type) {
 	case *schema.GetAccessRequestUserListAccessRequestUserListUserConnection:
 		return &response.PageInfo.PageInfo, response.Edges, nil
 	case *schema.GetAccessRequestUserListAccessRequestUserListNotFoundError:
-		return nil, nil, types.NewErrNotFound("", response.Typename, response.Message)
+		return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 	case *schema.GetAccessRequestUserListAccessRequestUserListPermissionDeniedError:
 		return nil, nil, types.NewErrPermissionDenied("getAccessRequestUserList", response.Message)
 	case *schema.GetAccessRequestUserListAccessRequestUserListInvalidInputError:
 		return nil, nil, types.NewErrInvalidInput(response.Message)
 	default:
-		return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+		return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 	}
 }
 
@@ -296,7 +298,7 @@ func WithAccessRequestAccessControlListFilter(input *types.AccessRequestAccessCo
 	}
 }
 
-// GetAccessRequestAccessControlList returns the beneficiary groups and access controls of the access request, ordered by name.
+// GetAccessRequestAccessControlList returns the beneficiary groups and access controls of the access request, always ordered by name.
 // To close the iterator ensure to cancel the context.
 func (a *AccessRequestClient) GetAccessRequestAccessControlList(ctx context.Context, id string, ops ...func(options *AccessRequestAccessControlListOptions)) iter.Seq2[*types.AccessControlSummary, error] {
 	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessControlSummary], error) {
@@ -320,7 +322,7 @@ func (a *AccessRequestClient) accessControlListLoader(id string, options *Access
 
 		switch response := output.AccessRequest.(type) {
 		case *schema.GetAccessRequestAccessControlListAccessRequest:
-			return accessControlListConnection(response.AccessControlList)
+			return accessControlListConnection(id, response.AccessControlList)
 		case *schema.GetAccessRequestAccessControlListAccessRequestNotFoundError:
 			return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 		case *schema.GetAccessRequestAccessControlListAccessRequestPermissionDeniedError:
@@ -328,23 +330,23 @@ func (a *AccessRequestClient) accessControlListLoader(id string, options *Access
 		case *schema.GetAccessRequestAccessControlListAccessRequestInvalidInputError:
 			return nil, nil, types.NewErrInvalidInput(response.Message)
 		default:
-			return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+			return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 		}
 	}
 }
 
-func accessControlListConnection(list schema.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult) (*types.PageInfo, []types.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge, error) {
+func accessControlListConnection(id string, list schema.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionResult) (*types.PageInfo, []types.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge, error) {
 	switch response := list.(type) {
 	case *schema.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnection:
 		return &response.PageInfo.PageInfo, response.Edges, nil
 	case *schema.GetAccessRequestAccessControlListAccessRequestAccessControlListNotFoundError:
-		return nil, nil, types.NewErrNotFound("", response.Typename, response.Message)
+		return nil, nil, types.NewErrNotFound(id, response.Typename, response.Message)
 	case *schema.GetAccessRequestAccessControlListAccessRequestAccessControlListPermissionDeniedError:
 		return nil, nil, types.NewErrPermissionDenied("getAccessRequestAccessControlList", response.Message)
 	case *schema.GetAccessRequestAccessControlListAccessRequestAccessControlListInvalidInputError:
 		return nil, nil, types.NewErrInvalidInput(response.Message)
 	default:
-		return nil, nil, fmt.Errorf("unexpected type '%T'", response)
+		return nil, nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
 	}
 }
 
