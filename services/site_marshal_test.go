@@ -50,3 +50,26 @@ func TestRootParameterDefinitionInput_marshalsOauthDefinition(t *testing.T) {
 	assert.Equal(t, "access-token", decoded.Oauth["accessTokenParameter"])
 	assert.Len(t, decoded.Oauth["clientParameters"], 1)
 }
+
+func TestParameterDefinitionInput_omitsMandatoryWhenWhenUnset(t *testing.T) {
+	encoded, err := json.Marshal(types.ParameterDefinitionInput{Key: "host", Type: types.ParameterTypeParameter})
+	require.NoError(t, err)
+
+	var decoded map[string]any
+	require.NoError(t, json.Unmarshal(encoded, &decoded))
+	assert.NotContains(t, decoded, "mandatoryWhen")
+}
+
+func TestParameterDefinitionInput_marshalsMandatoryWhen(t *testing.T) {
+	var mandatoryWhen any = map[string]any{
+		"conditions": []any{map[string]any{"parameter": "enabled", "operator": "CONDITION_OPERATOR_EQUALS", "value": "false"}},
+		"message":    "Provide at least one pair.",
+	}
+
+	encoded, err := json.Marshal(types.ParameterDefinitionInput{Key: "map", MandatoryWhen: &mandatoryWhen})
+	require.NoError(t, err)
+
+	var decoded map[string]any
+	require.NoError(t, json.Unmarshal(encoded, &decoded))
+	assert.Equal(t, mandatoryWhen, decoded["mandatoryWhen"])
+}
