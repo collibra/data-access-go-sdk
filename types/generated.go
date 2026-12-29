@@ -118,7 +118,6 @@ type AccessControlWhoListFilter = schema.AccessControlWhoListFilter
 type AccessControlWhoOrderByInput = schema.AccessControlWhoOrderByInput
 type AccessFilterInput = schema.AccessFilterInput
 type AccessRequest = schema.AccessRequest
-type AccessRequestAccessControl = schema.AccessRequestAccessControl
 type AccessRequestAccessControlListFilterInput = schema.AccessRequestAccessControlListFilterInput
 type AccessRequestAccessControlWhatInput = schema.AccessRequestAccessControlWhatInput
 type AccessRequestDataObjectWhatInput = schema.AccessRequestDataObjectWhatInput

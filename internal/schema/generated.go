@@ -2640,33 +2640,6 @@ func (v *AccessRequest) GetAnyExpirationAllowed() bool { return v.AnyExpirationA
 // GetWorkflowInstanceId returns AccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
 func (v *AccessRequest) GetWorkflowInstanceId() *string { return v.WorkflowInstanceId }
 
-// AccessRequestAccessControl includes the GraphQL fields of AccessControl requested by the fragment AccessRequestAccessControl.
-// The GraphQL type's documentation follows.
-//
-// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
-type AccessRequestAccessControl struct {
-	// Unique identifier of the access control.
-	Id string `json:"id"`
-	// Name of the access control.
-	Name string `json:"name"`
-	// Action of the access control to determine if it is a grant, mask, filter or group.
-	Action AccessControlAction `json:"action"`
-	// State of the access control.
-	State AccessControlState `json:"state"`
-}
-
-// GetId returns AccessRequestAccessControl.Id, and is useful for accessing the field via an interface.
-func (v *AccessRequestAccessControl) GetId() string { return v.Id }
-
-// GetName returns AccessRequestAccessControl.Name, and is useful for accessing the field via an interface.
-func (v *AccessRequestAccessControl) GetName() string { return v.Name }
-
-// GetAction returns AccessRequestAccessControl.Action, and is useful for accessing the field via an interface.
-func (v *AccessRequestAccessControl) GetAction() AccessControlAction { return v.Action }
-
-// GetState returns AccessRequestAccessControl.State, and is useful for accessing the field via an interface.
-func (v *AccessRequestAccessControl) GetState() AccessControlState { return v.State }
-
 // Filter options for the access-control beneficiary list of an access request.
 type AccessRequestAccessControlListFilterInput struct {
 	// Only return beneficiaries whose access control has one of these actions (e.g. pass `Group` to get only groups). When omitted, all access-control beneficiaries including groups are returned.
@@ -2973,8 +2946,8 @@ func (v *AccessRequestDetailsCreatedByUser) __premarshalJSON() (*__premarshalAcc
 //
 // Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
 type AccessRequestDetailsImplementationAssigneesAccessControl struct {
-	Typename                   *string `json:"__typename"`
-	AccessRequestAccessControl `json:"-"`
+	Typename             *string `json:"__typename"`
+	AccessControlSummary `json:"-"`
 }
 
 // GetTypename returns AccessRequestDetailsImplementationAssigneesAccessControl.Typename, and is useful for accessing the field via an interface.
@@ -2984,22 +2957,27 @@ func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetTypename()
 
 // GetId returns AccessRequestDetailsImplementationAssigneesAccessControl.Id, and is useful for accessing the field via an interface.
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetId() string {
-	return v.AccessRequestAccessControl.Id
+	return v.AccessControlSummary.Id
 }
 
 // GetName returns AccessRequestDetailsImplementationAssigneesAccessControl.Name, and is useful for accessing the field via an interface.
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetName() string {
-	return v.AccessRequestAccessControl.Name
+	return v.AccessControlSummary.Name
 }
 
 // GetAction returns AccessRequestDetailsImplementationAssigneesAccessControl.Action, and is useful for accessing the field via an interface.
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetAction() AccessControlAction {
-	return v.AccessRequestAccessControl.Action
+	return v.AccessControlSummary.Action
 }
 
 // GetState returns AccessRequestDetailsImplementationAssigneesAccessControl.State, and is useful for accessing the field via an interface.
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetState() AccessControlState {
-	return v.AccessRequestAccessControl.State
+	return v.AccessControlSummary.State
+}
+
+// GetCategory returns AccessRequestDetailsImplementationAssigneesAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *AccessRequestDetailsImplementationAssigneesAccessControl) GetCategory() *AccessControlSummaryCategoryGrantCategory {
+	return v.AccessControlSummary.Category
 }
 
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) UnmarshalJSON(b []byte) error {
@@ -3020,7 +2998,7 @@ func (v *AccessRequestDetailsImplementationAssigneesAccessControl) UnmarshalJSON
 	}
 
 	err = json.Unmarshal(
-		b, &v.AccessRequestAccessControl)
+		b, &v.AccessControlSummary)
 	if err != nil {
 		return err
 	}
@@ -3037,6 +3015,8 @@ type __premarshalAccessRequestDetailsImplementationAssigneesAccessControl struct
 	Action AccessControlAction `json:"action"`
 
 	State AccessControlState `json:"state"`
+
+	Category *AccessControlSummaryCategoryGrantCategory `json:"category"`
 }
 
 func (v *AccessRequestDetailsImplementationAssigneesAccessControl) MarshalJSON() ([]byte, error) {
@@ -3051,10 +3031,11 @@ func (v *AccessRequestDetailsImplementationAssigneesAccessControl) __premarshalJ
 	var retval __premarshalAccessRequestDetailsImplementationAssigneesAccessControl
 
 	retval.Typename = v.Typename
-	retval.Id = v.AccessRequestAccessControl.Id
-	retval.Name = v.AccessRequestAccessControl.Name
-	retval.Action = v.AccessRequestAccessControl.Action
-	retval.State = v.AccessRequestAccessControl.State
+	retval.Id = v.AccessControlSummary.Id
+	retval.Name = v.AccessControlSummary.Name
+	retval.Action = v.AccessControlSummary.Action
+	retval.State = v.AccessControlSummary.State
+	retval.Category = v.AccessControlSummary.Category
 	return &retval, nil
 }
 
@@ -3520,29 +3501,32 @@ func (v *AccessRequestWhatItem) __premarshalJSON() (*__premarshalAccessRequestWh
 //
 // Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
 type AccessRequestWhatItemAccessControl struct {
-	Typename                   *string `json:"__typename"`
-	AccessRequestAccessControl `json:"-"`
+	Typename             *string `json:"__typename"`
+	AccessControlSummary `json:"-"`
 }
 
 // GetTypename returns AccessRequestWhatItemAccessControl.Typename, and is useful for accessing the field via an interface.
 func (v *AccessRequestWhatItemAccessControl) GetTypename() *string { return v.Typename }
 
 // GetId returns AccessRequestWhatItemAccessControl.Id, and is useful for accessing the field via an interface.
-func (v *AccessRequestWhatItemAccessControl) GetId() string { return v.AccessRequestAccessControl.Id }
+func (v *AccessRequestWhatItemAccessControl) GetId() string { return v.AccessControlSummary.Id }
 
 // GetName returns AccessRequestWhatItemAccessControl.Name, and is useful for accessing the field via an interface.
-func (v *AccessRequestWhatItemAccessControl) GetName() string {
-	return v.AccessRequestAccessControl.Name
-}
+func (v *AccessRequestWhatItemAccessControl) GetName() string { return v.AccessControlSummary.Name }
 
 // GetAction returns AccessRequestWhatItemAccessControl.Action, and is useful for accessing the field via an interface.
 func (v *AccessRequestWhatItemAccessControl) GetAction() AccessControlAction {
-	return v.AccessRequestAccessControl.Action
+	return v.AccessControlSummary.Action
 }
 
 // GetState returns AccessRequestWhatItemAccessControl.State, and is useful for accessing the field via an interface.
 func (v *AccessRequestWhatItemAccessControl) GetState() AccessControlState {
-	return v.AccessRequestAccessControl.State
+	return v.AccessControlSummary.State
+}
+
+// GetCategory returns AccessRequestWhatItemAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControl) GetCategory() *AccessControlSummaryCategoryGrantCategory {
+	return v.AccessControlSummary.Category
 }
 
 func (v *AccessRequestWhatItemAccessControl) UnmarshalJSON(b []byte) error {
@@ -3563,7 +3547,7 @@ func (v *AccessRequestWhatItemAccessControl) UnmarshalJSON(b []byte) error {
 	}
 
 	err = json.Unmarshal(
-		b, &v.AccessRequestAccessControl)
+		b, &v.AccessControlSummary)
 	if err != nil {
 		return err
 	}
@@ -3580,6 +3564,8 @@ type __premarshalAccessRequestWhatItemAccessControl struct {
 	Action AccessControlAction `json:"action"`
 
 	State AccessControlState `json:"state"`
+
+	Category *AccessControlSummaryCategoryGrantCategory `json:"category"`
 }
 
 func (v *AccessRequestWhatItemAccessControl) MarshalJSON() ([]byte, error) {
@@ -3594,10 +3580,11 @@ func (v *AccessRequestWhatItemAccessControl) __premarshalJSON() (*__premarshalAc
 	var retval __premarshalAccessRequestWhatItemAccessControl
 
 	retval.Typename = v.Typename
-	retval.Id = v.AccessRequestAccessControl.Id
-	retval.Name = v.AccessRequestAccessControl.Name
-	retval.Action = v.AccessRequestAccessControl.Action
-	retval.State = v.AccessRequestAccessControl.State
+	retval.Id = v.AccessControlSummary.Id
+	retval.Name = v.AccessControlSummary.Name
+	retval.Action = v.AccessControlSummary.Action
+	retval.State = v.AccessControlSummary.State
+	retval.Category = v.AccessControlSummary.Category
 	return &retval, nil
 }
 
@@ -25053,27 +25040,32 @@ func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessCo
 //
 // Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
 type GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl struct {
-	AccessRequestAccessControl `json:"-"`
+	AccessControlSummary `json:"-"`
 }
 
 // GetId returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Id, and is useful for accessing the field via an interface.
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetId() string {
-	return v.AccessRequestAccessControl.Id
+	return v.AccessControlSummary.Id
 }
 
 // GetName returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Name, and is useful for accessing the field via an interface.
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetName() string {
-	return v.AccessRequestAccessControl.Name
+	return v.AccessControlSummary.Name
 }
 
 // GetAction returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Action, and is useful for accessing the field via an interface.
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetAction() AccessControlAction {
-	return v.AccessRequestAccessControl.Action
+	return v.AccessControlSummary.Action
 }
 
 // GetState returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.State, and is useful for accessing the field via an interface.
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetState() AccessControlState {
-	return v.AccessRequestAccessControl.State
+	return v.AccessControlSummary.State
+}
+
+// GetCategory returns GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) GetCategory() *AccessControlSummaryCategoryGrantCategory {
+	return v.AccessControlSummary.Category
 }
 
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) UnmarshalJSON(b []byte) error {
@@ -25094,7 +25086,7 @@ func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessCo
 	}
 
 	err = json.Unmarshal(
-		b, &v.AccessRequestAccessControl)
+		b, &v.AccessControlSummary)
 	if err != nil {
 		return err
 	}
@@ -25109,6 +25101,8 @@ type __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlList
 	Action AccessControlAction `json:"action"`
 
 	State AccessControlState `json:"state"`
+
+	Category *AccessControlSummaryCategoryGrantCategory `json:"category"`
 }
 
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) MarshalJSON() ([]byte, error) {
@@ -25122,10 +25116,11 @@ func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessCo
 func (v *GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl) __premarshalJSON() (*__premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl, error) {
 	var retval __premarshalGetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdgeNodeAccessControl
 
-	retval.Id = v.AccessRequestAccessControl.Id
-	retval.Name = v.AccessRequestAccessControl.Name
-	retval.Action = v.AccessRequestAccessControl.Action
-	retval.State = v.AccessRequestAccessControl.State
+	retval.Id = v.AccessControlSummary.Id
+	retval.Name = v.AccessControlSummary.Name
+	retval.Action = v.AccessControlSummary.Action
+	retval.State = v.AccessControlSummary.State
+	retval.Category = v.AccessControlSummary.Category
 	return &retval, nil
 }
 
@@ -61971,7 +61966,7 @@ fragment AccessRequestDetails on AccessRequest {
 		... on User {
 			... User
 		}
-		... AccessRequestAccessControl
+		... AccessControlSummary
 	}
 }
 fragment PermissionDeniedError on PermissionDeniedError {
@@ -62003,11 +61998,21 @@ fragment User on User {
 	email
 	type
 }
-fragment AccessRequestAccessControl on AccessControl {
+fragment AccessControlSummary on AccessControl {
 	id
 	name
 	action
 	state
+	category {
+		... GrantCategory
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
 }
 `
 
@@ -62051,7 +62056,7 @@ query GetAccessRequestAccessControlList ($id: ID!, $after: String, $limit: Int, 
 					edges {
 						cursor
 						node {
-							... AccessRequestAccessControl
+							... AccessControlSummary
 						}
 					}
 				}
@@ -62069,11 +62074,14 @@ fragment PageInfo on PageInfo {
 	hasNextPage
 	startCursor
 }
-fragment AccessRequestAccessControl on AccessControl {
+fragment AccessControlSummary on AccessControl {
 	id
 	name
 	action
 	state
+	category {
+		... GrantCategory
+	}
 }
 fragment PermissionDeniedError on PermissionDeniedError {
 	message
@@ -62083,6 +62091,13 @@ fragment NotFoundError on NotFoundError {
 }
 fragment InvalidInputError on InvalidInputError {
 	message
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
 }
 `
 
@@ -62244,7 +62259,7 @@ fragment AccessRequestWhatItem on AccessRequestWhatItem {
 	}
 	accessControl {
 		__typename
-		... AccessRequestAccessControl
+		... AccessControlSummary
 	}
 }
 fragment PermissionDeniedError on PermissionDeniedError {
@@ -62272,15 +62287,25 @@ fragment DataObject on DataObject {
 		... Permission
 	}
 }
-fragment AccessRequestAccessControl on AccessControl {
+fragment AccessControlSummary on AccessControl {
 	id
 	name
 	action
 	state
+	category {
+		... GrantCategory
+	}
 }
 fragment Permission on Permission {
 	name
 	description
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
 }
 `
 
@@ -63663,7 +63688,7 @@ fragment AccessRequestDetails on AccessRequest {
 		... on User {
 			... User
 		}
-		... AccessRequestAccessControl
+		... AccessControlSummary
 	}
 }
 fragment PermissionDeniedError on PermissionDeniedError {
@@ -63695,11 +63720,21 @@ fragment User on User {
 	email
 	type
 }
-fragment AccessRequestAccessControl on AccessControl {
+fragment AccessControlSummary on AccessControl {
 	id
 	name
 	action
 	state
+	category {
+		... GrantCategory
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
 }
 `
 

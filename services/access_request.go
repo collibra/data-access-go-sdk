@@ -298,14 +298,14 @@ func WithAccessRequestAccessControlListFilter(input *types.AccessRequestAccessCo
 
 // GetAccessRequestAccessControlList returns the beneficiary groups and access controls of the access request, ordered by name.
 // To close the iterator ensure to cancel the context.
-func (a *AccessRequestClient) GetAccessRequestAccessControlList(ctx context.Context, id string, ops ...func(options *AccessRequestAccessControlListOptions)) iter.Seq2[*types.AccessRequestAccessControl, error] {
-	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessRequestAccessControl], error) {
+func (a *AccessRequestClient) GetAccessRequestAccessControlList(ctx context.Context, id string, ops ...func(options *AccessRequestAccessControlListOptions)) iter.Seq2[*types.AccessControlSummary, error] {
+	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessControlSummary], error) {
 		return a.GetAccessRequestAccessControlListPage(ctx, id, request, ops...)
 	})
 }
 
 // GetAccessRequestAccessControlListPage returns one page of the access controls listed by GetAccessRequestAccessControlList.
-func (a *AccessRequestClient) GetAccessRequestAccessControlListPage(ctx context.Context, id string, request types.PageRequest, ops ...func(options *AccessRequestAccessControlListOptions)) (types.Page[types.AccessRequestAccessControl], error) {
+func (a *AccessRequestClient) GetAccessRequestAccessControlListPage(ctx context.Context, id string, request types.PageRequest, ops ...func(options *AccessRequestAccessControlListOptions)) (types.Page[types.AccessControlSummary], error) {
 	options := applyOptions(ops)
 
 	return internal.FetchPage(ctx, request, a.accessControlListLoader(id, &options), requestAccessControlEdge)
@@ -348,10 +348,10 @@ func accessControlListConnection(list schema.GetAccessRequestAccessControlListAc
 	}
 }
 
-func requestAccessControlEdge(edge *types.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge) (*string, *schema.AccessRequestAccessControl, error) {
+func requestAccessControlEdge(edge *types.GetAccessRequestAccessControlListAccessRequestAccessControlListAccessControlConnectionEdgesAccessControlEdge) (*string, *schema.AccessControlSummary, error) {
 	if edge.Node == nil {
 		return edge.Cursor, nil, nil
 	}
 
-	return edge.Cursor, &edge.Node.AccessRequestAccessControl, nil
+	return edge.Cursor, &edge.Node.AccessControlSummary, nil
 }

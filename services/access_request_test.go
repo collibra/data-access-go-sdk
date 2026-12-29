@@ -378,11 +378,11 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 		const limit = 1
 
 		keys := assertPagesMatchIterator(&suite.Suite, limit,
-			func(after *string) (types.Page[types.AccessRequestAccessControl], error) {
+			func(after *string) (types.Page[types.AccessControlSummary], error) {
 				return client.GetAccessRequestAccessControlListPage(ctx, second.Id, types.PageRequest{After: after, Limit: limit})
 			},
 			client.GetAccessRequestAccessControlList(ctx, second.Id),
-			func(item *types.AccessRequestAccessControl) string { return item.Id },
+			func(item *types.AccessControlSummary) string { return item.Id },
 		)
 		suite.Equal([]string{grant.Id, other.Id}, keys, "Expected the access controls ordered by name")
 

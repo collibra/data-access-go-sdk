@@ -32,15 +32,8 @@ fragment AccessRequestDetails on AccessRequest {
         ... on User {
             ... User
         }
-        ... AccessRequestAccessControl
+        ... AccessControlSummary
     }
-}
-
-fragment AccessRequestAccessControl on AccessControl {
-    id
-    name
-    action
-    state
 }
 
 fragment AccessRequestWhatItem on AccessRequestWhatItem {
@@ -54,7 +47,7 @@ fragment AccessRequestWhatItem on AccessRequestWhatItem {
     }
     accessControl {
         __typename
-        ... AccessRequestAccessControl
+        ... AccessControlSummary
     }
 }
 
@@ -157,7 +150,7 @@ query GetAccessRequestAccessControlList($id: ID!, $after: String, $limit: Int, $
                     edges {
                         cursor
                         node {
-                            ... AccessRequestAccessControl
+                            ... AccessControlSummary
                         }
                     }
                 }
