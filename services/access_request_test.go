@@ -3,6 +3,7 @@ package services_test
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/suite"
@@ -124,11 +125,24 @@ func (suite *AccessRequestServiceTestSuite) createAccessControl(name string, act
 	return accessControl
 }
 
-func (suite *AccessRequestServiceTestSuite) createAccessRequest(name string, who types.AccessRequestWhoInput, what ...types.AccessRequestWhatInput) *types.AccessRequest {
+// createUser creates a user; users cannot be deleted through the SDK, so the name is unique.
+func (suite *AccessRequestServiceTestSuite) createUser(name string) *types.User {
+	email := "test.user+" + uuid.NewString() + "@example.com"
+	userType := types.UserTypeHuman
+
+	user, err := suite.sdkClient.User().CreateUser(suite.T().Context(), types.UserInput{Name: &name, Email: &email, Type: &userType})
+	suite.Require().NoError(err, "Failed to create user %s", name)
+	suite.Require().NotNil(user)
+
+	return user
+}
+
+func (suite *AccessRequestServiceTestSuite) createAccessRequest(name string, who types.AccessRequestWhoInput, expiresAt *time.Time, what ...types.AccessRequestWhatInput) *types.AccessRequest {
 	accessRequest, err := suite.accessRequestClient.CreateAccessRequest(suite.T().Context(), types.AccessRequestInput{
-		Name: &name,
-		Who:  &who,
-		What: what,
+		Name:                    &name,
+		Who:                     &who,
+		What:                    what,
+		ImplementationExpiresAt: expiresAt,
 	})
 	suite.Require().NoError(err, "Failed to create access request %s", name)
 	suite.Require().NotNil(accessRequest)
@@ -148,7 +162,7 @@ func (suite *AccessRequestServiceTestSuite) listAccessRequestIds(ops ...func(*se
 	return ids
 }
 
-// TestReadAccessRequests creates two access requests (access requests cannot be deleted through the API, so they stay on the instance)
+// TestReadAccessRequests creates three access requests (access requests cannot be deleted through the API, so they stay on the instance)
 // and reads them back through get, list, WHAT list, user list and access control list.
 func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 	ctx := suite.T().Context()
@@ -162,11 +176,12 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 	other := suite.createAccessControl(prefix+" b other", types.AccessControlActionGrant)
 
 	dataObject := types.AccessRequestWhatInput{DataObject: &types.AccessRequestDataObjectWhatInput{Id: suite.dataObjectId, Permissions: []string{"SELECT"}}}
-	first := suite.createAccessRequest(prefix+" first", types.AccessRequestWhoInput{Users: []string{suite.createdUser.Id}}, dataObject)
+	expiresAt := time.Now().Add(30 * 24 * time.Hour).UTC().Truncate(time.Second)
+	first := suite.createAccessRequest(prefix+" first", types.AccessRequestWhoInput{Users: []string{suite.createdUser.Id}}, &expiresAt, dataObject)
 	// The API does not accept data objects and access controls in one request.
-	third := suite.createAccessRequest(prefix+" third", types.AccessRequestWhoInput{Users: []string{suite.createdUser.Id}},
+	third := suite.createAccessRequest(prefix+" third", types.AccessRequestWhoInput{Users: []string{suite.createdUser.Id}}, nil,
 		types.AccessRequestWhatInput{AccessControl: &types.AccessRequestAccessControlWhatInput{Id: grant.Id}})
-	second := suite.createAccessRequest(prefix+" second", types.AccessRequestWhoInput{AccessControls: []string{grant.Id, other.Id}}, dataObject)
+	second := suite.createAccessRequest(prefix+" second", types.AccessRequestWhoInput{AccessControls: []string{grant.Id, other.Id}}, nil, dataObject)
 
 	suite.Run("Get", func() {
 		details, err := client.GetAccessRequest(ctx, first.Id)
@@ -177,7 +192,9 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 		suite.NotEmpty(details.ProcessingSteps, "Expected processing steps")
 		suite.Require().NotNil(details.CreatedBy)
 		suite.Equal(me.Id, details.CreatedBy.Id)
-		suite.T().Logf("status=%s outcome=%s steps=%v expiresAt=%v assignees=%d", details.Status, details.Outcome, details.ProcessingSteps, details.ImplementationExpiresAt, len(details.ImplementationAssignees))
+		suite.NotEmpty(details.ImplementationAssignees, "Expected implementation assignees")
+		suite.Require().NotNil(details.ImplementationExpiresAt, "Expected the requested expiry")
+		suite.WithinDuration(expiresAt, *details.ImplementationExpiresAt, time.Second)
 	})
 
 	suite.Run("Get unknown", func() {
@@ -333,6 +350,22 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 			}
 		})
 		suite.Len(found, 1)
+
+		// Two more beneficiaries with names that sort after the first one, to show paging and order.
+		userA := suite.createUser(prefix + " user a")
+		userB := suite.createUser(prefix + " user b")
+		many := suite.createAccessRequest(prefix+" many users", types.AccessRequestWhoInput{Users: []string{userB.Id, userA.Id}}, nil, dataObject)
+
+		const limit = 1
+
+		keys := assertPagesMatchIterator(&suite.Suite, limit,
+			func(after *string) (types.Page[types.User], error) {
+				return client.GetAccessRequestUserListPage(ctx, many.Id, types.PageRequest{After: after, Limit: limit})
+			},
+			client.GetAccessRequestUserList(ctx, many.Id),
+			func(item *types.User) string { return item.Id },
+		)
+		suite.Equal([]string{userA.Id, userB.Id}, keys, "Expected the users ordered by name")
 
 		none := client.GetAccessRequestUserList(ctx, first.Id, services.WithAccessRequestUserListSearch(uuid.NewString()))
 		for _, err := range none {
