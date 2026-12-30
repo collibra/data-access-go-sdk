@@ -1,0 +1,112 @@
+fragment Comment on Comment {
+    id
+    entityId
+    entityType
+    createdBy {
+        ... User
+    }
+    createdAt
+    modifiedAt
+    threadId
+    # Aliased: the error types also have a message field, of another type.
+    messageValue: message {
+        __typename
+        ... on UserMessage {
+            message
+        }
+        ... on AccessRequestStatusUpdate {
+            status
+            outcome
+        }
+        ... on AccessRequestApprovalDecisionUpdate {
+            performedBy {
+                ... User
+            }
+            decision
+            reason
+        }
+        ... on AccessRequestImplementationUpdate {
+            options {
+                __typename
+                ... AccessControlSummary
+                ... DataObject
+            }
+            implementedThrough {
+                ... AccessControlSummary
+            }
+        }
+    }
+}
+
+fragment CommentConnection on CommentConnection {
+    pageInfo {
+        ... PageInfo
+    }
+    edges {
+        cursor
+        node {
+            ... Comment
+        }
+    }
+}
+
+query ListComments($entityId: ID!, $after: String, $limit: Int, $order: [CommentOrderByInput!]) {
+    comments(entityId: $entityId, after: $after, limit: $limit, order: $order) {
+        __typename
+        ... CommentConnection
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query ListCommentThread($commentId: ID!, $after: String, $limit: Int, $order: [CommentOrderByInput!]) {
+    comment(id: $commentId) {
+        __typename
+        ... on Comment {
+            entityId
+            thread(after: $after, limit: $limit, order: $order) {
+                __typename
+                ... CommentConnection
+                ... PermissionDeniedError
+                ... NotFoundError
+                ... InvalidInputError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation CreateComment($input: CommentInput!) {
+    createComment(input: $input) {
+        __typename
+        ... Comment
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation UpdateComment($input: CommentUpdateInput!) {
+    updateComment(input: $input) {
+        __typename
+        ... Comment
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation DeleteComment($id: ID!) {
+    deleteComment(id: $id) {
+        __typename
+        ... on DeleteComment {
+            success
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
