@@ -76,7 +76,12 @@ func (suite *AccessRequestServiceTestSuite) TestActOnAccessRequests() {
 		accessRequest := suite.newDataObjectRequest(prefix + " add who unknown")
 
 		_, err := client.AddWhoToAccessControlFromAccessRequest(ctx, uuid.NewString(), accessRequest.Id, []types.WhoItemInput{{User: &suite.createdUser.Id}})
-		suite.Require().Error(err)
+
+		// The instance answers a GraphQL error for an unknown access control, not a NotFoundError result.
+		var clientErr *types.ErrClient
+
+		suite.Require().ErrorAs(err, &clientErr)
+		suite.Require().ErrorContains(err, "NOT_FOUND")
 
 		_, err = client.CloseAccessRequest(ctx, types.CloseAccessRequestInput{Id: accessRequest.Id})
 		suite.Require().NoError(err)
@@ -91,10 +96,14 @@ func (suite *AccessRequestServiceTestSuite) TestActOnAccessRequests() {
 		suite.Equal(accessRequest.Id, cancelled.Id)
 		suite.Equal(types.AccessRequestStatusClosed, cancelled.Status)
 
-		var found bool
+		var found, statusUpdate bool
 
 		for c, err := range suite.sdkClient.Comment().ListComments(ctx, accessRequest.Id) {
 			suite.Require().NoError(err)
+
+			if m, ok := c.MessageValue.(*types.CommentMessageValueAccessRequestStatusUpdate); ok && m.Status != nil && *m.Status == types.AccessRequestStatusClosed {
+				statusUpdate = true
+			}
 
 			if m, ok := c.MessageValue.(*types.CommentMessageValueUserMessage); ok && m.Message == comment {
 				found = true
@@ -102,6 +111,7 @@ func (suite *AccessRequestServiceTestSuite) TestActOnAccessRequests() {
 		}
 
 		suite.True(found, "Expected the cancel comment on the access request")
+		suite.True(statusUpdate, "Expected a status update to Closed on the access request")
 	})
 
 	suite.Run("Close", func() {

@@ -146,3 +146,12 @@ func TestAccessRequestCancelAndCloseSendInput(t *testing.T) {
 		assert.Equal(t, map[string]any{"id": "ar1"}, fake.variables["input"])
 	})
 }
+
+func TestAccessRequestCompleteApprovalApproved(t *testing.T) {
+	client, fake := stubAccessRequestClient(`{"completeAccessRequestApproval":{"__typename":"AccessRequest","id":"ar1","status":"Implementation","outcome":"None"}}`)
+
+	accessRequest, err := client.CompleteAccessRequestApproval(t.Context(), "ar1", types.ApprovalDecisionApproved)
+	require.NoError(t, err)
+	assert.Equal(t, types.AccessRequestStatusImplementation, accessRequest.Status)
+	assert.Equal(t, "Approved", fake.variables["decision"])
+}

@@ -173,7 +173,12 @@ func (suite *AccessRequestServiceTestSuite) TestComments() {
 
 	suite.Run("Update unknown", func() {
 		_, err := client.UpdateComment(ctx, types.CommentUpdateInput{Id: uuid.NewString(), Message: "x"})
-		suite.Require().Error(err)
+
+		// The instance answers a GraphQL error for an unknown comment, not a NotFoundError result.
+		var clientErr *types.ErrClient
+
+		suite.Require().ErrorAs(err, &clientErr)
+		suite.Require().ErrorContains(err, "INTERNAL_SERVER_ERROR")
 	})
 
 	suite.Run("Delete", func() {
