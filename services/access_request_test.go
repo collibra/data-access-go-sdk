@@ -229,6 +229,10 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 			outcomes[string(details.Outcome)] = append(outcomes[string(details.Outcome)], id)
 		}
 
+		// With a single status or outcome, a server that ignores the filter would pass.
+		suite.Require().Greater(len(statuses), 1, "Expected requests in different statuses")
+		suite.Require().Greater(len(outcomes), 1, "Expected requests with different outcomes")
+
 		for status, expected := range statuses {
 			got := suite.listAccessRequestIds(services.WithAccessRequestListFilter(&types.AccessRequestFilterInput{Search: &search, States: []types.AccessRequestStatus{types.AccessRequestStatus(status)}}))
 			suite.ElementsMatch(expected, got, "states filter %s", status)
@@ -272,6 +276,9 @@ func (suite *AccessRequestServiceTestSuite) TestReadAccessRequests() {
 
 		notAssigned := suite.listAccessRequestIds(services.WithAccessRequestListFilter(&types.AccessRequestFilterInput{Search: &search, Assignees: []string{uuid.NewString()}}))
 		suite.Empty(notAssigned)
+
+		beneficiary := suite.listAccessRequestIds(services.WithAccessRequestListFilter(&types.AccessRequestFilterInput{Search: &search, Assignees: []string{suite.createdUser.Id}}))
+		suite.Empty(beneficiary, "The beneficiary is not an assignee")
 	})
 
 	suite.Run("List order and pages", func() {

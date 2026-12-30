@@ -3664,26 +3664,38 @@ func __marshalAccessRequestWhatItemAccessControlAccessControlResult(v *AccessReq
 	case *AccessRequestWhatItemAccessControlInvalidInputError:
 		typename = "InvalidInputError"
 
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
 		result := struct {
 			TypeName string `json:"__typename"`
-			*AccessRequestWhatItemAccessControlInvalidInputError
-		}{typename, v}
+			*__premarshalAccessRequestWhatItemAccessControlInvalidInputError
+		}{typename, premarshaled}
 		return json.Marshal(result)
 	case *AccessRequestWhatItemAccessControlNotFoundError:
 		typename = "NotFoundError"
 
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
 		result := struct {
 			TypeName string `json:"__typename"`
-			*AccessRequestWhatItemAccessControlNotFoundError
-		}{typename, v}
+			*__premarshalAccessRequestWhatItemAccessControlNotFoundError
+		}{typename, premarshaled}
 		return json.Marshal(result)
 	case *AccessRequestWhatItemAccessControlPermissionDeniedError:
 		typename = "PermissionDeniedError"
 
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
 		result := struct {
 			TypeName string `json:"__typename"`
-			*AccessRequestWhatItemAccessControlPermissionDeniedError
-		}{typename, v}
+			*__premarshalAccessRequestWhatItemAccessControlPermissionDeniedError
+		}{typename, premarshaled}
 		return json.Marshal(result)
 	case nil:
 		return []byte("null"), nil
@@ -3698,7 +3710,8 @@ func __marshalAccessRequestWhatItemAccessControlAccessControlResult(v *AccessReq
 //
 // Error when some of the input parameters in the request are not valid.
 type AccessRequestWhatItemAccessControlInvalidInputError struct {
-	Typename *string `json:"__typename"`
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
 }
 
 // GetTypename returns AccessRequestWhatItemAccessControlInvalidInputError.Typename, and is useful for accessing the field via an interface.
@@ -3706,28 +3719,186 @@ func (v *AccessRequestWhatItemAccessControlInvalidInputError) GetTypename() *str
 	return v.Typename
 }
 
+// GetMessage returns AccessRequestWhatItemAccessControlInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItemAccessControlInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItemAccessControlInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItemAccessControlInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItemAccessControlInvalidInputError) __premarshalJSON() (*__premarshalAccessRequestWhatItemAccessControlInvalidInputError, error) {
+	var retval __premarshalAccessRequestWhatItemAccessControlInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
 // AccessRequestWhatItemAccessControlNotFoundError includes the requested fields of the GraphQL type NotFoundError.
 // The GraphQL type's documentation follows.
 //
 // Error when the user is requesting a resource that does not exist.
 type AccessRequestWhatItemAccessControlNotFoundError struct {
-	Typename *string `json:"__typename"`
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
 }
 
 // GetTypename returns AccessRequestWhatItemAccessControlNotFoundError.Typename, and is useful for accessing the field via an interface.
 func (v *AccessRequestWhatItemAccessControlNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns AccessRequestWhatItemAccessControlNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *AccessRequestWhatItemAccessControlNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItemAccessControlNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItemAccessControlNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItemAccessControlNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AccessRequestWhatItemAccessControlNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItemAccessControlNotFoundError) __premarshalJSON() (*__premarshalAccessRequestWhatItemAccessControlNotFoundError, error) {
+	var retval __premarshalAccessRequestWhatItemAccessControlNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
 
 // AccessRequestWhatItemAccessControlPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
 // The GraphQL type's documentation follows.
 //
 // Error when permission to the requested resource is denied.
 type AccessRequestWhatItemAccessControlPermissionDeniedError struct {
-	Typename *string `json:"__typename"`
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
 }
 
 // GetTypename returns AccessRequestWhatItemAccessControlPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
 func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) GetTypename() *string {
 	return v.Typename
+}
+
+// GetMessage returns AccessRequestWhatItemAccessControlPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessRequestWhatItemAccessControlPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessRequestWhatItemAccessControlPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessRequestWhatItemAccessControlPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessRequestWhatItemAccessControlPermissionDeniedError) __premarshalJSON() (*__premarshalAccessRequestWhatItemAccessControlPermissionDeniedError, error) {
+	var retval __premarshalAccessRequestWhatItemAccessControlPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
 }
 
 // AccessRequestWhatItemDataObjectAccessRequestDataObjectWhatItem includes the requested fields of the GraphQL type AccessRequestDataObjectWhatItem.
@@ -62260,6 +62431,9 @@ fragment AccessRequestWhatItem on AccessRequestWhatItem {
 	accessControl {
 		__typename
 		... AccessControlSummary
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
 	}
 }
 fragment PermissionDeniedError on PermissionDeniedError {

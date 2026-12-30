@@ -48,6 +48,9 @@ fragment AccessRequestWhatItem on AccessRequestWhatItem {
     accessControl {
         __typename
         ... AccessControlSummary
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
     }
 }
 

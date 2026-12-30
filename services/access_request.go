@@ -146,8 +146,9 @@ func WithAccessRequestWhatListFilter(input *types.AccessRequestWhatItemFilterByI
 
 // GetAccessRequestWhatList returns what the access request asks for: data objects with their permissions and access controls, each with its outcome.
 // The order cannot be changed.
-// AccessRequestWhatItem.AccessControl is a union: *types.AccessRequestWhatItemAccessControl on success, or an error type such as
-// *types.AccessRequestWhatItemAccessControlPermissionDeniedError when that access control cannot be read, so type-switch on it.
+// AccessRequestWhatItem.AccessControl is a pointer to an interface, and nil for a data object item. Check for nil first, then use
+// switch ac := (*item.AccessControl).(type). It holds a *types.AccessRequestWhatItemAccessControl, or an error type with the server's
+// message, such as *types.AccessRequestWhatItemAccessControlPermissionDeniedError, when that access control cannot be read.
 // To close the iterator ensure to cancel the context.
 func (a *AccessRequestClient) GetAccessRequestWhatList(ctx context.Context, id string, ops ...func(options *AccessRequestWhatListOptions)) iter.Seq2[*types.AccessRequestWhatItem, error] {
 	return internal.Iterate(ctx, func(ctx context.Context, request types.PageRequest) (types.Page[types.AccessRequestWhatItem], error) {

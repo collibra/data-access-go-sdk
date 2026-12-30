@@ -2,10 +2,8 @@ package services_test
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
 
-	"github.com/Khan/genqlient/graphql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,29 +11,10 @@ import (
 	"github.com/collibra/data-access-go-sdk/types"
 )
 
-// accessRequestStub answers every request with a canned JSON data document and keeps the variables it was sent.
-type accessRequestStub struct {
-	data      string
-	variables map[string]any
-}
+func stubAccessRequestClient(data string) (*services.AccessRequestClient, *fakeGraphQLClient) {
+	fake := &fakeGraphQLClient{data: data}
 
-func (c *accessRequestStub) MakeRequest(_ context.Context, req *graphql.Request, resp *graphql.Response) error {
-	raw, err := json.Marshal(req.Variables)
-	if err != nil {
-		return err //nolint:wrapcheck
-	}
-
-	if err := json.Unmarshal(raw, &c.variables); err != nil {
-		return err //nolint:wrapcheck
-	}
-
-	return json.Unmarshal([]byte(c.data), resp.Data) //nolint:wrapcheck
-}
-
-func stubAccessRequestClient(data string) (*services.AccessRequestClient, *accessRequestStub) {
-	stub := &accessRequestStub{data: data}
-
-	return services.NewAccessRequestClient(stub), stub
+	return services.NewAccessRequestClient(fake), fake
 }
 
 // accessRequestErrors are the error answers of the server, by the kind assertAccessRequestError checks.
@@ -91,7 +70,7 @@ func TestAccessRequestGetAssigneeThroughGroup(t *testing.T) {
 }
 
 func TestAccessRequestListForwardsFilterAndOrder(t *testing.T) {
-	client, stub := stubAccessRequestClient(`{"accessRequests":{"__typename":"AccessRequestConnection","pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{"id":"ar1"}}]}}`)
+	client, fake := stubAccessRequestClient(`{"accessRequests":{"__typename":"AccessRequestConnection","pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{"id":"ar1"}}]}}`)
 
 	createdBy := "u1"
 	name := types.SortDesc
@@ -103,9 +82,9 @@ func TestAccessRequestListForwardsFilterAndOrder(t *testing.T) {
 	assert.Equal(t, "ar1", page.Items[0].Id)
 	assert.Nil(t, page.NextCursor, "Last page has no cursor")
 
-	assert.EqualValues(t, 5, stub.variables["limit"])
-	assert.Equal(t, map[string]any{"createdBy": "u1", "assignees": []any{"u2"}, "states": []any{"Closed"}}, stub.variables["filter"])
-	assert.Equal(t, []any{map[string]any{"name": "Desc"}}, stub.variables["order"])
+	assert.EqualValues(t, 5, fake.variables["limit"])
+	assert.Equal(t, map[string]any{"createdBy": "u1", "assignees": []any{"u2"}, "states": []any{"Closed"}}, fake.variables["filter"])
+	assert.Equal(t, []any{map[string]any{"name": "Desc"}}, fake.variables["order"])
 }
 
 func TestAccessRequestListNextCursor(t *testing.T) {
@@ -207,7 +186,7 @@ func TestAccessRequestNestedListErrors(t *testing.T) {
 }
 
 func TestAccessRequestAccessControlListGroupsAndCursor(t *testing.T) {
-	client, stub := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","accessControlList":{"__typename":"AccessControlConnection",
+	client, fake := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","accessControlList":{"__typename":"AccessControlConnection",
 		"pageInfo":{"hasNextPage":true},"edges":[{"cursor":"c1","node":{"id":"g1","name":"A group","action":"Group","state":"Active"}}]}}}`)
 
 	page, err := client.GetAccessRequestAccessControlListPage(t.Context(), "ar1", types.PageRequest{Limit: 1},
@@ -219,36 +198,38 @@ func TestAccessRequestAccessControlListGroupsAndCursor(t *testing.T) {
 	require.NotNil(t, page.NextCursor)
 	assert.Equal(t, "c1", *page.NextCursor)
 
-	assert.Equal(t, "group", stub.variables["search"])
-	assert.Equal(t, map[string]any{"actions": []any{"Group"}}, stub.variables["filter"])
+	assert.Equal(t, "group", fake.variables["search"])
+	assert.Equal(t, map[string]any{"actions": []any{"Group"}}, fake.variables["filter"])
 }
 
 func TestAccessRequestUserListLastPage(t *testing.T) {
-	client, stub := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","userList":{"__typename":"UserConnection",
+	client, fake := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","userList":{"__typename":"UserConnection",
 		"pageInfo":{"hasNextPage":false},"edges":[{"cursor":"c1","node":{"id":"u1","name":"Ann"}}]}}}`)
 
 	page, err := client.GetAccessRequestUserListPage(t.Context(), "ar1", types.PageRequest{}, services.WithAccessRequestUserListSearch("an"))
 	require.NoError(t, err)
 	require.Len(t, page.Items, 1)
 	assert.Nil(t, page.NextCursor)
-	assert.Equal(t, "an", stub.variables["search"])
+	assert.Equal(t, "an", fake.variables["search"])
 }
 
 func TestAccessRequestWhatListLastPage(t *testing.T) {
-	client, stub := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","whatList":{"__typename":"AccessRequestWhatItemConnection",
+	client, fake := stubAccessRequestClient(`{"accessRequest":{"__typename":"AccessRequest","whatList":{"__typename":"AccessRequestWhatItemConnection",
 		"pageInfo":{"hasNextPage":false},"edges":[
 		{"cursor":"c1","node":{"outcome":"Implemented","dataObject":{"permissions":["SELECT"],"dataObject":{"id":"do1"}},"accessControl":null}},
-		{"cursor":"c2","node":{"outcome":"None","dataObject":null,"accessControl":{"__typename":"AccessControl","id":"ac1","name":"AC","action":"Grant","state":"Active"}}}]}}}`)
+		{"cursor":"c2","node":{"outcome":"None","dataObject":null,"accessControl":{"__typename":"AccessControl","id":"ac1","name":"AC","action":"Grant","state":"Active"}}},
+		{"cursor":"c3","node":{"outcome":"None","dataObject":null,"accessControl":{"__typename":"PermissionDeniedError","message":"no access"}}}]}}}`)
 
 	search := "ac"
 	page, err := client.GetAccessRequestWhatListPage(t.Context(), "ar1", types.PageRequest{},
 		services.WithAccessRequestWhatListFilter(&types.AccessRequestWhatItemFilterByInput{Search: &search}))
 	require.NoError(t, err)
-	require.Len(t, page.Items, 2)
+	require.Len(t, page.Items, 3)
 	assert.Nil(t, page.NextCursor)
-	assert.Equal(t, map[string]any{"search": "ac"}, stub.variables["filter"])
+	assert.Equal(t, map[string]any{"search": "ac"}, fake.variables["filter"])
 
 	require.NotNil(t, page.Items[0].DataObject)
+	assert.Nil(t, page.Items[0].AccessControl)
 	assert.Equal(t, []string{"SELECT"}, page.Items[0].DataObject.Permissions)
 
 	require.NotNil(t, page.Items[1].AccessControl)
@@ -256,4 +237,106 @@ func TestAccessRequestWhatListLastPage(t *testing.T) {
 	ac, ok := (*page.Items[1].AccessControl).(*types.AccessRequestWhatItemAccessControl)
 	require.True(t, ok)
 	assert.Equal(t, "ac1", ac.Id)
+
+	require.NotNil(t, page.Items[2].AccessControl)
+
+	denied, ok := (*page.Items[2].AccessControl).(*types.AccessRequestWhatItemAccessControlPermissionDeniedError)
+	require.True(t, ok)
+	assert.Equal(t, "no access", denied.Message)
+}
+
+// accessRequestPage is what the tests below check of a page, whatever its item type.
+type accessRequestPage struct {
+	items      int
+	nextCursor *string
+}
+
+func toAccessRequestPage[T any](page types.Page[T], err error) (accessRequestPage, error) {
+	return accessRequestPage{items: len(page.Items), nextCursor: page.NextCursor}, err
+}
+
+// accessRequestLists are the four list reads, with the answer that wraps the given connection fields.
+var accessRequestLists = map[string]struct {
+	getPage func(ctx context.Context, client *services.AccessRequestClient, request types.PageRequest) (accessRequestPage, error)
+	answer  func(connection string) string
+}{
+	"accessRequests": {
+		getPage: func(ctx context.Context, client *services.AccessRequestClient, request types.PageRequest) (accessRequestPage, error) {
+			return toAccessRequestPage(client.ListAccessRequestsPage(ctx, request))
+		},
+		answer: func(connection string) string {
+			return `{"accessRequests":{"__typename":"AccessRequestConnection",` + connection + `}}`
+		},
+	},
+	"whatList": {
+		getPage: func(ctx context.Context, client *services.AccessRequestClient, request types.PageRequest) (accessRequestPage, error) {
+			return toAccessRequestPage(client.GetAccessRequestWhatListPage(ctx, "ar1", request))
+		},
+		answer: func(connection string) string {
+			return `{"accessRequest":{"__typename":"AccessRequest","whatList":{"__typename":"AccessRequestWhatItemConnection",` + connection + `}}}`
+		},
+	},
+	"userList": {
+		getPage: func(ctx context.Context, client *services.AccessRequestClient, request types.PageRequest) (accessRequestPage, error) {
+			return toAccessRequestPage(client.GetAccessRequestUserListPage(ctx, "ar1", request))
+		},
+		answer: func(connection string) string {
+			return `{"accessRequest":{"__typename":"AccessRequest","userList":{"__typename":"UserConnection",` + connection + `}}}`
+		},
+	},
+	"accessControlList": {
+		getPage: func(ctx context.Context, client *services.AccessRequestClient, request types.PageRequest) (accessRequestPage, error) {
+			return toAccessRequestPage(client.GetAccessRequestAccessControlListPage(ctx, "ar1", request))
+		},
+		answer: func(connection string) string {
+			return `{"accessRequest":{"__typename":"AccessRequest","accessControlList":{"__typename":"AccessControlConnection",` + connection + `}}}`
+		},
+	},
+}
+
+func TestAccessRequestListsForwardCursorAndLimit(t *testing.T) {
+	for name, list := range accessRequestLists {
+		t.Run(name, func(t *testing.T) {
+			client, fake := stubAccessRequestClient(list.answer(`"pageInfo":{"hasNextPage":true},"edges":[{"cursor":"c1","node":{}}]`))
+
+			after := "c0"
+			page, err := list.getPage(t.Context(), client, types.PageRequest{After: &after, Limit: 1})
+			require.NoError(t, err)
+			require.NotNil(t, page.nextCursor)
+			assert.Equal(t, "c1", *page.nextCursor)
+
+			assert.Equal(t, "c0", fake.variables["after"])
+			assert.EqualValues(t, 1, fake.variables["limit"])
+		})
+	}
+}
+
+func TestAccessRequestListsSkipNullNodes(t *testing.T) {
+	for name, list := range accessRequestLists {
+		t.Run(name, func(t *testing.T) {
+			client, _ := stubAccessRequestClient(list.answer(`"pageInfo":{"hasNextPage":true},"edges":[{"cursor":"c1","node":{}},{"cursor":"c2","node":null}]`))
+
+			page, err := list.getPage(t.Context(), client, types.PageRequest{})
+			require.NoError(t, err)
+			assert.Equal(t, 1, page.items)
+			require.NotNil(t, page.nextCursor)
+			assert.Equal(t, "c2", *page.nextCursor, "The cursor of a null node still counts")
+		})
+	}
+}
+
+func TestAccessRequestReadsWrapClientErrors(t *testing.T) {
+	client := services.NewAccessRequestClient(&fakeGraphQLClient{err: errTransport})
+
+	t.Run("accessRequest", func(t *testing.T) {
+		_, err := client.GetAccessRequest(t.Context(), "ar1")
+		assertClientError(t, err)
+	})
+
+	for name, list := range accessRequestLists {
+		t.Run(name, func(t *testing.T) {
+			_, err := list.getPage(t.Context(), client, types.PageRequest{})
+			assertClientError(t, err)
+		})
+	}
 }
