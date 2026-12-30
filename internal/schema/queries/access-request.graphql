@@ -167,3 +167,66 @@ query GetAccessRequestAccessControlList($id: ID!, $after: String, $limit: Int, $
         ... InvalidInputError
     }
 }
+
+query GetAccessRequestCurrentPermissions($id: ID!) {
+    accessRequest(id: $id) {
+        __typename
+        ... on AccessRequest {
+            currentPermissions {
+                ... ApplicationPermission
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation CompleteAccessRequestApproval($accessRequestId: ID!, $decision: ApprovalDecision!) {
+    completeAccessRequestApproval(accessRequestId: $accessRequestId, decision: $decision) {
+        __typename
+        ... AccessRequest
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+fragment AccessControlFromAccessRequest on AccessControlFromAccessRequest {
+    accessControl {
+        ... AccessControl
+    }
+    accessRequest {
+        ... AccessRequest
+    }
+}
+
+mutation AddWhoToAccessControlFromAccessRequest($accessControlId: ID!, $accessRequestId: ID!, $toAdd: [WhoItemInput!]) {
+    addWhoToAccessControlFromAccessRequest(accessControlId: $accessControlId, accessRequestId: $accessRequestId, toAdd: $toAdd) {
+        __typename
+        ... AccessControlFromAccessRequest
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation CancelAccessRequest($input: CancelAccessRequestInput!) {
+    cancelAccessRequest(input: $input) {
+        __typename
+        ... AccessRequest
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+mutation CloseAccessRequest($input: CloseAccessRequestInput!) {
+    closeAccessRequest(input: $input) {
+        __typename
+        ... AccessRequest
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}

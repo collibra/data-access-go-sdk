@@ -358,3 +358,118 @@ func requestAccessControlEdge(edge *types.GetAccessRequestAccessControlListAcces
 
 	return edge.Cursor, &edge.Node.AccessControlSummary, nil
 }
+
+// GetCurrentPermissions returns the permissions (scope and action, e.g. "access_request" and "cancel") the caller holds on the access request.
+// It returns types.ErrNotFound for an unknown ID and types.ErrPermissionDenied when the caller may not read it.
+func (a *AccessRequestClient) GetCurrentPermissions(ctx context.Context, id string) ([]types.ApplicationPermission, error) {
+	result, err := schema.GetAccessRequestCurrentPermissions(ctx, a.client, id)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.AccessRequest.(type) {
+	case *schema.GetAccessRequestCurrentPermissionsAccessRequest:
+		permissions := make([]types.ApplicationPermission, 0, len(response.CurrentPermissions))
+		for i := range response.CurrentPermissions {
+			permissions = append(permissions, response.CurrentPermissions[i].ApplicationPermission)
+		}
+
+		return permissions, nil
+	case *schema.GetAccessRequestCurrentPermissionsAccessRequestNotFoundError:
+		return nil, types.NewErrNotFound(id, response.Typename, response.Message)
+	case *schema.GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("getAccessRequestCurrentPermissions", response.Message)
+	case *schema.GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
+	}
+}
+
+// CompleteAccessRequestApproval records the decision on the approval step of the access request and returns the updated request.
+// Approved moves the request to Implementation; Rejected closes it.
+func (a *AccessRequestClient) CompleteAccessRequestApproval(ctx context.Context, id string, decision types.ApprovalDecision) (*types.AccessRequest, error) {
+	result, err := schema.CompleteAccessRequestApproval(ctx, a.client, id, decision)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.CompleteAccessRequestApproval.(type) {
+	case *schema.CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest:
+		return &response.AccessRequest, nil
+	case *schema.CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError:
+		return nil, types.NewErrNotFound(id, response.Typename, response.Message)
+	case *schema.CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("completeAccessRequestApproval", response.Message)
+	case *schema.CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
+	}
+}
+
+// AddWhoToAccessControlFromAccessRequest adds the WHO items to the access control as part of implementing the access request.
+// It returns the access control and the access request with its updated status and outcome.
+func (a *AccessRequestClient) AddWhoToAccessControlFromAccessRequest(ctx context.Context, accessControlId string, accessRequestId string, toAdd []types.WhoItemInput) (*types.AccessControlFromAccessRequest, error) {
+	result, err := schema.AddWhoToAccessControlFromAccessRequest(ctx, a.client, accessControlId, accessRequestId, toAdd)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.AddWhoToAccessControlFromAccessRequest.(type) {
+	case *schema.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest:
+		return &response.AccessControlFromAccessRequest, nil
+	case *schema.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError:
+		return nil, types.NewErrNotFound(accessRequestId, response.Typename, response.Message)
+	case *schema.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("addWhoToAccessControlFromAccessRequest", response.Message)
+	case *schema.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
+	}
+}
+
+// CancelAccessRequest cancels the access request and returns it.
+// PartialImplementationAction is required when the request ends as PartiallyImplemented and a grant variation exists, and ignored otherwise.
+func (a *AccessRequestClient) CancelAccessRequest(ctx context.Context, input types.CancelAccessRequestInput) (*types.AccessRequest, error) {
+	result, err := schema.CancelAccessRequest(ctx, a.client, input)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.CancelAccessRequest.(type) {
+	case *schema.CancelAccessRequestCancelAccessRequest:
+		return &response.AccessRequest, nil
+	case *schema.CancelAccessRequestCancelAccessRequestNotFoundError:
+		return nil, types.NewErrNotFound(input.Id, response.Typename, response.Message)
+	case *schema.CancelAccessRequestCancelAccessRequestPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("cancelAccessRequest", response.Message)
+	case *schema.CancelAccessRequestCancelAccessRequestInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
+	}
+}
+
+// CloseAccessRequest closes the access request and returns it.
+// PartialImplementationAction is required when the request ends as PartiallyImplemented and a grant variation exists, and ignored otherwise.
+func (a *AccessRequestClient) CloseAccessRequest(ctx context.Context, input types.CloseAccessRequestInput) (*types.AccessRequest, error) {
+	result, err := schema.CloseAccessRequest(ctx, a.client, input)
+	if err != nil {
+		return nil, types.NewErrClient(err)
+	}
+
+	switch response := result.CloseAccessRequest.(type) {
+	case *schema.CloseAccessRequestCloseAccessRequest:
+		return &response.AccessRequest, nil
+	case *schema.CloseAccessRequestCloseAccessRequestNotFoundError:
+		return nil, types.NewErrNotFound(input.Id, response.Typename, response.Message)
+	case *schema.CloseAccessRequestCloseAccessRequestPermissionDeniedError:
+		return nil, types.NewErrPermissionDenied("closeAccessRequest", response.Message)
+	case *schema.CloseAccessRequestCloseAccessRequestInvalidInputError:
+		return nil, types.NewErrInvalidInput(response.Message)
+	default:
+		return nil, fmt.Errorf("unexpected type '%T': %w", response, types.ErrUnknownType)
+	}
+}

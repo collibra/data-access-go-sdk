@@ -43,6 +43,7 @@ func (s *singletonClient[T]) Get() *T {
 type CollibraClient struct {
 	accessControlClient singletonClient[services.AccessControlClient]
 	accessRequestClient singletonClient[services.AccessRequestClient]
+	commentClient       singletonClient[services.CommentClient]
 	dataObjectClient    singletonClient[services.DataObjectClient]
 	dataSourceClient    singletonClient[services.DataSourceClient]
 	exporterClient      singletonClient[services.ExporterClient]
@@ -189,6 +190,7 @@ func NewClient(url string, options ...ClientOptions) (*CollibraClient, error) {
 	return &CollibraClient{
 		accessControlClient: newSingletonClient(glcClient, services.NewAccessControlClient),
 		accessRequestClient: newSingletonClient(glcClient, services.NewAccessRequestClient),
+		commentClient:       newSingletonClient(glcClient, services.NewCommentClient),
 		dataObjectClient:    newSingletonClient(glcClient, services.NewDataObjectClient),
 		dataSourceClient:    newSingletonClient(glcClient, services.NewDataSourceClient),
 		exporterClient:      newSingletonClient(glcClient, services.NewExporterClient),
@@ -270,6 +272,11 @@ func (c *CollibraClient) GrantCategory() *services.GrantCategoryClient {
 // Importer returns the ImporterClient
 func (c *CollibraClient) Importer() *services.ImporterClient {
 	return c.importerClient.Get()
+}
+
+// Comment returns the CommentClient
+func (c *CollibraClient) Comment() *services.CommentClient {
+	return c.commentClient.Get()
 }
 
 // Job returns the JobClient

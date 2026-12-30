@@ -1347,6 +1347,381 @@ var AllAccessControlForDataObjectInheritanceDirection = []AccessControlForDataOb
 	AccessControlForDataObjectInheritanceDirectionBoth,
 }
 
+// AccessControlFromAccessRequest includes the GraphQL fields of AccessControlFromAccessRequest requested by the fragment AccessControlFromAccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents the result object for an action to an access control, which is triggered during the implementation of an access request. It contains both the access control and the access request that triggered the action.
+type AccessControlFromAccessRequest struct {
+	// The access control that was updated or created.
+	AccessControl AccessControlFromAccessRequestAccessControl `json:"accessControl" doc:"The access control that was updated or created."`
+	// The access request from which the action was triggered.
+	AccessRequest AccessControlFromAccessRequestAccessRequest `json:"accessRequest" doc:"The access request from which the action was triggered."`
+}
+
+// GetAccessControl returns AccessControlFromAccessRequest.AccessControl, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequest) GetAccessControl() AccessControlFromAccessRequestAccessControl {
+	return v.AccessControl
+}
+
+// GetAccessRequest returns AccessControlFromAccessRequest.AccessRequest, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequest) GetAccessRequest() AccessControlFromAccessRequestAccessRequest {
+	return v.AccessRequest
+}
+
+// AccessControlFromAccessRequestAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type AccessControlFromAccessRequestAccessControl struct {
+	AccessControl `json:"-"`
+}
+
+// GetId returns AccessControlFromAccessRequestAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetId() string { return v.AccessControl.Id }
+
+// GetCreatedAt returns AccessControlFromAccessRequestAccessControl.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetCreatedAt() time.Time {
+	return v.AccessControl.CreatedAt
+}
+
+// GetModifiedAt returns AccessControlFromAccessRequestAccessControl.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetModifiedAt() time.Time {
+	return v.AccessControl.ModifiedAt
+}
+
+// GetName returns AccessControlFromAccessRequestAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetName() string { return v.AccessControl.Name }
+
+// GetNamingHint returns AccessControlFromAccessRequestAccessControl.NamingHint, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetNamingHint() *string {
+	return v.AccessControl.NamingHint
+}
+
+// GetState returns AccessControlFromAccessRequestAccessControl.State, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetState() AccessControlState {
+	return v.AccessControl.State
+}
+
+// GetAction returns AccessControlFromAccessRequestAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetAction() AccessControlAction {
+	return v.AccessControl.Action
+}
+
+// GetCategory returns AccessControlFromAccessRequestAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetCategory() *AccessControlCategoryGrantCategory {
+	return v.AccessControl.Category
+}
+
+// GetDescription returns AccessControlFromAccessRequestAccessControl.Description, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetDescription() string {
+	return v.AccessControl.Description
+}
+
+// GetPolicyRule returns AccessControlFromAccessRequestAccessControl.PolicyRule, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetPolicyRule() *string {
+	return v.AccessControl.PolicyRule
+}
+
+// GetExternal returns AccessControlFromAccessRequestAccessControl.External, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetExternal() bool {
+	return v.AccessControl.External
+}
+
+// GetRoleAssetLink returns AccessControlFromAccessRequestAccessControl.RoleAssetLink, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetRoleAssetLink() *AccessControlRoleAssetLink {
+	return v.AccessControl.RoleAssetLink
+}
+
+// GetWhatAbacRules returns AccessControlFromAccessRequestAccessControl.WhatAbacRules, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetWhatAbacRules() []AccessControlWhatAbacRulesWhatAbacRule {
+	return v.AccessControl.WhatAbacRules
+}
+
+// GetWhoAbacRules returns AccessControlFromAccessRequestAccessControl.WhoAbacRules, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetWhoAbacRules() []AccessControlWhoAbacRulesWhoAbacRule {
+	return v.AccessControl.WhoAbacRules
+}
+
+// GetFilterCriteria returns AccessControlFromAccessRequestAccessControl.FilterCriteria, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetFilterCriteria() scalar.FilterCriteria {
+	return v.AccessControl.FilterCriteria
+}
+
+// GetNotInternalizable returns AccessControlFromAccessRequestAccessControl.NotInternalizable, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetNotInternalizable() bool {
+	return v.AccessControl.NotInternalizable
+}
+
+// GetComplete returns AccessControlFromAccessRequestAccessControl.Complete, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetComplete() *bool {
+	return v.AccessControl.Complete
+}
+
+// GetLocks returns AccessControlFromAccessRequestAccessControl.Locks, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetLocks() []AccessControlLocksAccessControlLockData {
+	return v.AccessControl.Locks
+}
+
+// GetSyncData returns AccessControlFromAccessRequestAccessControl.SyncData, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetSyncData() []AccessControlSyncData {
+	return v.AccessControl.SyncData
+}
+
+// GetWhatUnknown returns AccessControlFromAccessRequestAccessControl.WhatUnknown, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetWhatUnknown() bool {
+	return v.AccessControl.WhatUnknown
+}
+
+// GetWhoUnknown returns AccessControlFromAccessRequestAccessControl.WhoUnknown, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessControl) GetWhoUnknown() bool {
+	return v.AccessControl.WhoUnknown
+}
+
+func (v *AccessControlFromAccessRequestAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessControlFromAccessRequestAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessControlFromAccessRequestAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControl)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessControlFromAccessRequestAccessControl struct {
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	Name string `json:"name"`
+
+	NamingHint *string `json:"namingHint"`
+
+	State AccessControlState `json:"state"`
+
+	Action AccessControlAction `json:"action"`
+
+	Category *AccessControlCategoryGrantCategory `json:"category"`
+
+	Description string `json:"description"`
+
+	PolicyRule *string `json:"policyRule"`
+
+	External bool `json:"external"`
+
+	RoleAssetLink *AccessControlRoleAssetLink `json:"roleAssetLink"`
+
+	WhatAbacRules []AccessControlWhatAbacRulesWhatAbacRule `json:"whatAbacRules"`
+
+	WhoAbacRules []AccessControlWhoAbacRulesWhoAbacRule `json:"whoAbacRules"`
+
+	FilterCriteria scalar.FilterCriteria `json:"filterCriteria"`
+
+	NotInternalizable bool `json:"notInternalizable"`
+
+	Complete *bool `json:"complete"`
+
+	Locks []AccessControlLocksAccessControlLockData `json:"locks"`
+
+	SyncData []AccessControlSyncData `json:"syncData"`
+
+	WhatUnknown bool `json:"whatUnknown"`
+
+	WhoUnknown bool `json:"whoUnknown"`
+}
+
+func (v *AccessControlFromAccessRequestAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessControlFromAccessRequestAccessControl) __premarshalJSON() (*__premarshalAccessControlFromAccessRequestAccessControl, error) {
+	var retval __premarshalAccessControlFromAccessRequestAccessControl
+
+	retval.Id = v.AccessControl.Id
+	retval.CreatedAt = v.AccessControl.CreatedAt
+	retval.ModifiedAt = v.AccessControl.ModifiedAt
+	retval.Name = v.AccessControl.Name
+	retval.NamingHint = v.AccessControl.NamingHint
+	retval.State = v.AccessControl.State
+	retval.Action = v.AccessControl.Action
+	retval.Category = v.AccessControl.Category
+	retval.Description = v.AccessControl.Description
+	retval.PolicyRule = v.AccessControl.PolicyRule
+	retval.External = v.AccessControl.External
+	retval.RoleAssetLink = v.AccessControl.RoleAssetLink
+	retval.WhatAbacRules = v.AccessControl.WhatAbacRules
+	retval.WhoAbacRules = v.AccessControl.WhoAbacRules
+	retval.FilterCriteria = v.AccessControl.FilterCriteria
+	retval.NotInternalizable = v.AccessControl.NotInternalizable
+	retval.Complete = v.AccessControl.Complete
+	retval.Locks = v.AccessControl.Locks
+	retval.SyncData = v.AccessControl.SyncData
+	retval.WhatUnknown = v.AccessControl.WhatUnknown
+	retval.WhoUnknown = v.AccessControl.WhoUnknown
+	return &retval, nil
+}
+
+// AccessControlFromAccessRequestAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type AccessControlFromAccessRequestAccessRequest struct {
+	AccessRequest `json:"-"`
+}
+
+// GetId returns AccessControlFromAccessRequestAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetId() string { return v.AccessRequest.Id }
+
+// GetCreatedAt returns AccessControlFromAccessRequestAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns AccessControlFromAccessRequestAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns AccessControlFromAccessRequestAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequest.ClosedAt
+}
+
+// GetName returns AccessControlFromAccessRequestAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetName() *string { return v.AccessRequest.Name }
+
+// GetDescription returns AccessControlFromAccessRequestAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetDescription() string {
+	return v.AccessRequest.Description
+}
+
+// GetStatus returns AccessControlFromAccessRequestAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequest.Status
+}
+
+// GetOutcome returns AccessControlFromAccessRequestAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns AccessControlFromAccessRequestAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns AccessControlFromAccessRequestAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns AccessControlFromAccessRequestAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns AccessControlFromAccessRequestAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *AccessControlFromAccessRequestAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequest.WorkflowInstanceId
+}
+
+func (v *AccessControlFromAccessRequestAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AccessControlFromAccessRequestAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AccessControlFromAccessRequestAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequest)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAccessControlFromAccessRequestAccessRequest struct {
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *AccessControlFromAccessRequestAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AccessControlFromAccessRequestAccessRequest) __premarshalJSON() (*__premarshalAccessControlFromAccessRequestAccessRequest, error) {
+	var retval __premarshalAccessControlFromAccessRequestAccessRequest
+
+	retval.Id = v.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequest.Name
+	retval.Description = v.AccessRequest.Description
+	retval.Status = v.AccessRequest.Status
+	retval.Outcome = v.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
 type AccessControlImport struct {
 	ExternalId  string              `json:"externalId"`
 	Name        string              `json:"name"`
@@ -3354,6 +3729,21 @@ var AllAccessRequestOutcome = []AccessRequestOutcome{
 	AccessRequestOutcomeNotimplemented,
 	AccessRequestOutcomeIncomplete,
 	AccessRequestOutcomeCancelled,
+}
+
+// Decision for what to do with the GrantVariation artifact when an AR closes as PartiallyImplemented.
+type AccessRequestPartialAction string
+
+const (
+	// Keep the GrantVariation active.
+	AccessRequestPartialActionKeep AccessRequestPartialAction = "Keep"
+	// Delete the GrantVariation.
+	AccessRequestPartialActionCleanup AccessRequestPartialAction = "CleanUp"
+)
+
+var AllAccessRequestPartialAction = []AccessRequestPartialAction{
+	AccessRequestPartialActionKeep,
+	AccessRequestPartialActionCleanup,
 }
 
 // The possible statuses for an access request.
@@ -7263,6 +7653,470 @@ func (v *AddValidationReportResponse) __premarshalJSON() (*__premarshalAddValida
 	return &retval, nil
 }
 
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest includes the requested fields of the GraphQL type AccessControlFromAccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents the result object for an action to an access control, which is triggered during the implementation of an access request. It contains both the access control and the access request that triggered the action.
+type AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest struct {
+	Typename                       *string `json:"__typename"`
+	AccessControlFromAccessRequest `json:"-"`
+}
+
+// GetTypename returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) GetTypename() *string {
+	return v.Typename
+}
+
+// GetAccessControl returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest.AccessControl, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) GetAccessControl() AccessControlFromAccessRequestAccessControl {
+	return v.AccessControlFromAccessRequest.AccessControl
+}
+
+// GetAccessRequest returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest.AccessRequest, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) GetAccessRequest() AccessControlFromAccessRequestAccessRequest {
+	return v.AccessControlFromAccessRequest.AccessRequest
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlFromAccessRequest)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	AccessControl AccessControlFromAccessRequestAccessControl `json:"accessControl"`
+
+	AccessRequest AccessControlFromAccessRequestAccessRequest `json:"accessRequest"`
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) __premarshalJSON() (*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest, error) {
+	var retval __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest
+
+	retval.Typename = v.Typename
+	retval.AccessControl = v.AccessControlFromAccessRequest.AccessControl
+	retval.AccessRequest = v.AccessControlFromAccessRequest.AccessRequest
+	return &retval, nil
+}
+
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult includes the requested fields of the GraphQL interface AccessControlFromAccessRequestResult.
+//
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult is implemented by the following types:
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError
+type AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult interface {
+	implementsGraphQLInterfaceAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest) implementsGraphQLInterfaceAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult() {
+}
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) implementsGraphQLInterfaceAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult() {
+}
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) implementsGraphQLInterfaceAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult() {
+}
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) implementsGraphQLInterfaceAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult() {
+}
+
+func __unmarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult(b []byte, v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControlFromAccessRequest":
+		*v = new(AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessControlFromAccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult(v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest:
+		typename = "AccessControlFromAccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult: "%T"`, v)
+	}
+}
+
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError, error) {
+	var retval __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError) __premarshalJSON() (*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError, error) {
+	var retval __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// AddWhoToAccessControlFromAccessRequestResponse is returned by AddWhoToAccessControlFromAccessRequest on success.
+type AddWhoToAccessControlFromAccessRequestResponse struct {
+	// Add new WHO items to the given access control in the context of an access request.
+	// This will basically do the same as addWhoToAccessControl, but will also synchronously recalculate the access request implementation state so it can immediately be shown.
+	AddWhoToAccessControlFromAccessRequest AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult `json:"-"`
+}
+
+// GetAddWhoToAccessControlFromAccessRequest returns AddWhoToAccessControlFromAccessRequestResponse.AddWhoToAccessControlFromAccessRequest, and is useful for accessing the field via an interface.
+func (v *AddWhoToAccessControlFromAccessRequestResponse) GetAddWhoToAccessControlFromAccessRequest() AddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult {
+	return v.AddWhoToAccessControlFromAccessRequest
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*AddWhoToAccessControlFromAccessRequestResponse
+		AddWhoToAccessControlFromAccessRequest json.RawMessage `json:"addWhoToAccessControlFromAccessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.AddWhoToAccessControlFromAccessRequestResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AddWhoToAccessControlFromAccessRequest
+		src := firstPass.AddWhoToAccessControlFromAccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal AddWhoToAccessControlFromAccessRequestResponse.AddWhoToAccessControlFromAccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalAddWhoToAccessControlFromAccessRequestResponse struct {
+	AddWhoToAccessControlFromAccessRequest json.RawMessage `json:"addWhoToAccessControlFromAccessRequest"`
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *AddWhoToAccessControlFromAccessRequestResponse) __premarshalJSON() (*__premarshalAddWhoToAccessControlFromAccessRequestResponse, error) {
+	var retval __premarshalAddWhoToAccessControlFromAccessRequestResponse
+
+	{
+
+		dst := &retval.AddWhoToAccessControlFromAccessRequest
+		src := v.AddWhoToAccessControlFromAccessRequest
+		var err error
+		*dst, err = __marshalAddWhoToAccessControlFromAccessRequestAddWhoToAccessControlFromAccessRequestAccessControlFromAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal AddWhoToAccessControlFromAccessRequestResponse.AddWhoToAccessControlFromAccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
 type AllowedWhoInput struct {
 	Users              bool     `json:"users"`
 	Groups             bool     `json:"groups"`
@@ -7289,6 +8143,21 @@ func (v *ApplicationPermission) GetScope() string { return v.Scope }
 
 // GetAction returns ApplicationPermission.Action, and is useful for accessing the field via an interface.
 func (v *ApplicationPermission) GetAction() string { return v.Action }
+
+// The possible decisions for an approval action — used both per-approver and as the step-level outcome.
+type ApprovalDecision string
+
+const (
+	// The request was approved.
+	ApprovalDecisionApproved ApprovalDecision = "Approved"
+	// The request was rejected.
+	ApprovalDecisionRejected ApprovalDecision = "Rejected"
+)
+
+var AllApprovalDecision = []ApprovalDecision{
+	ApprovalDecisionApproved,
+	ApprovalDecisionRejected,
+}
 
 // The aggregator operators for the boolean expressions.
 type BinaryExpressionAggregatorOperator string
@@ -7341,6 +8210,564 @@ func (v *CanLinkFilter) GetWhoAccessControls() []string { return v.WhoAccessCont
 // GetWhatAccessControls returns CanLinkFilter.WhatAccessControls, and is useful for accessing the field via an interface.
 func (v *CanLinkFilter) GetWhatAccessControls() []string { return v.WhatAccessControls }
 
+// CancelAccessRequestCancelAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type CancelAccessRequestCancelAccessRequest struct {
+	Typename      *string `json:"__typename"`
+	AccessRequest `json:"-"`
+}
+
+// GetTypename returns CancelAccessRequestCancelAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetId returns CancelAccessRequestCancelAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetId() string { return v.AccessRequest.Id }
+
+// GetCreatedAt returns CancelAccessRequestCancelAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns CancelAccessRequestCancelAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns CancelAccessRequestCancelAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequest.ClosedAt
+}
+
+// GetName returns CancelAccessRequestCancelAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetName() *string { return v.AccessRequest.Name }
+
+// GetDescription returns CancelAccessRequestCancelAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetDescription() string {
+	return v.AccessRequest.Description
+}
+
+// GetStatus returns CancelAccessRequestCancelAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequest.Status
+}
+
+// GetOutcome returns CancelAccessRequestCancelAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns CancelAccessRequestCancelAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns CancelAccessRequestCancelAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns CancelAccessRequestCancelAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns CancelAccessRequestCancelAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequest.WorkflowInstanceId
+}
+
+func (v *CancelAccessRequestCancelAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CancelAccessRequestCancelAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CancelAccessRequestCancelAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequest)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCancelAccessRequestCancelAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *CancelAccessRequestCancelAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CancelAccessRequestCancelAccessRequest) __premarshalJSON() (*__premarshalCancelAccessRequestCancelAccessRequest, error) {
+	var retval __premarshalCancelAccessRequestCancelAccessRequest
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequest.Name
+	retval.Description = v.AccessRequest.Description
+	retval.Status = v.AccessRequest.Status
+	retval.Outcome = v.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// CancelAccessRequestCancelAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// CancelAccessRequestCancelAccessRequestAccessRequestResult is implemented by the following types:
+// CancelAccessRequestCancelAccessRequest
+// CancelAccessRequestCancelAccessRequestInvalidInputError
+// CancelAccessRequestCancelAccessRequestNotFoundError
+// CancelAccessRequestCancelAccessRequestPermissionDeniedError
+type CancelAccessRequestCancelAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceCancelAccessRequestCancelAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CancelAccessRequestCancelAccessRequest) implementsGraphQLInterfaceCancelAccessRequestCancelAccessRequestAccessRequestResult() {
+}
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) implementsGraphQLInterfaceCancelAccessRequestCancelAccessRequestAccessRequestResult() {
+}
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) implementsGraphQLInterfaceCancelAccessRequestCancelAccessRequestAccessRequestResult() {
+}
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) implementsGraphQLInterfaceCancelAccessRequestCancelAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalCancelAccessRequestCancelAccessRequestAccessRequestResult(b []byte, v *CancelAccessRequestCancelAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(CancelAccessRequestCancelAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(CancelAccessRequestCancelAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(CancelAccessRequestCancelAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(CancelAccessRequestCancelAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CancelAccessRequestCancelAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCancelAccessRequestCancelAccessRequestAccessRequestResult(v *CancelAccessRequestCancelAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CancelAccessRequestCancelAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCancelAccessRequestCancelAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CancelAccessRequestCancelAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCancelAccessRequestCancelAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CancelAccessRequestCancelAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCancelAccessRequestCancelAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CancelAccessRequestCancelAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCancelAccessRequestCancelAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CancelAccessRequestCancelAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// CancelAccessRequestCancelAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type CancelAccessRequestCancelAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns CancelAccessRequestCancelAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CancelAccessRequestCancelAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CancelAccessRequestCancelAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CancelAccessRequestCancelAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCancelAccessRequestCancelAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CancelAccessRequestCancelAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalCancelAccessRequestCancelAccessRequestInvalidInputError, error) {
+	var retval __premarshalCancelAccessRequestCancelAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// CancelAccessRequestCancelAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type CancelAccessRequestCancelAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns CancelAccessRequestCancelAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CancelAccessRequestCancelAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CancelAccessRequestCancelAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CancelAccessRequestCancelAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCancelAccessRequestCancelAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CancelAccessRequestCancelAccessRequestNotFoundError) __premarshalJSON() (*__premarshalCancelAccessRequestCancelAccessRequestNotFoundError, error) {
+	var retval __premarshalCancelAccessRequestCancelAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// CancelAccessRequestCancelAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type CancelAccessRequestCancelAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns CancelAccessRequestCancelAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CancelAccessRequestCancelAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CancelAccessRequestCancelAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CancelAccessRequestCancelAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCancelAccessRequestCancelAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CancelAccessRequestCancelAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalCancelAccessRequestCancelAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalCancelAccessRequestCancelAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// Input for the cancelAccessRequest mutation.
+type CancelAccessRequestInput struct {
+	// The ID of the access request to cancel.
+	Id string `json:"id" doc:"The ID of the access request to cancel."`
+	// Optional comment to attach when cancelling.
+	Comment *string `json:"comment,omitempty" doc:"Optional comment to attach when cancelling."`
+	// Required when the AR resolves as PartiallyImplemented and a GrantVariation exists; ignored otherwise.
+	PartialImplementationAction *AccessRequestPartialAction `json:"partialImplementationAction,omitempty" doc:"Required when the AR resolves as PartiallyImplemented and a GrantVariation exists; ignored otherwise."`
+}
+
+// GetId returns CancelAccessRequestInput.Id, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestInput) GetId() string { return v.Id }
+
+// GetComment returns CancelAccessRequestInput.Comment, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestInput) GetComment() *string { return v.Comment }
+
+// GetPartialImplementationAction returns CancelAccessRequestInput.PartialImplementationAction, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestInput) GetPartialImplementationAction() *AccessRequestPartialAction {
+	return v.PartialImplementationAction
+}
+
+// CancelAccessRequestResponse is returned by CancelAccessRequest on success.
+type CancelAccessRequestResponse struct {
+	// Cancel one of the access requests you created.
+	CancelAccessRequest CancelAccessRequestCancelAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetCancelAccessRequest returns CancelAccessRequestResponse.CancelAccessRequest, and is useful for accessing the field via an interface.
+func (v *CancelAccessRequestResponse) GetCancelAccessRequest() CancelAccessRequestCancelAccessRequestAccessRequestResult {
+	return v.CancelAccessRequest
+}
+
+func (v *CancelAccessRequestResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CancelAccessRequestResponse
+		CancelAccessRequest json.RawMessage `json:"cancelAccessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CancelAccessRequestResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.CancelAccessRequest
+		src := firstPass.CancelAccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalCancelAccessRequestCancelAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal CancelAccessRequestResponse.CancelAccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalCancelAccessRequestResponse struct {
+	CancelAccessRequest json.RawMessage `json:"cancelAccessRequest"`
+}
+
+func (v *CancelAccessRequestResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CancelAccessRequestResponse) __premarshalJSON() (*__premarshalCancelAccessRequestResponse, error) {
+	var retval __premarshalCancelAccessRequestResponse
+
+	{
+
+		dst := &retval.CancelAccessRequest
+		src := v.CancelAccessRequest
+		var err error
+		*dst, err = __marshalCancelAccessRequestCancelAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CancelAccessRequestResponse.CancelAccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
 type CapabilityStatus string
 
 const (
@@ -7368,6 +8795,2341 @@ func (v *CatalogAssetInput) GetAssetId() uuid.UUID { return v.AssetId }
 
 // GetAssetTypeId returns CatalogAssetInput.AssetTypeId, and is useful for accessing the field via an interface.
 func (v *CatalogAssetInput) GetAssetTypeId() uuid.UUID { return v.AssetTypeId }
+
+// CloseAccessRequestCloseAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type CloseAccessRequestCloseAccessRequest struct {
+	Typename      *string `json:"__typename"`
+	AccessRequest `json:"-"`
+}
+
+// GetTypename returns CloseAccessRequestCloseAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetId returns CloseAccessRequestCloseAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetId() string { return v.AccessRequest.Id }
+
+// GetCreatedAt returns CloseAccessRequestCloseAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns CloseAccessRequestCloseAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns CloseAccessRequestCloseAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequest.ClosedAt
+}
+
+// GetName returns CloseAccessRequestCloseAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetName() *string { return v.AccessRequest.Name }
+
+// GetDescription returns CloseAccessRequestCloseAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetDescription() string {
+	return v.AccessRequest.Description
+}
+
+// GetStatus returns CloseAccessRequestCloseAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequest.Status
+}
+
+// GetOutcome returns CloseAccessRequestCloseAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns CloseAccessRequestCloseAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns CloseAccessRequestCloseAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns CloseAccessRequestCloseAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns CloseAccessRequestCloseAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequest.WorkflowInstanceId
+}
+
+func (v *CloseAccessRequestCloseAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CloseAccessRequestCloseAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CloseAccessRequestCloseAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequest)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCloseAccessRequestCloseAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *CloseAccessRequestCloseAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CloseAccessRequestCloseAccessRequest) __premarshalJSON() (*__premarshalCloseAccessRequestCloseAccessRequest, error) {
+	var retval __premarshalCloseAccessRequestCloseAccessRequest
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequest.Name
+	retval.Description = v.AccessRequest.Description
+	retval.Status = v.AccessRequest.Status
+	retval.Outcome = v.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// CloseAccessRequestCloseAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// CloseAccessRequestCloseAccessRequestAccessRequestResult is implemented by the following types:
+// CloseAccessRequestCloseAccessRequest
+// CloseAccessRequestCloseAccessRequestInvalidInputError
+// CloseAccessRequestCloseAccessRequestNotFoundError
+// CloseAccessRequestCloseAccessRequestPermissionDeniedError
+type CloseAccessRequestCloseAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceCloseAccessRequestCloseAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CloseAccessRequestCloseAccessRequest) implementsGraphQLInterfaceCloseAccessRequestCloseAccessRequestAccessRequestResult() {
+}
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) implementsGraphQLInterfaceCloseAccessRequestCloseAccessRequestAccessRequestResult() {
+}
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) implementsGraphQLInterfaceCloseAccessRequestCloseAccessRequestAccessRequestResult() {
+}
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) implementsGraphQLInterfaceCloseAccessRequestCloseAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalCloseAccessRequestCloseAccessRequestAccessRequestResult(b []byte, v *CloseAccessRequestCloseAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(CloseAccessRequestCloseAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(CloseAccessRequestCloseAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(CloseAccessRequestCloseAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(CloseAccessRequestCloseAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CloseAccessRequestCloseAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCloseAccessRequestCloseAccessRequestAccessRequestResult(v *CloseAccessRequestCloseAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CloseAccessRequestCloseAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCloseAccessRequestCloseAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CloseAccessRequestCloseAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCloseAccessRequestCloseAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CloseAccessRequestCloseAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCloseAccessRequestCloseAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CloseAccessRequestCloseAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCloseAccessRequestCloseAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CloseAccessRequestCloseAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// CloseAccessRequestCloseAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type CloseAccessRequestCloseAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns CloseAccessRequestCloseAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CloseAccessRequestCloseAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CloseAccessRequestCloseAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CloseAccessRequestCloseAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCloseAccessRequestCloseAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CloseAccessRequestCloseAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalCloseAccessRequestCloseAccessRequestInvalidInputError, error) {
+	var retval __premarshalCloseAccessRequestCloseAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// CloseAccessRequestCloseAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type CloseAccessRequestCloseAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns CloseAccessRequestCloseAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns CloseAccessRequestCloseAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CloseAccessRequestCloseAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CloseAccessRequestCloseAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCloseAccessRequestCloseAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CloseAccessRequestCloseAccessRequestNotFoundError) __premarshalJSON() (*__premarshalCloseAccessRequestCloseAccessRequestNotFoundError, error) {
+	var retval __premarshalCloseAccessRequestCloseAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// CloseAccessRequestCloseAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type CloseAccessRequestCloseAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns CloseAccessRequestCloseAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CloseAccessRequestCloseAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CloseAccessRequestCloseAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CloseAccessRequestCloseAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCloseAccessRequestCloseAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CloseAccessRequestCloseAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalCloseAccessRequestCloseAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalCloseAccessRequestCloseAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// Input for the closeAccessRequest mutation.
+type CloseAccessRequestInput struct {
+	// The ID of the access request to close.
+	Id string `json:"id" doc:"The ID of the access request to close."`
+	// Optional comment to attach when closing.
+	Comment *string `json:"comment,omitempty" doc:"Optional comment to attach when closing."`
+	// Required when the AR closes as PartiallyImplemented and a GrantVariation exists; ignored otherwise.
+	PartialImplementationAction *AccessRequestPartialAction `json:"partialImplementationAction,omitempty" doc:"Required when the AR closes as PartiallyImplemented and a GrantVariation exists; ignored otherwise."`
+}
+
+// GetId returns CloseAccessRequestInput.Id, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestInput) GetId() string { return v.Id }
+
+// GetComment returns CloseAccessRequestInput.Comment, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestInput) GetComment() *string { return v.Comment }
+
+// GetPartialImplementationAction returns CloseAccessRequestInput.PartialImplementationAction, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestInput) GetPartialImplementationAction() *AccessRequestPartialAction {
+	return v.PartialImplementationAction
+}
+
+// CloseAccessRequestResponse is returned by CloseAccessRequest on success.
+type CloseAccessRequestResponse struct {
+	// Close an access request. You need to be one of the assignees to do this.
+	CloseAccessRequest CloseAccessRequestCloseAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetCloseAccessRequest returns CloseAccessRequestResponse.CloseAccessRequest, and is useful for accessing the field via an interface.
+func (v *CloseAccessRequestResponse) GetCloseAccessRequest() CloseAccessRequestCloseAccessRequestAccessRequestResult {
+	return v.CloseAccessRequest
+}
+
+func (v *CloseAccessRequestResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CloseAccessRequestResponse
+		CloseAccessRequest json.RawMessage `json:"closeAccessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CloseAccessRequestResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.CloseAccessRequest
+		src := firstPass.CloseAccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalCloseAccessRequestCloseAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal CloseAccessRequestResponse.CloseAccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalCloseAccessRequestResponse struct {
+	CloseAccessRequest json.RawMessage `json:"closeAccessRequest"`
+}
+
+func (v *CloseAccessRequestResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CloseAccessRequestResponse) __premarshalJSON() (*__premarshalCloseAccessRequestResponse, error) {
+	var retval __premarshalCloseAccessRequestResponse
+
+	{
+
+		dst := &retval.CloseAccessRequest
+		src := v.CloseAccessRequest
+		var err error
+		*dst, err = __marshalCloseAccessRequestCloseAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CloseAccessRequestResponse.CloseAccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// Comment includes the GraphQL fields of Comment requested by the fragment Comment.
+// The GraphQL type's documentation follows.
+//
+// Represents a single comment.
+type Comment struct {
+	// The unique identifier of the comment.
+	Id string `json:"id" doc:"The unique identifier of the comment."`
+	// The ID of the entity this comment is linked to.
+	EntityId string `json:"entityId" doc:"The ID of the entity this comment is linked to."`
+	// The type of entity this comment is linked to.
+	EntityType EntityType `json:"entityType" doc:"The type of entity this comment is linked to."`
+	// The user that created the comment.
+	CreatedBy *CommentCreatedByUser `json:"createdBy" doc:"The user that created the comment."`
+	// The time this comment was created.
+	CreatedAt time.Time `json:"createdAt" doc:"The time this comment was created."`
+	// The time this comment was last modified.
+	ModifiedAt time.Time `json:"modifiedAt" doc:"The time this comment was last modified."`
+	// An optional unique identifier of the thread (parent comment) this comment is part of.
+	ThreadId *string `json:"threadId" doc:"An optional unique identifier of the thread (parent comment) this comment is part of."`
+	// The message of the comment. These can be typed to support normal user comments, but also structured comments for specific functionalities.
+	MessageValue CommentMessageValue `json:"-"`
+}
+
+// GetId returns Comment.Id, and is useful for accessing the field via an interface.
+func (v *Comment) GetId() string { return v.Id }
+
+// GetEntityId returns Comment.EntityId, and is useful for accessing the field via an interface.
+func (v *Comment) GetEntityId() string { return v.EntityId }
+
+// GetEntityType returns Comment.EntityType, and is useful for accessing the field via an interface.
+func (v *Comment) GetEntityType() EntityType { return v.EntityType }
+
+// GetCreatedBy returns Comment.CreatedBy, and is useful for accessing the field via an interface.
+func (v *Comment) GetCreatedBy() *CommentCreatedByUser { return v.CreatedBy }
+
+// GetCreatedAt returns Comment.CreatedAt, and is useful for accessing the field via an interface.
+func (v *Comment) GetCreatedAt() time.Time { return v.CreatedAt }
+
+// GetModifiedAt returns Comment.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *Comment) GetModifiedAt() time.Time { return v.ModifiedAt }
+
+// GetThreadId returns Comment.ThreadId, and is useful for accessing the field via an interface.
+func (v *Comment) GetThreadId() *string { return v.ThreadId }
+
+// GetMessageValue returns Comment.MessageValue, and is useful for accessing the field via an interface.
+func (v *Comment) GetMessageValue() CommentMessageValue { return v.MessageValue }
+
+func (v *Comment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*Comment
+		MessageValue json.RawMessage `json:"messageValue"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.Comment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.MessageValue
+		src := firstPass.MessageValue
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalCommentMessageValue(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal Comment.MessageValue: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalComment struct {
+	Id string `json:"id"`
+
+	EntityId string `json:"entityId"`
+
+	EntityType EntityType `json:"entityType"`
+
+	CreatedBy *CommentCreatedByUser `json:"createdBy"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ThreadId *string `json:"threadId"`
+
+	MessageValue json.RawMessage `json:"messageValue"`
+}
+
+func (v *Comment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *Comment) __premarshalJSON() (*__premarshalComment, error) {
+	var retval __premarshalComment
+
+	retval.Id = v.Id
+	retval.EntityId = v.EntityId
+	retval.EntityType = v.EntityType
+	retval.CreatedBy = v.CreatedBy
+	retval.CreatedAt = v.CreatedAt
+	retval.ModifiedAt = v.ModifiedAt
+	retval.ThreadId = v.ThreadId
+	{
+
+		dst := &retval.MessageValue
+		src := v.MessageValue
+		var err error
+		*dst, err = __marshalCommentMessageValue(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal Comment.MessageValue: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// CommentConnection includes the GraphQL fields of CommentConnection requested by the fragment CommentConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [Comment]({{Types.Comment}}).
+type CommentConnection struct {
+	// Pagination information for the retrieved items.
+	PageInfo CommentConnectionPageInfo `json:"pageInfo" doc:"Pagination information for the retrieved items."`
+	// The list of edges containing the actual queried items.
+	Edges []CommentConnectionEdgesCommentEdge `json:"edges" doc:"The list of edges containing the actual queried items."`
+}
+
+// GetPageInfo returns CommentConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *CommentConnection) GetPageInfo() CommentConnectionPageInfo { return v.PageInfo }
+
+// GetEdges returns CommentConnection.Edges, and is useful for accessing the field via an interface.
+func (v *CommentConnection) GetEdges() []CommentConnectionEdgesCommentEdge { return v.Edges }
+
+// CommentConnectionEdgesCommentEdge includes the requested fields of the GraphQL type CommentEdge.
+// The GraphQL type's documentation follows.
+//
+// The edge type for [CommentConnection]({{Types.CommentConnection}})
+type CommentConnectionEdgesCommentEdge struct {
+	// The cursor of this item for pagination.
+	Cursor *string `json:"cursor"`
+	// The actual comment.
+	Node *CommentConnectionEdgesCommentEdgeNodeComment `json:"node"`
+}
+
+// GetCursor returns CommentConnectionEdgesCommentEdge.Cursor, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdge) GetCursor() *string { return v.Cursor }
+
+// GetNode returns CommentConnectionEdgesCommentEdge.Node, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdge) GetNode() *CommentConnectionEdgesCommentEdgeNodeComment {
+	return v.Node
+}
+
+// CommentConnectionEdgesCommentEdgeNodeComment includes the requested fields of the GraphQL type Comment.
+// The GraphQL type's documentation follows.
+//
+// Represents a single comment.
+type CommentConnectionEdgesCommentEdgeNodeComment struct {
+	Comment `json:"-"`
+}
+
+// GetId returns CommentConnectionEdgesCommentEdgeNodeComment.Id, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetId() string { return v.Comment.Id }
+
+// GetEntityId returns CommentConnectionEdgesCommentEdgeNodeComment.EntityId, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetEntityId() string {
+	return v.Comment.EntityId
+}
+
+// GetEntityType returns CommentConnectionEdgesCommentEdgeNodeComment.EntityType, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetEntityType() EntityType {
+	return v.Comment.EntityType
+}
+
+// GetCreatedBy returns CommentConnectionEdgesCommentEdgeNodeComment.CreatedBy, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetCreatedBy() *CommentCreatedByUser {
+	return v.Comment.CreatedBy
+}
+
+// GetCreatedAt returns CommentConnectionEdgesCommentEdgeNodeComment.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetCreatedAt() time.Time {
+	return v.Comment.CreatedAt
+}
+
+// GetModifiedAt returns CommentConnectionEdgesCommentEdgeNodeComment.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetModifiedAt() time.Time {
+	return v.Comment.ModifiedAt
+}
+
+// GetThreadId returns CommentConnectionEdgesCommentEdgeNodeComment.ThreadId, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetThreadId() *string {
+	return v.Comment.ThreadId
+}
+
+// GetMessageValue returns CommentConnectionEdgesCommentEdgeNodeComment.MessageValue, and is useful for accessing the field via an interface.
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) GetMessageValue() CommentMessageValue {
+	return v.Comment.MessageValue
+}
+
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentConnectionEdgesCommentEdgeNodeComment
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentConnectionEdgesCommentEdgeNodeComment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.Comment)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentConnectionEdgesCommentEdgeNodeComment struct {
+	Id string `json:"id"`
+
+	EntityId string `json:"entityId"`
+
+	EntityType EntityType `json:"entityType"`
+
+	CreatedBy *CommentCreatedByUser `json:"createdBy"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ThreadId *string `json:"threadId"`
+
+	MessageValue json.RawMessage `json:"messageValue"`
+}
+
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentConnectionEdgesCommentEdgeNodeComment) __premarshalJSON() (*__premarshalCommentConnectionEdgesCommentEdgeNodeComment, error) {
+	var retval __premarshalCommentConnectionEdgesCommentEdgeNodeComment
+
+	retval.Id = v.Comment.Id
+	retval.EntityId = v.Comment.EntityId
+	retval.EntityType = v.Comment.EntityType
+	retval.CreatedBy = v.Comment.CreatedBy
+	retval.CreatedAt = v.Comment.CreatedAt
+	retval.ModifiedAt = v.Comment.ModifiedAt
+	retval.ThreadId = v.Comment.ThreadId
+	{
+
+		dst := &retval.MessageValue
+		src := v.Comment.MessageValue
+		var err error
+		*dst, err = __marshalCommentMessageValue(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CommentConnectionEdgesCommentEdgeNodeComment.Comment.MessageValue: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// CommentConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+type CommentConnectionPageInfo struct {
+	PageInfo `json:"-"`
+}
+
+// GetHasNextPage returns CommentConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *CommentConnectionPageInfo) GetHasNextPage() *bool { return v.PageInfo.HasNextPage }
+
+// GetStartCursor returns CommentConnectionPageInfo.StartCursor, and is useful for accessing the field via an interface.
+func (v *CommentConnectionPageInfo) GetStartCursor() *string { return v.PageInfo.StartCursor }
+
+func (v *CommentConnectionPageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentConnectionPageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentConnectionPageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentConnectionPageInfo struct {
+	HasNextPage *bool `json:"hasNextPage"`
+
+	StartCursor *string `json:"startCursor"`
+}
+
+func (v *CommentConnectionPageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentConnectionPageInfo) __premarshalJSON() (*__premarshalCommentConnectionPageInfo, error) {
+	var retval __premarshalCommentConnectionPageInfo
+
+	retval.HasNextPage = v.PageInfo.HasNextPage
+	retval.StartCursor = v.PageInfo.StartCursor
+	return &retval, nil
+}
+
+// CommentCreatedByUser includes the requested fields of the GraphQL type User.
+// The GraphQL type's documentation follows.
+//
+// Represents a user in Collibra Data Access. It can be a human user or a machine user (service account) which groups accounts in different data sources.
+type CommentCreatedByUser struct {
+	User `json:"-"`
+}
+
+// GetId returns CommentCreatedByUser.Id, and is useful for accessing the field via an interface.
+func (v *CommentCreatedByUser) GetId() string { return v.User.Id }
+
+// GetName returns CommentCreatedByUser.Name, and is useful for accessing the field via an interface.
+func (v *CommentCreatedByUser) GetName() string { return v.User.Name }
+
+// GetEmail returns CommentCreatedByUser.Email, and is useful for accessing the field via an interface.
+func (v *CommentCreatedByUser) GetEmail() *string { return v.User.Email }
+
+// GetType returns CommentCreatedByUser.Type, and is useful for accessing the field via an interface.
+func (v *CommentCreatedByUser) GetType() UserType { return v.User.Type }
+
+func (v *CommentCreatedByUser) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentCreatedByUser
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentCreatedByUser = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.User)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentCreatedByUser struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Email *string `json:"email"`
+
+	Type UserType `json:"type"`
+}
+
+func (v *CommentCreatedByUser) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentCreatedByUser) __premarshalJSON() (*__premarshalCommentCreatedByUser, error) {
+	var retval __premarshalCommentCreatedByUser
+
+	retval.Id = v.User.Id
+	retval.Name = v.User.Name
+	retval.Email = v.User.Email
+	retval.Type = v.User.Type
+	return &retval, nil
+}
+
+// Input object for creating comments.
+type CommentInput struct {
+	// The ID of the entity this comment should be on.
+	EntityId string `json:"entityId" doc:"The ID of the entity this comment should be on."`
+	// The type of the entity this comment should be on.
+	EntityType EntityType `json:"entityType" doc:"The type of the entity this comment should be on."`
+	// The optional parent comment ID to respond in a thread.
+	ThreadId *string `json:"threadId,omitempty" doc:"The optional parent comment ID to respond in a thread."`
+	// The string message.
+	Message string `json:"message" doc:"The string message."`
+}
+
+// GetEntityId returns CommentInput.EntityId, and is useful for accessing the field via an interface.
+func (v *CommentInput) GetEntityId() string { return v.EntityId }
+
+// GetEntityType returns CommentInput.EntityType, and is useful for accessing the field via an interface.
+func (v *CommentInput) GetEntityType() EntityType { return v.EntityType }
+
+// GetThreadId returns CommentInput.ThreadId, and is useful for accessing the field via an interface.
+func (v *CommentInput) GetThreadId() *string { return v.ThreadId }
+
+// GetMessage returns CommentInput.Message, and is useful for accessing the field via an interface.
+func (v *CommentInput) GetMessage() string { return v.Message }
+
+// CommentMessageValue includes the requested fields of the GraphQL interface MessageValue.
+//
+// CommentMessageValue is implemented by the following types:
+// CommentMessageValueAccessRequestApprovalDecisionUpdate
+// CommentMessageValueAccessRequestImplementationUpdate
+// CommentMessageValueAccessRequestStatusUpdate
+// CommentMessageValueUserMessage
+type CommentMessageValue interface {
+	implementsGraphQLInterfaceCommentMessageValue()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdate) implementsGraphQLInterfaceCommentMessageValue() {
+}
+func (v *CommentMessageValueAccessRequestImplementationUpdate) implementsGraphQLInterfaceCommentMessageValue() {
+}
+func (v *CommentMessageValueAccessRequestStatusUpdate) implementsGraphQLInterfaceCommentMessageValue() {
+}
+func (v *CommentMessageValueUserMessage) implementsGraphQLInterfaceCommentMessageValue() {}
+
+func __unmarshalCommentMessageValue(b []byte, v *CommentMessageValue) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequestApprovalDecisionUpdate":
+		*v = new(CommentMessageValueAccessRequestApprovalDecisionUpdate)
+		return json.Unmarshal(b, *v)
+	case "AccessRequestImplementationUpdate":
+		*v = new(CommentMessageValueAccessRequestImplementationUpdate)
+		return json.Unmarshal(b, *v)
+	case "AccessRequestStatusUpdate":
+		*v = new(CommentMessageValueAccessRequestStatusUpdate)
+		return json.Unmarshal(b, *v)
+	case "UserMessage":
+		*v = new(CommentMessageValueUserMessage)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing MessageValue.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CommentMessageValue: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCommentMessageValue(v *CommentMessageValue) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CommentMessageValueAccessRequestApprovalDecisionUpdate:
+		typename = "AccessRequestApprovalDecisionUpdate"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*CommentMessageValueAccessRequestApprovalDecisionUpdate
+		}{typename, v}
+		return json.Marshal(result)
+	case *CommentMessageValueAccessRequestImplementationUpdate:
+		typename = "AccessRequestImplementationUpdate"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCommentMessageValueAccessRequestImplementationUpdate
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CommentMessageValueAccessRequestStatusUpdate:
+		typename = "AccessRequestStatusUpdate"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*CommentMessageValueAccessRequestStatusUpdate
+		}{typename, v}
+		return json.Marshal(result)
+	case *CommentMessageValueUserMessage:
+		typename = "UserMessage"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*CommentMessageValueUserMessage
+		}{typename, v}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CommentMessageValue: "%T"`, v)
+	}
+}
+
+// CommentMessageValueAccessRequestApprovalDecisionUpdate includes the requested fields of the GraphQL type AccessRequestApprovalDecisionUpdate.
+// The GraphQL type's documentation follows.
+//
+// The comment type representing a per-user approval decision recorded on an access request.
+type CommentMessageValueAccessRequestApprovalDecisionUpdate struct {
+	Typename *string `json:"__typename"`
+	// The user who submitted the decision.
+	PerformedBy *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser `json:"performedBy"`
+	// The approval decision.
+	Decision ApprovalDecision `json:"decision"`
+	// Free-text reason provided by the approver alongside the decision. Null if not provided.
+	Reason *string `json:"reason"`
+}
+
+// GetTypename returns CommentMessageValueAccessRequestApprovalDecisionUpdate.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdate) GetTypename() *string {
+	return v.Typename
+}
+
+// GetPerformedBy returns CommentMessageValueAccessRequestApprovalDecisionUpdate.PerformedBy, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdate) GetPerformedBy() *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser {
+	return v.PerformedBy
+}
+
+// GetDecision returns CommentMessageValueAccessRequestApprovalDecisionUpdate.Decision, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdate) GetDecision() ApprovalDecision {
+	return v.Decision
+}
+
+// GetReason returns CommentMessageValueAccessRequestApprovalDecisionUpdate.Reason, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdate) GetReason() *string { return v.Reason }
+
+// CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser includes the requested fields of the GraphQL type User.
+// The GraphQL type's documentation follows.
+//
+// Represents a user in Collibra Data Access. It can be a human user or a machine user (service account) which groups accounts in different data sources.
+type CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser struct {
+	User `json:"-"`
+}
+
+// GetId returns CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser.Id, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) GetId() string {
+	return v.User.Id
+}
+
+// GetName returns CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser.Name, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) GetName() string {
+	return v.User.Name
+}
+
+// GetEmail returns CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser.Email, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) GetEmail() *string {
+	return v.User.Email
+}
+
+// GetType returns CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser.Type, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) GetType() UserType {
+	return v.User.Type
+}
+
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.User)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Email *string `json:"email"`
+
+	Type UserType `json:"type"`
+}
+
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser) __premarshalJSON() (*__premarshalCommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser, error) {
+	var retval __premarshalCommentMessageValueAccessRequestApprovalDecisionUpdatePerformedByUser
+
+	retval.Id = v.User.Id
+	retval.Name = v.User.Name
+	retval.Email = v.User.Email
+	retval.Type = v.User.Type
+	return &retval, nil
+}
+
+// CommentMessageValueAccessRequestImplementationUpdate includes the requested fields of the GraphQL type AccessRequestImplementationUpdate.
+// The GraphQL type's documentation follows.
+//
+// The comment type recording options that were implemented (granted) on an access request. The implementer is the comment's author.
+type CommentMessageValueAccessRequestImplementationUpdate struct {
+	Typename *string `json:"__typename"`
+	// The options (WHAT items) that were implemented by this action.
+	Options []CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult `json:"-"`
+	// The access control this action was implemented through. For a SCIM-routed implementation this is the controlling group, not the implemented option. Null on comments stored before this field existed.
+	ImplementedThrough *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl `json:"implementedThrough"`
+}
+
+// GetTypename returns CommentMessageValueAccessRequestImplementationUpdate.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdate) GetTypename() *string {
+	return v.Typename
+}
+
+// GetOptions returns CommentMessageValueAccessRequestImplementationUpdate.Options, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdate) GetOptions() []CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult {
+	return v.Options
+}
+
+// GetImplementedThrough returns CommentMessageValueAccessRequestImplementationUpdate.ImplementedThrough, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdate) GetImplementedThrough() *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl {
+	return v.ImplementedThrough
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdate) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentMessageValueAccessRequestImplementationUpdate
+		Options []json.RawMessage `json:"options"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentMessageValueAccessRequestImplementationUpdate = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Options
+		src := firstPass.Options
+		*dst = make(
+			[]CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			if len(src) != 0 && string(src) != "null" {
+				err = __unmarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult(
+					src, dst)
+				if err != nil {
+					return fmt.Errorf(
+						"unable to unmarshal CommentMessageValueAccessRequestImplementationUpdate.Options: %w", err)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalCommentMessageValueAccessRequestImplementationUpdate struct {
+	Typename *string `json:"__typename"`
+
+	Options []json.RawMessage `json:"options"`
+
+	ImplementedThrough *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl `json:"implementedThrough"`
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdate) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdate) __premarshalJSON() (*__premarshalCommentMessageValueAccessRequestImplementationUpdate, error) {
+	var retval __premarshalCommentMessageValueAccessRequestImplementationUpdate
+
+	retval.Typename = v.Typename
+	{
+
+		dst := &retval.Options
+		src := v.Options
+		*dst = make(
+			[]json.RawMessage,
+			len(src))
+		for i, src := range src {
+			dst := &(*dst)[i]
+			var err error
+			*dst, err = __marshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult(
+				&src)
+			if err != nil {
+				return nil, fmt.Errorf(
+					"unable to marshal CommentMessageValueAccessRequestImplementationUpdate.Options: %w", err)
+			}
+		}
+	}
+	retval.ImplementedThrough = v.ImplementedThrough
+	return &retval, nil
+}
+
+// CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl struct {
+	AccessControlSummary `json:"-"`
+}
+
+// GetId returns CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) GetId() string {
+	return v.AccessControlSummary.Id
+}
+
+// GetName returns CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) GetName() string {
+	return v.AccessControlSummary.Name
+}
+
+// GetAction returns CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) GetAction() AccessControlAction {
+	return v.AccessControlSummary.Action
+}
+
+// GetState returns CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl.State, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) GetState() AccessControlState {
+	return v.AccessControlSummary.State
+}
+
+// GetCategory returns CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) GetCategory() *AccessControlSummaryCategoryGrantCategory {
+	return v.AccessControlSummary.Category
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlSummary)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl struct {
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Action AccessControlAction `json:"action"`
+
+	State AccessControlState `json:"state"`
+
+	Category *AccessControlSummaryCategoryGrantCategory `json:"category"`
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl) __premarshalJSON() (*__premarshalCommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl, error) {
+	var retval __premarshalCommentMessageValueAccessRequestImplementationUpdateImplementedThroughAccessControl
+
+	retval.Id = v.AccessControlSummary.Id
+	retval.Name = v.AccessControlSummary.Name
+	retval.Action = v.AccessControlSummary.Action
+	retval.State = v.AccessControlSummary.State
+	retval.Category = v.AccessControlSummary.Category
+	return &retval, nil
+}
+
+// CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl includes the requested fields of the GraphQL type AccessControl.
+// The GraphQL type's documentation follows.
+//
+// Represents an access control object in the system. An access control is the abstract model representing grants, masks, filters and groups (determined by the `action` field).
+type CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl struct {
+	Typename             *string `json:"__typename"`
+	AccessControlSummary `json:"-"`
+}
+
+// GetTypename returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetTypename() *string {
+	return v.Typename
+}
+
+// GetId returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.Id, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetId() string {
+	return v.AccessControlSummary.Id
+}
+
+// GetName returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.Name, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetName() string {
+	return v.AccessControlSummary.Name
+}
+
+// GetAction returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.Action, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetAction() AccessControlAction {
+	return v.AccessControlSummary.Action
+}
+
+// GetState returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.State, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetState() AccessControlState {
+	return v.AccessControlSummary.State
+}
+
+// GetCategory returns CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl.Category, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) GetCategory() *AccessControlSummaryCategoryGrantCategory {
+	return v.AccessControlSummary.Category
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessControlSummary)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	Action AccessControlAction `json:"action"`
+
+	State AccessControlState `json:"state"`
+
+	Category *AccessControlSummaryCategoryGrantCategory `json:"category"`
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) __premarshalJSON() (*__premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl, error) {
+	var retval __premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessControlSummary.Id
+	retval.Name = v.AccessControlSummary.Name
+	retval.Action = v.AccessControlSummary.Action
+	retval.State = v.AccessControlSummary.State
+	retval.Category = v.AccessControlSummary.Category
+	return &retval, nil
+}
+
+// CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult includes the requested fields of the GraphQL interface AccessRequestStepResult.
+//
+// CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult is implemented by the following types:
+// CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl
+// CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject
+type CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult interface {
+	implementsGraphQLInterfaceCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl) implementsGraphQLInterfaceCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult() {
+}
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) implementsGraphQLInterfaceCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult() {
+}
+
+func __unmarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult(b []byte, v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessControl":
+		*v = new(CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl)
+		return json.Unmarshal(b, *v)
+	case "DataObject":
+		*v = new(CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestStepResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult(v *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl:
+		typename = "AccessControl"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsAccessControl
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject:
+		typename = "DataObject"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsDataObject
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CommentMessageValueAccessRequestImplementationUpdateOptionsAccessRequestStepResult: "%T"`, v)
+	}
+}
+
+// CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject includes the requested fields of the GraphQL type DataObject.
+// The GraphQL type's documentation follows.
+//
+// Represents a data object in Collibra Data Access. These represents all the data entities in a data source (e.g. database, schema, table, column, folder, file, ...).
+type CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject struct {
+	Typename   *string `json:"__typename"`
+	DataObject `json:"-"`
+}
+
+// GetTypename returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetTypename() *string {
+	return v.Typename
+}
+
+// GetId returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Id, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetId() string {
+	return v.DataObject.Id
+}
+
+// GetName returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Name, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetName() string {
+	return v.DataObject.Name
+}
+
+// GetFullName returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.FullName, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetFullName() string {
+	return v.DataObject.FullName
+}
+
+// GetType returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Type, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetType() string {
+	return v.DataObject.Type
+}
+
+// GetDataType returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.DataType, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetDataType() *string {
+	return v.DataObject.DataType
+}
+
+// GetDeleted returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Deleted, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetDeleted() bool {
+	return v.DataObject.Deleted
+}
+
+// GetDescription returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.Description, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetDescription() string {
+	return v.DataObject.Description
+}
+
+// GetAssignedCatalogSystemId returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.AssignedCatalogSystemId, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetAssignedCatalogSystemId() *uuid.UUID {
+	return v.DataObject.AssignedCatalogSystemId
+}
+
+// GetDataSource returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.DataSource, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetDataSource() *DataObjectDataSource {
+	return v.DataObject.DataSource
+}
+
+// GetApplicablePermissions returns CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject.ApplicablePermissions, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) GetApplicablePermissions() []DataObjectApplicablePermissionsPermission {
+	return v.DataObject.ApplicablePermissions
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.DataObject)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsDataObject struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	Name string `json:"name"`
+
+	FullName string `json:"fullName"`
+
+	Type string `json:"type"`
+
+	DataType *string `json:"dataType"`
+
+	Deleted bool `json:"deleted"`
+
+	Description string `json:"description"`
+
+	AssignedCatalogSystemId *uuid.UUID `json:"assignedCatalogSystemId"`
+
+	DataSource *DataObjectDataSource `json:"dataSource"`
+
+	ApplicablePermissions []DataObjectApplicablePermissionsPermission `json:"applicablePermissions"`
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CommentMessageValueAccessRequestImplementationUpdateOptionsDataObject) __premarshalJSON() (*__premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsDataObject, error) {
+	var retval __premarshalCommentMessageValueAccessRequestImplementationUpdateOptionsDataObject
+
+	retval.Typename = v.Typename
+	retval.Id = v.DataObject.Id
+	retval.Name = v.DataObject.Name
+	retval.FullName = v.DataObject.FullName
+	retval.Type = v.DataObject.Type
+	retval.DataType = v.DataObject.DataType
+	retval.Deleted = v.DataObject.Deleted
+	retval.Description = v.DataObject.Description
+	retval.AssignedCatalogSystemId = v.DataObject.AssignedCatalogSystemId
+	retval.DataSource = v.DataObject.DataSource
+	retval.ApplicablePermissions = v.DataObject.ApplicablePermissions
+	return &retval, nil
+}
+
+// CommentMessageValueAccessRequestStatusUpdate includes the requested fields of the GraphQL type AccessRequestStatusUpdate.
+// The GraphQL type's documentation follows.
+//
+// The comment type representing an update to an access request.
+type CommentMessageValueAccessRequestStatusUpdate struct {
+	Typename *string               `json:"__typename"`
+	Status   *AccessRequestStatus  `json:"status"`
+	Outcome  *AccessRequestOutcome `json:"outcome"`
+}
+
+// GetTypename returns CommentMessageValueAccessRequestStatusUpdate.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestStatusUpdate) GetTypename() *string { return v.Typename }
+
+// GetStatus returns CommentMessageValueAccessRequestStatusUpdate.Status, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestStatusUpdate) GetStatus() *AccessRequestStatus {
+	return v.Status
+}
+
+// GetOutcome returns CommentMessageValueAccessRequestStatusUpdate.Outcome, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueAccessRequestStatusUpdate) GetOutcome() *AccessRequestOutcome {
+	return v.Outcome
+}
+
+// CommentMessageValueUserMessage includes the requested fields of the GraphQL type UserMessage.
+// The GraphQL type's documentation follows.
+//
+// Represents a normal user comment.
+type CommentMessageValueUserMessage struct {
+	Typename *string `json:"__typename"`
+	// The string value of the message.
+	Message string `json:"message"`
+}
+
+// GetTypename returns CommentMessageValueUserMessage.Typename, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueUserMessage) GetTypename() *string { return v.Typename }
+
+// GetMessage returns CommentMessageValueUserMessage.Message, and is useful for accessing the field via an interface.
+func (v *CommentMessageValueUserMessage) GetMessage() string { return v.Message }
+
+// Determines the sorting order for comments.
+type CommentOrderByInput struct {
+	CreatedAt *Sort `json:"createdAt,omitempty"`
+}
+
+// GetCreatedAt returns CommentOrderByInput.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CommentOrderByInput) GetCreatedAt() *Sort { return v.CreatedAt }
+
+// Input object for updating comments.
+type CommentUpdateInput struct {
+	// The ID of the comment to update.
+	Id string `json:"id" doc:"The ID of the comment to update."`
+	// The new message for the comment.
+	Message string `json:"message" doc:"The new message for the comment."`
+}
+
+// GetId returns CommentUpdateInput.Id, and is useful for accessing the field via an interface.
+func (v *CommentUpdateInput) GetId() string { return v.Id }
+
+// GetMessage returns CommentUpdateInput.Message, and is useful for accessing the field via an interface.
+func (v *CommentUpdateInput) GetMessage() string { return v.Message }
+
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest struct {
+	Typename      *string `json:"__typename"`
+	AccessRequest `json:"-"`
+}
+
+// GetTypename returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetTypename() *string {
+	return v.Typename
+}
+
+// GetId returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Id, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetId() string {
+	return v.AccessRequest.Id
+}
+
+// GetCreatedAt returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetCreatedAt() time.Time {
+	return v.AccessRequest.CreatedAt
+}
+
+// GetModifiedAt returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetModifiedAt() time.Time {
+	return v.AccessRequest.ModifiedAt
+}
+
+// GetClosedAt returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.ClosedAt, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetClosedAt() *time.Time {
+	return v.AccessRequest.ClosedAt
+}
+
+// GetName returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Name, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetName() *string {
+	return v.AccessRequest.Name
+}
+
+// GetDescription returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Description, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetDescription() string {
+	return v.AccessRequest.Description
+}
+
+// GetStatus returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Status, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetStatus() AccessRequestStatus {
+	return v.AccessRequest.Status
+}
+
+// GetOutcome returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.Outcome, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetOutcome() AccessRequestOutcome {
+	return v.AccessRequest.Outcome
+}
+
+// GetProcessingSteps returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.ProcessingSteps, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetProcessingSteps() []AccessRequestStatus {
+	return v.AccessRequest.ProcessingSteps
+}
+
+// GetImplementationExpiresAt returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.ImplementationExpiresAt, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetImplementationExpiresAt() *time.Time {
+	return v.AccessRequest.ImplementationExpiresAt
+}
+
+// GetAnyExpirationAllowed returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.AnyExpirationAllowed, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetAnyExpirationAllowed() bool {
+	return v.AccessRequest.AnyExpirationAllowed
+}
+
+// GetWorkflowInstanceId returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest.WorkflowInstanceId, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) GetWorkflowInstanceId() *string {
+	return v.AccessRequest.WorkflowInstanceId
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.AccessRequest)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ClosedAt *time.Time `json:"closedAt"`
+
+	Name *string `json:"name"`
+
+	Description string `json:"description"`
+
+	Status AccessRequestStatus `json:"status"`
+
+	Outcome AccessRequestOutcome `json:"outcome"`
+
+	ProcessingSteps []AccessRequestStatus `json:"processingSteps"`
+
+	ImplementationExpiresAt *time.Time `json:"implementationExpiresAt"`
+
+	AnyExpirationAllowed bool `json:"anyExpirationAllowed"`
+
+	WorkflowInstanceId *string `json:"workflowInstanceId"`
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) __premarshalJSON() (*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest, error) {
+	var retval __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest
+
+	retval.Typename = v.Typename
+	retval.Id = v.AccessRequest.Id
+	retval.CreatedAt = v.AccessRequest.CreatedAt
+	retval.ModifiedAt = v.AccessRequest.ModifiedAt
+	retval.ClosedAt = v.AccessRequest.ClosedAt
+	retval.Name = v.AccessRequest.Name
+	retval.Description = v.AccessRequest.Description
+	retval.Status = v.AccessRequest.Status
+	retval.Outcome = v.AccessRequest.Outcome
+	retval.ProcessingSteps = v.AccessRequest.ProcessingSteps
+	retval.ImplementationExpiresAt = v.AccessRequest.ImplementationExpiresAt
+	retval.AnyExpirationAllowed = v.AccessRequest.AnyExpirationAllowed
+	retval.WorkflowInstanceId = v.AccessRequest.WorkflowInstanceId
+	return &retval, nil
+}
+
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult is implemented by the following types:
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError
+type CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult interface {
+	implementsGraphQLInterfaceCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest) implementsGraphQLInterfaceCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult() {
+}
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) implementsGraphQLInterfaceCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult() {
+}
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) implementsGraphQLInterfaceCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult() {
+}
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) implementsGraphQLInterfaceCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult() {
+}
+
+func __unmarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult(b []byte, v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult(v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest:
+		typename = "AccessRequest"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequest
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult: "%T"`, v)
+	}
+}
+
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError) __premarshalJSON() (*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError, error) {
+	var retval __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError) __premarshalJSON() (*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError, error) {
+	var retval __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError) __premarshalJSON() (*__premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError, error) {
+	var retval __premarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// CompleteAccessRequestApprovalResponse is returned by CompleteAccessRequestApproval on success.
+type CompleteAccessRequestApprovalResponse struct {
+	// Mark the approval step of an access request as completed with the given decision, progressing it to the next step. If the decision is Rejected, the access request will be closed.
+	CompleteAccessRequestApproval CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult `json:"-"`
+}
+
+// GetCompleteAccessRequestApproval returns CompleteAccessRequestApprovalResponse.CompleteAccessRequestApproval, and is useful for accessing the field via an interface.
+func (v *CompleteAccessRequestApprovalResponse) GetCompleteAccessRequestApproval() CompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult {
+	return v.CompleteAccessRequestApproval
+}
+
+func (v *CompleteAccessRequestApprovalResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CompleteAccessRequestApprovalResponse
+		CompleteAccessRequestApproval json.RawMessage `json:"completeAccessRequestApproval"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CompleteAccessRequestApprovalResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.CompleteAccessRequestApproval
+		src := firstPass.CompleteAccessRequestApproval
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal CompleteAccessRequestApprovalResponse.CompleteAccessRequestApproval: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalCompleteAccessRequestApprovalResponse struct {
+	CompleteAccessRequestApproval json.RawMessage `json:"completeAccessRequestApproval"`
+}
+
+func (v *CompleteAccessRequestApprovalResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CompleteAccessRequestApprovalResponse) __premarshalJSON() (*__premarshalCompleteAccessRequestApprovalResponse, error) {
+	var retval __premarshalCompleteAccessRequestApprovalResponse
+
+	{
+
+		dst := &retval.CompleteAccessRequestApproval
+		src := v.CompleteAccessRequestApproval
+		var err error
+		*dst, err = __marshalCompleteAccessRequestApprovalCompleteAccessRequestApprovalAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CompleteAccessRequestApprovalResponse.CompleteAccessRequestApproval: %w", err)
+		}
+	}
+	return &retval, nil
+}
 
 // Count includes the GraphQL fields of Count requested by the fragment Count.
 type Count struct {
@@ -8708,6 +12470,504 @@ func (v *CreateAccessRequestResponse) __premarshalJSON() (*__premarshalCreateAcc
 		if err != nil {
 			return nil, fmt.Errorf(
 				"unable to marshal CreateAccessRequestResponse.CreateAccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// CreateCommentCreateComment includes the requested fields of the GraphQL type Comment.
+// The GraphQL type's documentation follows.
+//
+// Represents a single comment.
+type CreateCommentCreateComment struct {
+	Typename *string `json:"__typename"`
+	Comment  `json:"-"`
+}
+
+// GetTypename returns CreateCommentCreateComment.Typename, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetTypename() *string { return v.Typename }
+
+// GetId returns CreateCommentCreateComment.Id, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetId() string { return v.Comment.Id }
+
+// GetEntityId returns CreateCommentCreateComment.EntityId, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetEntityId() string { return v.Comment.EntityId }
+
+// GetEntityType returns CreateCommentCreateComment.EntityType, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetEntityType() EntityType { return v.Comment.EntityType }
+
+// GetCreatedBy returns CreateCommentCreateComment.CreatedBy, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetCreatedBy() *CommentCreatedByUser { return v.Comment.CreatedBy }
+
+// GetCreatedAt returns CreateCommentCreateComment.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetCreatedAt() time.Time { return v.Comment.CreatedAt }
+
+// GetModifiedAt returns CreateCommentCreateComment.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetModifiedAt() time.Time { return v.Comment.ModifiedAt }
+
+// GetThreadId returns CreateCommentCreateComment.ThreadId, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetThreadId() *string { return v.Comment.ThreadId }
+
+// GetMessageValue returns CreateCommentCreateComment.MessageValue, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateComment) GetMessageValue() CommentMessageValue {
+	return v.Comment.MessageValue
+}
+
+func (v *CreateCommentCreateComment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateCommentCreateComment
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateCommentCreateComment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.Comment)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreateCommentCreateComment struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	EntityId string `json:"entityId"`
+
+	EntityType EntityType `json:"entityType"`
+
+	CreatedBy *CommentCreatedByUser `json:"createdBy"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ThreadId *string `json:"threadId"`
+
+	MessageValue json.RawMessage `json:"messageValue"`
+}
+
+func (v *CreateCommentCreateComment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateCommentCreateComment) __premarshalJSON() (*__premarshalCreateCommentCreateComment, error) {
+	var retval __premarshalCreateCommentCreateComment
+
+	retval.Typename = v.Typename
+	retval.Id = v.Comment.Id
+	retval.EntityId = v.Comment.EntityId
+	retval.EntityType = v.Comment.EntityType
+	retval.CreatedBy = v.Comment.CreatedBy
+	retval.CreatedAt = v.Comment.CreatedAt
+	retval.ModifiedAt = v.Comment.ModifiedAt
+	retval.ThreadId = v.Comment.ThreadId
+	{
+
+		dst := &retval.MessageValue
+		src := v.Comment.MessageValue
+		var err error
+		*dst, err = __marshalCommentMessageValue(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CreateCommentCreateComment.Comment.MessageValue: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// CreateCommentCreateCommentCommentResult includes the requested fields of the GraphQL interface CommentResult.
+//
+// CreateCommentCreateCommentCommentResult is implemented by the following types:
+// CreateCommentCreateComment
+// CreateCommentCreateCommentInvalidInputError
+// CreateCommentCreateCommentNotFoundError
+// CreateCommentCreateCommentPermissionDeniedError
+type CreateCommentCreateCommentCommentResult interface {
+	implementsGraphQLInterfaceCreateCommentCreateCommentCommentResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *CreateCommentCreateComment) implementsGraphQLInterfaceCreateCommentCreateCommentCommentResult() {
+}
+func (v *CreateCommentCreateCommentInvalidInputError) implementsGraphQLInterfaceCreateCommentCreateCommentCommentResult() {
+}
+func (v *CreateCommentCreateCommentNotFoundError) implementsGraphQLInterfaceCreateCommentCreateCommentCommentResult() {
+}
+func (v *CreateCommentCreateCommentPermissionDeniedError) implementsGraphQLInterfaceCreateCommentCreateCommentCommentResult() {
+}
+
+func __unmarshalCreateCommentCreateCommentCommentResult(b []byte, v *CreateCommentCreateCommentCommentResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "Comment":
+		*v = new(CreateCommentCreateComment)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(CreateCommentCreateCommentInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(CreateCommentCreateCommentNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(CreateCommentCreateCommentPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing CommentResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for CreateCommentCreateCommentCommentResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalCreateCommentCreateCommentCommentResult(v *CreateCommentCreateCommentCommentResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *CreateCommentCreateComment:
+		typename = "Comment"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCreateCommentCreateComment
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CreateCommentCreateCommentInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCreateCommentCreateCommentInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CreateCommentCreateCommentNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCreateCommentCreateCommentNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *CreateCommentCreateCommentPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalCreateCommentCreateCommentPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for CreateCommentCreateCommentCommentResult: "%T"`, v)
+	}
+}
+
+// CreateCommentCreateCommentInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type CreateCommentCreateCommentInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns CreateCommentCreateCommentInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns CreateCommentCreateCommentInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *CreateCommentCreateCommentInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateCommentCreateCommentInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateCommentCreateCommentInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreateCommentCreateCommentInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CreateCommentCreateCommentInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateCommentCreateCommentInvalidInputError) __premarshalJSON() (*__premarshalCreateCommentCreateCommentInvalidInputError, error) {
+	var retval __premarshalCreateCommentCreateCommentInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// CreateCommentCreateCommentNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type CreateCommentCreateCommentNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns CreateCommentCreateCommentNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns CreateCommentCreateCommentNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentNotFoundError) GetMessage() string { return v.NotFoundError.Message }
+
+func (v *CreateCommentCreateCommentNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateCommentCreateCommentNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateCommentCreateCommentNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreateCommentCreateCommentNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CreateCommentCreateCommentNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateCommentCreateCommentNotFoundError) __premarshalJSON() (*__premarshalCreateCommentCreateCommentNotFoundError, error) {
+	var retval __premarshalCreateCommentCreateCommentNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// CreateCommentCreateCommentPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type CreateCommentCreateCommentPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns CreateCommentCreateCommentPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns CreateCommentCreateCommentPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *CreateCommentCreateCommentPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *CreateCommentCreateCommentPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateCommentCreateCommentPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateCommentCreateCommentPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreateCommentCreateCommentPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *CreateCommentCreateCommentPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateCommentCreateCommentPermissionDeniedError) __premarshalJSON() (*__premarshalCreateCommentCreateCommentPermissionDeniedError, error) {
+	var retval __premarshalCreateCommentCreateCommentPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// CreateCommentResponse is returned by CreateComment on success.
+type CreateCommentResponse struct {
+	// Add a comment on an entity.
+	CreateComment CreateCommentCreateCommentCommentResult `json:"-"`
+}
+
+// GetCreateComment returns CreateCommentResponse.CreateComment, and is useful for accessing the field via an interface.
+func (v *CreateCommentResponse) GetCreateComment() CreateCommentCreateCommentCommentResult {
+	return v.CreateComment
+}
+
+func (v *CreateCommentResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreateCommentResponse
+		CreateComment json.RawMessage `json:"createComment"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreateCommentResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.CreateComment
+		src := firstPass.CreateComment
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalCreateCommentCreateCommentCommentResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal CreateCommentResponse.CreateComment: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalCreateCommentResponse struct {
+	CreateComment json.RawMessage `json:"createComment"`
+}
+
+func (v *CreateCommentResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreateCommentResponse) __premarshalJSON() (*__premarshalCreateCommentResponse, error) {
+	var retval __premarshalCreateCommentResponse
+
+	{
+
+		dst := &retval.CreateComment
+		src := v.CreateComment
+		var err error
+		*dst, err = __marshalCreateCommentCreateCommentCommentResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal CreateCommentResponse.CreateComment: %w", err)
 		}
 	}
 	return &retval, nil
@@ -15566,6 +19826,398 @@ func (v *DeleteAccessControlResponse) __premarshalJSON() (*__premarshalDeleteAcc
 		if err != nil {
 			return nil, fmt.Errorf(
 				"unable to marshal DeleteAccessControlResponse.DeleteAccessControl: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// DeleteCommentDeleteComment includes the requested fields of the GraphQL type DeleteComment.
+// The GraphQL type's documentation follows.
+//
+// The result object for deleting a comment.
+type DeleteCommentDeleteComment struct {
+	Typename *string `json:"__typename"`
+	Success  bool    `json:"success"`
+}
+
+// GetTypename returns DeleteCommentDeleteComment.Typename, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteComment) GetTypename() *string { return v.Typename }
+
+// GetSuccess returns DeleteCommentDeleteComment.Success, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteComment) GetSuccess() bool { return v.Success }
+
+// DeleteCommentDeleteCommentDeleteCommentResult includes the requested fields of the GraphQL interface DeleteCommentResult.
+//
+// DeleteCommentDeleteCommentDeleteCommentResult is implemented by the following types:
+// DeleteCommentDeleteComment
+// DeleteCommentDeleteCommentInvalidInputError
+// DeleteCommentDeleteCommentNotFoundError
+// DeleteCommentDeleteCommentPermissionDeniedError
+type DeleteCommentDeleteCommentDeleteCommentResult interface {
+	implementsGraphQLInterfaceDeleteCommentDeleteCommentDeleteCommentResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *DeleteCommentDeleteComment) implementsGraphQLInterfaceDeleteCommentDeleteCommentDeleteCommentResult() {
+}
+func (v *DeleteCommentDeleteCommentInvalidInputError) implementsGraphQLInterfaceDeleteCommentDeleteCommentDeleteCommentResult() {
+}
+func (v *DeleteCommentDeleteCommentNotFoundError) implementsGraphQLInterfaceDeleteCommentDeleteCommentDeleteCommentResult() {
+}
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) implementsGraphQLInterfaceDeleteCommentDeleteCommentDeleteCommentResult() {
+}
+
+func __unmarshalDeleteCommentDeleteCommentDeleteCommentResult(b []byte, v *DeleteCommentDeleteCommentDeleteCommentResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "DeleteComment":
+		*v = new(DeleteCommentDeleteComment)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(DeleteCommentDeleteCommentInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(DeleteCommentDeleteCommentNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(DeleteCommentDeleteCommentPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing DeleteCommentResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for DeleteCommentDeleteCommentDeleteCommentResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalDeleteCommentDeleteCommentDeleteCommentResult(v *DeleteCommentDeleteCommentDeleteCommentResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *DeleteCommentDeleteComment:
+		typename = "DeleteComment"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*DeleteCommentDeleteComment
+		}{typename, v}
+		return json.Marshal(result)
+	case *DeleteCommentDeleteCommentInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalDeleteCommentDeleteCommentInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *DeleteCommentDeleteCommentNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalDeleteCommentDeleteCommentNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *DeleteCommentDeleteCommentPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalDeleteCommentDeleteCommentPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for DeleteCommentDeleteCommentDeleteCommentResult: "%T"`, v)
+	}
+}
+
+// DeleteCommentDeleteCommentInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type DeleteCommentDeleteCommentInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns DeleteCommentDeleteCommentInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns DeleteCommentDeleteCommentInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *DeleteCommentDeleteCommentInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DeleteCommentDeleteCommentInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DeleteCommentDeleteCommentInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalDeleteCommentDeleteCommentInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *DeleteCommentDeleteCommentInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DeleteCommentDeleteCommentInvalidInputError) __premarshalJSON() (*__premarshalDeleteCommentDeleteCommentInvalidInputError, error) {
+	var retval __premarshalDeleteCommentDeleteCommentInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// DeleteCommentDeleteCommentNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type DeleteCommentDeleteCommentNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns DeleteCommentDeleteCommentNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns DeleteCommentDeleteCommentNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentNotFoundError) GetMessage() string { return v.NotFoundError.Message }
+
+func (v *DeleteCommentDeleteCommentNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DeleteCommentDeleteCommentNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DeleteCommentDeleteCommentNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalDeleteCommentDeleteCommentNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *DeleteCommentDeleteCommentNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DeleteCommentDeleteCommentNotFoundError) __premarshalJSON() (*__premarshalDeleteCommentDeleteCommentNotFoundError, error) {
+	var retval __premarshalDeleteCommentDeleteCommentNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// DeleteCommentDeleteCommentPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type DeleteCommentDeleteCommentPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns DeleteCommentDeleteCommentPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns DeleteCommentDeleteCommentPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DeleteCommentDeleteCommentPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DeleteCommentDeleteCommentPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalDeleteCommentDeleteCommentPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DeleteCommentDeleteCommentPermissionDeniedError) __premarshalJSON() (*__premarshalDeleteCommentDeleteCommentPermissionDeniedError, error) {
+	var retval __premarshalDeleteCommentDeleteCommentPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// DeleteCommentResponse is returned by DeleteComment on success.
+type DeleteCommentResponse struct {
+	// Delete a comment.
+	DeleteComment DeleteCommentDeleteCommentDeleteCommentResult `json:"-"`
+}
+
+// GetDeleteComment returns DeleteCommentResponse.DeleteComment, and is useful for accessing the field via an interface.
+func (v *DeleteCommentResponse) GetDeleteComment() DeleteCommentDeleteCommentDeleteCommentResult {
+	return v.DeleteComment
+}
+
+func (v *DeleteCommentResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*DeleteCommentResponse
+		DeleteComment json.RawMessage `json:"deleteComment"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.DeleteCommentResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.DeleteComment
+		src := firstPass.DeleteComment
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalDeleteCommentDeleteCommentDeleteCommentResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal DeleteCommentResponse.DeleteComment: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalDeleteCommentResponse struct {
+	DeleteComment json.RawMessage `json:"deleteComment"`
+}
+
+func (v *DeleteCommentResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *DeleteCommentResponse) __premarshalJSON() (*__premarshalDeleteCommentResponse, error) {
+	var retval __premarshalDeleteCommentResponse
+
+	{
+
+		dst := &retval.DeleteComment
+		src := v.DeleteComment
+		var err error
+		*dst, err = __marshalDeleteCommentDeleteCommentDeleteCommentResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal DeleteCommentResponse.DeleteComment: %w", err)
 		}
 	}
 	return &retval, nil
@@ -26553,6 +31205,470 @@ func (v *GetAccessRequestAccessRequestPermissionDeniedError) __premarshalJSON() 
 	return &retval, nil
 }
 
+// GetAccessRequestCurrentPermissionsAccessRequest includes the requested fields of the GraphQL type AccessRequest.
+// The GraphQL type's documentation follows.
+//
+// Represents an access request object in the system.
+type GetAccessRequestCurrentPermissionsAccessRequest struct {
+	Typename           *string                                                                                  `json:"__typename"`
+	CurrentPermissions []GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission `json:"currentPermissions"`
+}
+
+// GetTypename returns GetAccessRequestCurrentPermissionsAccessRequest.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequest) GetTypename() *string { return v.Typename }
+
+// GetCurrentPermissions returns GetAccessRequestCurrentPermissionsAccessRequest.CurrentPermissions, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequest) GetCurrentPermissions() []GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission {
+	return v.CurrentPermissions
+}
+
+// GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult includes the requested fields of the GraphQL interface AccessRequestResult.
+//
+// GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult is implemented by the following types:
+// GetAccessRequestCurrentPermissionsAccessRequest
+// GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError
+// GetAccessRequestCurrentPermissionsAccessRequestNotFoundError
+// GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError
+type GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult interface {
+	implementsGraphQLInterfaceGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequest) implementsGraphQLInterfaceGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) implementsGraphQLInterfaceGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) implementsGraphQLInterfaceGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult() {
+}
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) implementsGraphQLInterfaceGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult() {
+}
+
+func __unmarshalGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult(b []byte, v *GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "AccessRequest":
+		*v = new(GetAccessRequestCurrentPermissionsAccessRequest)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(GetAccessRequestCurrentPermissionsAccessRequestNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing AccessRequestResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult(v *GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *GetAccessRequestCurrentPermissionsAccessRequest:
+		typename = "AccessRequest"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetAccessRequestCurrentPermissionsAccessRequest
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestCurrentPermissionsAccessRequestInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestCurrentPermissionsAccessRequestNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalGetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult: "%T"`, v)
+	}
+}
+
+// GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission includes the requested fields of the GraphQL type ApplicationPermission.
+type GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission struct {
+	ApplicationPermission `json:"-"`
+}
+
+// GetScope returns GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission.Scope, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission) GetScope() string {
+	return v.ApplicationPermission.Scope
+}
+
+// GetAction returns GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission.Action, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission) GetAction() string {
+	return v.ApplicationPermission.Action
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ApplicationPermission)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission struct {
+	Scope string `json:"scope"`
+
+	Action string `json:"action"`
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission) __premarshalJSON() (*__premarshalGetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission, error) {
+	var retval __premarshalGetAccessRequestCurrentPermissionsAccessRequestCurrentPermissionsApplicationPermission
+
+	retval.Scope = v.ApplicationPermission.Scope
+	retval.Action = v.ApplicationPermission.Action
+	return &retval, nil
+}
+
+// GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestCurrentPermissionsAccessRequestInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestInvalidInputError) __premarshalJSON() (*__premarshalGetAccessRequestCurrentPermissionsAccessRequestInvalidInputError, error) {
+	var retval __premarshalGetAccessRequestCurrentPermissionsAccessRequestInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestCurrentPermissionsAccessRequestNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type GetAccessRequestCurrentPermissionsAccessRequestNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestCurrentPermissionsAccessRequestNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestCurrentPermissionsAccessRequestNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestCurrentPermissionsAccessRequestNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestCurrentPermissionsAccessRequestNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestCurrentPermissionsAccessRequestNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestNotFoundError) __premarshalJSON() (*__premarshalGetAccessRequestCurrentPermissionsAccessRequestNotFoundError, error) {
+	var retval __premarshalGetAccessRequestCurrentPermissionsAccessRequestNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError) __premarshalJSON() (*__premarshalGetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError, error) {
+	var retval __premarshalGetAccessRequestCurrentPermissionsAccessRequestPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// GetAccessRequestCurrentPermissionsResponse is returned by GetAccessRequestCurrentPermissions on success.
+type GetAccessRequestCurrentPermissionsResponse struct {
+	// Retrieves a single access request by its ID.
+	AccessRequest GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult `json:"-"`
+}
+
+// GetAccessRequest returns GetAccessRequestCurrentPermissionsResponse.AccessRequest, and is useful for accessing the field via an interface.
+func (v *GetAccessRequestCurrentPermissionsResponse) GetAccessRequest() GetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult {
+	return v.AccessRequest
+}
+
+func (v *GetAccessRequestCurrentPermissionsResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetAccessRequestCurrentPermissionsResponse
+		AccessRequest json.RawMessage `json:"accessRequest"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetAccessRequestCurrentPermissionsResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.AccessRequest
+		src := firstPass.AccessRequest
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal GetAccessRequestCurrentPermissionsResponse.AccessRequest: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalGetAccessRequestCurrentPermissionsResponse struct {
+	AccessRequest json.RawMessage `json:"accessRequest"`
+}
+
+func (v *GetAccessRequestCurrentPermissionsResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetAccessRequestCurrentPermissionsResponse) __premarshalJSON() (*__premarshalGetAccessRequestCurrentPermissionsResponse, error) {
+	var retval __premarshalGetAccessRequestCurrentPermissionsResponse
+
+	{
+
+		dst := &retval.AccessRequest
+		src := v.AccessRequest
+		var err error
+		*dst, err = __marshalGetAccessRequestCurrentPermissionsAccessRequestAccessRequestResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal GetAccessRequestCurrentPermissionsResponse.AccessRequest: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
 // GetAccessRequestResponse is returned by GetAccessRequest on success.
 type GetAccessRequestResponse struct {
 	// Retrieves a single access request by its ID.
@@ -36974,6 +42090,1313 @@ func (v *ListAccessRequestsResponse) __premarshalJSON() (*__premarshalListAccess
 		if err != nil {
 			return nil, fmt.Errorf(
 				"unable to marshal ListAccessRequestsResponse.AccessRequests: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ListCommentThreadComment includes the requested fields of the GraphQL type Comment.
+// The GraphQL type's documentation follows.
+//
+// Represents a single comment.
+type ListCommentThreadComment struct {
+	Typename *string `json:"__typename"`
+	// The ID of the entity this comment is linked to.
+	EntityId string `json:"entityId"`
+	// The list of comments in the thread (children of this comment).
+	Thread ListCommentThreadCommentThreadCommentConnectionResult `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadComment.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadComment) GetTypename() *string { return v.Typename }
+
+// GetEntityId returns ListCommentThreadComment.EntityId, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadComment) GetEntityId() string { return v.EntityId }
+
+// GetThread returns ListCommentThreadComment.Thread, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadComment) GetThread() ListCommentThreadCommentThreadCommentConnectionResult {
+	return v.Thread
+}
+
+func (v *ListCommentThreadComment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadComment
+		Thread json.RawMessage `json:"thread"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadComment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Thread
+		src := firstPass.Thread
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalListCommentThreadCommentThreadCommentConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ListCommentThreadComment.Thread: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadComment struct {
+	Typename *string `json:"__typename"`
+
+	EntityId string `json:"entityId"`
+
+	Thread json.RawMessage `json:"thread"`
+}
+
+func (v *ListCommentThreadComment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadComment) __premarshalJSON() (*__premarshalListCommentThreadComment, error) {
+	var retval __premarshalListCommentThreadComment
+
+	retval.Typename = v.Typename
+	retval.EntityId = v.EntityId
+	{
+
+		dst := &retval.Thread
+		src := v.Thread
+		var err error
+		*dst, err = __marshalListCommentThreadCommentThreadCommentConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ListCommentThreadComment.Thread: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ListCommentThreadCommentCommentResult includes the requested fields of the GraphQL interface CommentResult.
+//
+// ListCommentThreadCommentCommentResult is implemented by the following types:
+// ListCommentThreadComment
+// ListCommentThreadCommentInvalidInputError
+// ListCommentThreadCommentNotFoundError
+// ListCommentThreadCommentPermissionDeniedError
+type ListCommentThreadCommentCommentResult interface {
+	implementsGraphQLInterfaceListCommentThreadCommentCommentResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *ListCommentThreadComment) implementsGraphQLInterfaceListCommentThreadCommentCommentResult() {
+}
+func (v *ListCommentThreadCommentInvalidInputError) implementsGraphQLInterfaceListCommentThreadCommentCommentResult() {
+}
+func (v *ListCommentThreadCommentNotFoundError) implementsGraphQLInterfaceListCommentThreadCommentCommentResult() {
+}
+func (v *ListCommentThreadCommentPermissionDeniedError) implementsGraphQLInterfaceListCommentThreadCommentCommentResult() {
+}
+
+func __unmarshalListCommentThreadCommentCommentResult(b []byte, v *ListCommentThreadCommentCommentResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "Comment":
+		*v = new(ListCommentThreadComment)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(ListCommentThreadCommentInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(ListCommentThreadCommentNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(ListCommentThreadCommentPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing CommentResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ListCommentThreadCommentCommentResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalListCommentThreadCommentCommentResult(v *ListCommentThreadCommentCommentResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ListCommentThreadComment:
+		typename = "Comment"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadComment
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ListCommentThreadCommentCommentResult: "%T"`, v)
+	}
+}
+
+// ListCommentThreadCommentInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type ListCommentThreadCommentInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentThreadCommentInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListCommentThreadCommentInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentInvalidInputError) __premarshalJSON() (*__premarshalListCommentThreadCommentInvalidInputError, error) {
+	var retval __premarshalListCommentThreadCommentInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadCommentNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type ListCommentThreadCommentNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentThreadCommentNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentNotFoundError) GetMessage() string { return v.NotFoundError.Message }
+
+func (v *ListCommentThreadCommentNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentNotFoundError) __premarshalJSON() (*__premarshalListCommentThreadCommentNotFoundError, error) {
+	var retval __premarshalListCommentThreadCommentNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadCommentPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type ListCommentThreadCommentPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentThreadCommentPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *ListCommentThreadCommentPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentPermissionDeniedError) __premarshalJSON() (*__premarshalListCommentThreadCommentPermissionDeniedError, error) {
+	var retval __premarshalListCommentThreadCommentPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadCommentThreadCommentConnection includes the requested fields of the GraphQL type CommentConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [Comment]({{Types.Comment}}).
+type ListCommentThreadCommentThreadCommentConnection struct {
+	Typename          *string `json:"__typename"`
+	CommentConnection `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentThreadCommentConnection.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadCommentConnection) GetTypename() *string { return v.Typename }
+
+// GetPageInfo returns ListCommentThreadCommentThreadCommentConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadCommentConnection) GetPageInfo() CommentConnectionPageInfo {
+	return v.CommentConnection.PageInfo
+}
+
+// GetEdges returns ListCommentThreadCommentThreadCommentConnection.Edges, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadCommentConnection) GetEdges() []CommentConnectionEdgesCommentEdge {
+	return v.CommentConnection.Edges
+}
+
+func (v *ListCommentThreadCommentThreadCommentConnection) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentThreadCommentConnection
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentThreadCommentConnection = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CommentConnection)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentThreadCommentConnection struct {
+	Typename *string `json:"__typename"`
+
+	PageInfo CommentConnectionPageInfo `json:"pageInfo"`
+
+	Edges []CommentConnectionEdgesCommentEdge `json:"edges"`
+}
+
+func (v *ListCommentThreadCommentThreadCommentConnection) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentThreadCommentConnection) __premarshalJSON() (*__premarshalListCommentThreadCommentThreadCommentConnection, error) {
+	var retval __premarshalListCommentThreadCommentThreadCommentConnection
+
+	retval.Typename = v.Typename
+	retval.PageInfo = v.CommentConnection.PageInfo
+	retval.Edges = v.CommentConnection.Edges
+	return &retval, nil
+}
+
+// ListCommentThreadCommentThreadCommentConnectionResult includes the requested fields of the GraphQL interface CommentConnectionResult.
+//
+// ListCommentThreadCommentThreadCommentConnectionResult is implemented by the following types:
+// ListCommentThreadCommentThreadCommentConnection
+// ListCommentThreadCommentThreadInvalidInputError
+// ListCommentThreadCommentThreadNotFoundError
+// ListCommentThreadCommentThreadPermissionDeniedError
+type ListCommentThreadCommentThreadCommentConnectionResult interface {
+	implementsGraphQLInterfaceListCommentThreadCommentThreadCommentConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *ListCommentThreadCommentThreadCommentConnection) implementsGraphQLInterfaceListCommentThreadCommentThreadCommentConnectionResult() {
+}
+func (v *ListCommentThreadCommentThreadInvalidInputError) implementsGraphQLInterfaceListCommentThreadCommentThreadCommentConnectionResult() {
+}
+func (v *ListCommentThreadCommentThreadNotFoundError) implementsGraphQLInterfaceListCommentThreadCommentThreadCommentConnectionResult() {
+}
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) implementsGraphQLInterfaceListCommentThreadCommentThreadCommentConnectionResult() {
+}
+
+func __unmarshalListCommentThreadCommentThreadCommentConnectionResult(b []byte, v *ListCommentThreadCommentThreadCommentConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "CommentConnection":
+		*v = new(ListCommentThreadCommentThreadCommentConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(ListCommentThreadCommentThreadInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(ListCommentThreadCommentThreadNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(ListCommentThreadCommentThreadPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing CommentConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ListCommentThreadCommentThreadCommentConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalListCommentThreadCommentThreadCommentConnectionResult(v *ListCommentThreadCommentThreadCommentConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ListCommentThreadCommentThreadCommentConnection:
+		typename = "CommentConnection"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentThreadCommentConnection
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentThreadInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentThreadInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentThreadNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentThreadNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentThreadCommentThreadPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentThreadCommentThreadPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ListCommentThreadCommentThreadCommentConnectionResult: "%T"`, v)
+	}
+}
+
+// ListCommentThreadCommentThreadInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type ListCommentThreadCommentThreadInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentThreadInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentThreadCommentThreadInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListCommentThreadCommentThreadInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentThreadInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentThreadInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentThreadInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentThreadInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentThreadInvalidInputError) __premarshalJSON() (*__premarshalListCommentThreadCommentThreadInvalidInputError, error) {
+	var retval __premarshalListCommentThreadCommentThreadInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadCommentThreadNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type ListCommentThreadCommentThreadNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentThreadNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentThreadCommentThreadNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadNotFoundError) GetMessage() string {
+	return v.NotFoundError.Message
+}
+
+func (v *ListCommentThreadCommentThreadNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentThreadNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentThreadNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentThreadNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentThreadNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentThreadNotFoundError) __premarshalJSON() (*__premarshalListCommentThreadCommentThreadNotFoundError, error) {
+	var retval __premarshalListCommentThreadCommentThreadNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadCommentThreadPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type ListCommentThreadCommentThreadPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns ListCommentThreadCommentThreadPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) GetTypename() *string {
+	return v.Typename
+}
+
+// GetMessage returns ListCommentThreadCommentThreadPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadCommentThreadPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadCommentThreadPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadCommentThreadPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadCommentThreadPermissionDeniedError) __premarshalJSON() (*__premarshalListCommentThreadCommentThreadPermissionDeniedError, error) {
+	var retval __premarshalListCommentThreadCommentThreadPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// ListCommentThreadResponse is returned by ListCommentThread on success.
+type ListCommentThreadResponse struct {
+	Comment ListCommentThreadCommentCommentResult `json:"-"`
+}
+
+// GetComment returns ListCommentThreadResponse.Comment, and is useful for accessing the field via an interface.
+func (v *ListCommentThreadResponse) GetComment() ListCommentThreadCommentCommentResult {
+	return v.Comment
+}
+
+func (v *ListCommentThreadResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentThreadResponse
+		Comment json.RawMessage `json:"comment"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentThreadResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Comment
+		src := firstPass.Comment
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalListCommentThreadCommentCommentResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ListCommentThreadResponse.Comment: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalListCommentThreadResponse struct {
+	Comment json.RawMessage `json:"comment"`
+}
+
+func (v *ListCommentThreadResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentThreadResponse) __premarshalJSON() (*__premarshalListCommentThreadResponse, error) {
+	var retval __premarshalListCommentThreadResponse
+
+	{
+
+		dst := &retval.Comment
+		src := v.Comment
+		var err error
+		*dst, err = __marshalListCommentThreadCommentCommentResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ListCommentThreadResponse.Comment: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ListCommentsCommentsCommentConnection includes the requested fields of the GraphQL type CommentConnection.
+// The GraphQL type's documentation follows.
+//
+// The connection type for paginated lists of [Comment]({{Types.Comment}}).
+type ListCommentsCommentsCommentConnection struct {
+	Typename          *string `json:"__typename"`
+	CommentConnection `json:"-"`
+}
+
+// GetTypename returns ListCommentsCommentsCommentConnection.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsCommentConnection) GetTypename() *string { return v.Typename }
+
+// GetPageInfo returns ListCommentsCommentsCommentConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsCommentConnection) GetPageInfo() CommentConnectionPageInfo {
+	return v.CommentConnection.PageInfo
+}
+
+// GetEdges returns ListCommentsCommentsCommentConnection.Edges, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsCommentConnection) GetEdges() []CommentConnectionEdgesCommentEdge {
+	return v.CommentConnection.Edges
+}
+
+func (v *ListCommentsCommentsCommentConnection) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentsCommentsCommentConnection
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentsCommentsCommentConnection = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CommentConnection)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentsCommentsCommentConnection struct {
+	Typename *string `json:"__typename"`
+
+	PageInfo CommentConnectionPageInfo `json:"pageInfo"`
+
+	Edges []CommentConnectionEdgesCommentEdge `json:"edges"`
+}
+
+func (v *ListCommentsCommentsCommentConnection) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentsCommentsCommentConnection) __premarshalJSON() (*__premarshalListCommentsCommentsCommentConnection, error) {
+	var retval __premarshalListCommentsCommentsCommentConnection
+
+	retval.Typename = v.Typename
+	retval.PageInfo = v.CommentConnection.PageInfo
+	retval.Edges = v.CommentConnection.Edges
+	return &retval, nil
+}
+
+// ListCommentsCommentsCommentConnectionResult includes the requested fields of the GraphQL interface CommentConnectionResult.
+//
+// ListCommentsCommentsCommentConnectionResult is implemented by the following types:
+// ListCommentsCommentsCommentConnection
+// ListCommentsCommentsInvalidInputError
+// ListCommentsCommentsNotFoundError
+// ListCommentsCommentsPermissionDeniedError
+type ListCommentsCommentsCommentConnectionResult interface {
+	implementsGraphQLInterfaceListCommentsCommentsCommentConnectionResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *ListCommentsCommentsCommentConnection) implementsGraphQLInterfaceListCommentsCommentsCommentConnectionResult() {
+}
+func (v *ListCommentsCommentsInvalidInputError) implementsGraphQLInterfaceListCommentsCommentsCommentConnectionResult() {
+}
+func (v *ListCommentsCommentsNotFoundError) implementsGraphQLInterfaceListCommentsCommentsCommentConnectionResult() {
+}
+func (v *ListCommentsCommentsPermissionDeniedError) implementsGraphQLInterfaceListCommentsCommentsCommentConnectionResult() {
+}
+
+func __unmarshalListCommentsCommentsCommentConnectionResult(b []byte, v *ListCommentsCommentsCommentConnectionResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "CommentConnection":
+		*v = new(ListCommentsCommentsCommentConnection)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(ListCommentsCommentsInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(ListCommentsCommentsNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(ListCommentsCommentsPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing CommentConnectionResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ListCommentsCommentsCommentConnectionResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalListCommentsCommentsCommentConnectionResult(v *ListCommentsCommentsCommentConnectionResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ListCommentsCommentsCommentConnection:
+		typename = "CommentConnection"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentsCommentsCommentConnection
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentsCommentsInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentsCommentsInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentsCommentsNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentsCommentsNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *ListCommentsCommentsPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalListCommentsCommentsPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ListCommentsCommentsCommentConnectionResult: "%T"`, v)
+	}
+}
+
+// ListCommentsCommentsInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type ListCommentsCommentsInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns ListCommentsCommentsInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentsCommentsInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *ListCommentsCommentsInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentsCommentsInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentsCommentsInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentsCommentsInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentsCommentsInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentsCommentsInvalidInputError) __premarshalJSON() (*__premarshalListCommentsCommentsInvalidInputError, error) {
+	var retval __premarshalListCommentsCommentsInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// ListCommentsCommentsNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type ListCommentsCommentsNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns ListCommentsCommentsNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentsCommentsNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsNotFoundError) GetMessage() string { return v.NotFoundError.Message }
+
+func (v *ListCommentsCommentsNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentsCommentsNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentsCommentsNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentsCommentsNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentsCommentsNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentsCommentsNotFoundError) __premarshalJSON() (*__premarshalListCommentsCommentsNotFoundError, error) {
+	var retval __premarshalListCommentsCommentsNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// ListCommentsCommentsPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type ListCommentsCommentsPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns ListCommentsCommentsPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns ListCommentsCommentsPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *ListCommentsCommentsPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *ListCommentsCommentsPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentsCommentsPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentsCommentsPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalListCommentsCommentsPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *ListCommentsCommentsPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentsCommentsPermissionDeniedError) __premarshalJSON() (*__premarshalListCommentsCommentsPermissionDeniedError, error) {
+	var retval __premarshalListCommentsCommentsPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
+// ListCommentsResponse is returned by ListComments on success.
+type ListCommentsResponse struct {
+	Comments ListCommentsCommentsCommentConnectionResult `json:"-"`
+}
+
+// GetComments returns ListCommentsResponse.Comments, and is useful for accessing the field via an interface.
+func (v *ListCommentsResponse) GetComments() ListCommentsCommentsCommentConnectionResult {
+	return v.Comments
+}
+
+func (v *ListCommentsResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ListCommentsResponse
+		Comments json.RawMessage `json:"comments"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ListCommentsResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Comments
+		src := firstPass.Comments
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalListCommentsCommentsCommentConnectionResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ListCommentsResponse.Comments: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalListCommentsResponse struct {
+	Comments json.RawMessage `json:"comments"`
+}
+
+func (v *ListCommentsResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ListCommentsResponse) __premarshalJSON() (*__premarshalListCommentsResponse, error) {
+	var retval __premarshalListCommentsResponse
+
+	{
+
+		dst := &retval.Comments
+		src := v.Comments
+		var err error
+		*dst, err = __marshalListCommentsCommentsCommentConnectionResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ListCommentsResponse.Comments: %w", err)
 		}
 	}
 	return &retval, nil
@@ -52817,6 +59240,504 @@ func (v *UpdateAccessControlUpdateAccessControlPermissionDeniedError) __premarsh
 	return &retval, nil
 }
 
+// UpdateCommentResponse is returned by UpdateComment on success.
+type UpdateCommentResponse struct {
+	// Update an existing comment.
+	UpdateComment UpdateCommentUpdateCommentCommentResult `json:"-"`
+}
+
+// GetUpdateComment returns UpdateCommentResponse.UpdateComment, and is useful for accessing the field via an interface.
+func (v *UpdateCommentResponse) GetUpdateComment() UpdateCommentUpdateCommentCommentResult {
+	return v.UpdateComment
+}
+
+func (v *UpdateCommentResponse) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateCommentResponse
+		UpdateComment json.RawMessage `json:"updateComment"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateCommentResponse = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.UpdateComment
+		src := firstPass.UpdateComment
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalUpdateCommentUpdateCommentCommentResult(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal UpdateCommentResponse.UpdateComment: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalUpdateCommentResponse struct {
+	UpdateComment json.RawMessage `json:"updateComment"`
+}
+
+func (v *UpdateCommentResponse) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateCommentResponse) __premarshalJSON() (*__premarshalUpdateCommentResponse, error) {
+	var retval __premarshalUpdateCommentResponse
+
+	{
+
+		dst := &retval.UpdateComment
+		src := v.UpdateComment
+		var err error
+		*dst, err = __marshalUpdateCommentUpdateCommentCommentResult(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal UpdateCommentResponse.UpdateComment: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// UpdateCommentUpdateComment includes the requested fields of the GraphQL type Comment.
+// The GraphQL type's documentation follows.
+//
+// Represents a single comment.
+type UpdateCommentUpdateComment struct {
+	Typename *string `json:"__typename"`
+	Comment  `json:"-"`
+}
+
+// GetTypename returns UpdateCommentUpdateComment.Typename, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetTypename() *string { return v.Typename }
+
+// GetId returns UpdateCommentUpdateComment.Id, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetId() string { return v.Comment.Id }
+
+// GetEntityId returns UpdateCommentUpdateComment.EntityId, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetEntityId() string { return v.Comment.EntityId }
+
+// GetEntityType returns UpdateCommentUpdateComment.EntityType, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetEntityType() EntityType { return v.Comment.EntityType }
+
+// GetCreatedBy returns UpdateCommentUpdateComment.CreatedBy, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetCreatedBy() *CommentCreatedByUser { return v.Comment.CreatedBy }
+
+// GetCreatedAt returns UpdateCommentUpdateComment.CreatedAt, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetCreatedAt() time.Time { return v.Comment.CreatedAt }
+
+// GetModifiedAt returns UpdateCommentUpdateComment.ModifiedAt, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetModifiedAt() time.Time { return v.Comment.ModifiedAt }
+
+// GetThreadId returns UpdateCommentUpdateComment.ThreadId, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetThreadId() *string { return v.Comment.ThreadId }
+
+// GetMessageValue returns UpdateCommentUpdateComment.MessageValue, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateComment) GetMessageValue() CommentMessageValue {
+	return v.Comment.MessageValue
+}
+
+func (v *UpdateCommentUpdateComment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateCommentUpdateComment
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateCommentUpdateComment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.Comment)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalUpdateCommentUpdateComment struct {
+	Typename *string `json:"__typename"`
+
+	Id string `json:"id"`
+
+	EntityId string `json:"entityId"`
+
+	EntityType EntityType `json:"entityType"`
+
+	CreatedBy *CommentCreatedByUser `json:"createdBy"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ModifiedAt time.Time `json:"modifiedAt"`
+
+	ThreadId *string `json:"threadId"`
+
+	MessageValue json.RawMessage `json:"messageValue"`
+}
+
+func (v *UpdateCommentUpdateComment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateCommentUpdateComment) __premarshalJSON() (*__premarshalUpdateCommentUpdateComment, error) {
+	var retval __premarshalUpdateCommentUpdateComment
+
+	retval.Typename = v.Typename
+	retval.Id = v.Comment.Id
+	retval.EntityId = v.Comment.EntityId
+	retval.EntityType = v.Comment.EntityType
+	retval.CreatedBy = v.Comment.CreatedBy
+	retval.CreatedAt = v.Comment.CreatedAt
+	retval.ModifiedAt = v.Comment.ModifiedAt
+	retval.ThreadId = v.Comment.ThreadId
+	{
+
+		dst := &retval.MessageValue
+		src := v.Comment.MessageValue
+		var err error
+		*dst, err = __marshalCommentMessageValue(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal UpdateCommentUpdateComment.Comment.MessageValue: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// UpdateCommentUpdateCommentCommentResult includes the requested fields of the GraphQL interface CommentResult.
+//
+// UpdateCommentUpdateCommentCommentResult is implemented by the following types:
+// UpdateCommentUpdateComment
+// UpdateCommentUpdateCommentInvalidInputError
+// UpdateCommentUpdateCommentNotFoundError
+// UpdateCommentUpdateCommentPermissionDeniedError
+type UpdateCommentUpdateCommentCommentResult interface {
+	implementsGraphQLInterfaceUpdateCommentUpdateCommentCommentResult()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *UpdateCommentUpdateComment) implementsGraphQLInterfaceUpdateCommentUpdateCommentCommentResult() {
+}
+func (v *UpdateCommentUpdateCommentInvalidInputError) implementsGraphQLInterfaceUpdateCommentUpdateCommentCommentResult() {
+}
+func (v *UpdateCommentUpdateCommentNotFoundError) implementsGraphQLInterfaceUpdateCommentUpdateCommentCommentResult() {
+}
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) implementsGraphQLInterfaceUpdateCommentUpdateCommentCommentResult() {
+}
+
+func __unmarshalUpdateCommentUpdateCommentCommentResult(b []byte, v *UpdateCommentUpdateCommentCommentResult) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "Comment":
+		*v = new(UpdateCommentUpdateComment)
+		return json.Unmarshal(b, *v)
+	case "InvalidInputError":
+		*v = new(UpdateCommentUpdateCommentInvalidInputError)
+		return json.Unmarshal(b, *v)
+	case "NotFoundError":
+		*v = new(UpdateCommentUpdateCommentNotFoundError)
+		return json.Unmarshal(b, *v)
+	case "PermissionDeniedError":
+		*v = new(UpdateCommentUpdateCommentPermissionDeniedError)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing CommentResult.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for UpdateCommentUpdateCommentCommentResult: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalUpdateCommentUpdateCommentCommentResult(v *UpdateCommentUpdateCommentCommentResult) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *UpdateCommentUpdateComment:
+		typename = "Comment"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalUpdateCommentUpdateComment
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *UpdateCommentUpdateCommentInvalidInputError:
+		typename = "InvalidInputError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalUpdateCommentUpdateCommentInvalidInputError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *UpdateCommentUpdateCommentNotFoundError:
+		typename = "NotFoundError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalUpdateCommentUpdateCommentNotFoundError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case *UpdateCommentUpdateCommentPermissionDeniedError:
+		typename = "PermissionDeniedError"
+
+		premarshaled, err := v.__premarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		result := struct {
+			TypeName string `json:"__typename"`
+			*__premarshalUpdateCommentUpdateCommentPermissionDeniedError
+		}{typename, premarshaled}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for UpdateCommentUpdateCommentCommentResult: "%T"`, v)
+	}
+}
+
+// UpdateCommentUpdateCommentInvalidInputError includes the requested fields of the GraphQL type InvalidInputError.
+// The GraphQL type's documentation follows.
+//
+// Error when some of the input parameters in the request are not valid.
+type UpdateCommentUpdateCommentInvalidInputError struct {
+	Typename          *string `json:"__typename"`
+	InvalidInputError `json:"-"`
+}
+
+// GetTypename returns UpdateCommentUpdateCommentInvalidInputError.Typename, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentInvalidInputError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns UpdateCommentUpdateCommentInvalidInputError.Message, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentInvalidInputError) GetMessage() string {
+	return v.InvalidInputError.Message
+}
+
+func (v *UpdateCommentUpdateCommentInvalidInputError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateCommentUpdateCommentInvalidInputError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateCommentUpdateCommentInvalidInputError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.InvalidInputError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalUpdateCommentUpdateCommentInvalidInputError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *UpdateCommentUpdateCommentInvalidInputError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateCommentUpdateCommentInvalidInputError) __premarshalJSON() (*__premarshalUpdateCommentUpdateCommentInvalidInputError, error) {
+	var retval __premarshalUpdateCommentUpdateCommentInvalidInputError
+
+	retval.Typename = v.Typename
+	retval.Message = v.InvalidInputError.Message
+	return &retval, nil
+}
+
+// UpdateCommentUpdateCommentNotFoundError includes the requested fields of the GraphQL type NotFoundError.
+// The GraphQL type's documentation follows.
+//
+// Error when the user is requesting a resource that does not exist.
+type UpdateCommentUpdateCommentNotFoundError struct {
+	Typename      *string `json:"__typename"`
+	NotFoundError `json:"-"`
+}
+
+// GetTypename returns UpdateCommentUpdateCommentNotFoundError.Typename, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentNotFoundError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns UpdateCommentUpdateCommentNotFoundError.Message, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentNotFoundError) GetMessage() string { return v.NotFoundError.Message }
+
+func (v *UpdateCommentUpdateCommentNotFoundError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateCommentUpdateCommentNotFoundError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateCommentUpdateCommentNotFoundError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.NotFoundError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalUpdateCommentUpdateCommentNotFoundError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *UpdateCommentUpdateCommentNotFoundError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateCommentUpdateCommentNotFoundError) __premarshalJSON() (*__premarshalUpdateCommentUpdateCommentNotFoundError, error) {
+	var retval __premarshalUpdateCommentUpdateCommentNotFoundError
+
+	retval.Typename = v.Typename
+	retval.Message = v.NotFoundError.Message
+	return &retval, nil
+}
+
+// UpdateCommentUpdateCommentPermissionDeniedError includes the requested fields of the GraphQL type PermissionDeniedError.
+// The GraphQL type's documentation follows.
+//
+// Error when permission to the requested resource is denied.
+type UpdateCommentUpdateCommentPermissionDeniedError struct {
+	Typename              *string `json:"__typename"`
+	PermissionDeniedError `json:"-"`
+}
+
+// GetTypename returns UpdateCommentUpdateCommentPermissionDeniedError.Typename, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) GetTypename() *string { return v.Typename }
+
+// GetMessage returns UpdateCommentUpdateCommentPermissionDeniedError.Message, and is useful for accessing the field via an interface.
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) GetMessage() string {
+	return v.PermissionDeniedError.Message
+}
+
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*UpdateCommentUpdateCommentPermissionDeniedError
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.UpdateCommentUpdateCommentPermissionDeniedError = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PermissionDeniedError)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalUpdateCommentUpdateCommentPermissionDeniedError struct {
+	Typename *string `json:"__typename"`
+
+	Message string `json:"message"`
+}
+
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *UpdateCommentUpdateCommentPermissionDeniedError) __premarshalJSON() (*__premarshalUpdateCommentUpdateCommentPermissionDeniedError, error) {
+	var retval __premarshalUpdateCommentUpdateCommentPermissionDeniedError
+
+	retval.Typename = v.Typename
+	retval.Message = v.PermissionDeniedError.Message
+	return &retval, nil
+}
+
 // UpdateDataSourceResponse is returned by UpdateDataSource on success.
 type UpdateDataSourceResponse struct {
 	// Update an existing data source.
@@ -57572,6 +64493,54 @@ type __AddValidationReportInput struct {
 // GetInput returns __AddValidationReportInput.Input, and is useful for accessing the field via an interface.
 func (v *__AddValidationReportInput) GetInput() ValidationReportInput { return v.Input }
 
+// __AddWhoToAccessControlFromAccessRequestInput is used internally by genqlient
+type __AddWhoToAccessControlFromAccessRequestInput struct {
+	AccessControlId string         `json:"accessControlId"`
+	AccessRequestId string         `json:"accessRequestId"`
+	ToAdd           []WhoItemInput `json:"toAdd,omitempty"`
+}
+
+// GetAccessControlId returns __AddWhoToAccessControlFromAccessRequestInput.AccessControlId, and is useful for accessing the field via an interface.
+func (v *__AddWhoToAccessControlFromAccessRequestInput) GetAccessControlId() string {
+	return v.AccessControlId
+}
+
+// GetAccessRequestId returns __AddWhoToAccessControlFromAccessRequestInput.AccessRequestId, and is useful for accessing the field via an interface.
+func (v *__AddWhoToAccessControlFromAccessRequestInput) GetAccessRequestId() string {
+	return v.AccessRequestId
+}
+
+// GetToAdd returns __AddWhoToAccessControlFromAccessRequestInput.ToAdd, and is useful for accessing the field via an interface.
+func (v *__AddWhoToAccessControlFromAccessRequestInput) GetToAdd() []WhoItemInput { return v.ToAdd }
+
+// __CancelAccessRequestInput is used internally by genqlient
+type __CancelAccessRequestInput struct {
+	Input CancelAccessRequestInput `json:"input"`
+}
+
+// GetInput returns __CancelAccessRequestInput.Input, and is useful for accessing the field via an interface.
+func (v *__CancelAccessRequestInput) GetInput() CancelAccessRequestInput { return v.Input }
+
+// __CloseAccessRequestInput is used internally by genqlient
+type __CloseAccessRequestInput struct {
+	Input CloseAccessRequestInput `json:"input"`
+}
+
+// GetInput returns __CloseAccessRequestInput.Input, and is useful for accessing the field via an interface.
+func (v *__CloseAccessRequestInput) GetInput() CloseAccessRequestInput { return v.Input }
+
+// __CompleteAccessRequestApprovalInput is used internally by genqlient
+type __CompleteAccessRequestApprovalInput struct {
+	AccessRequestId string           `json:"accessRequestId"`
+	Decision        ApprovalDecision `json:"decision"`
+}
+
+// GetAccessRequestId returns __CompleteAccessRequestApprovalInput.AccessRequestId, and is useful for accessing the field via an interface.
+func (v *__CompleteAccessRequestApprovalInput) GetAccessRequestId() string { return v.AccessRequestId }
+
+// GetDecision returns __CompleteAccessRequestApprovalInput.Decision, and is useful for accessing the field via an interface.
+func (v *__CompleteAccessRequestApprovalInput) GetDecision() ApprovalDecision { return v.Decision }
+
 // __CreateAccessControlInput is used internally by genqlient
 type __CreateAccessControlInput struct {
 	Ap AccessControlInput `json:"ap"`
@@ -57587,6 +64556,14 @@ type __CreateAccessRequestInput struct {
 
 // GetInput returns __CreateAccessRequestInput.Input, and is useful for accessing the field via an interface.
 func (v *__CreateAccessRequestInput) GetInput() AccessRequestInput { return v.Input }
+
+// __CreateCommentInput is used internally by genqlient
+type __CreateCommentInput struct {
+	Input CommentInput `json:"input"`
+}
+
+// GetInput returns __CreateCommentInput.Input, and is useful for accessing the field via an interface.
+func (v *__CreateCommentInput) GetInput() CommentInput { return v.Input }
 
 // __CreateDataSourceInput is used internally by genqlient
 type __CreateDataSourceInput struct {
@@ -57671,6 +64648,14 @@ func (v *__DeleteAccessControlInput) GetId() string { return v.Id }
 
 // GetOverrideLocks returns __DeleteAccessControlInput.OverrideLocks, and is useful for accessing the field via an interface.
 func (v *__DeleteAccessControlInput) GetOverrideLocks() *bool { return v.OverrideLocks }
+
+// __DeleteCommentInput is used internally by genqlient
+type __DeleteCommentInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __DeleteCommentInput.Id, and is useful for accessing the field via an interface.
+func (v *__DeleteCommentInput) GetId() string { return v.Id }
 
 // __DeleteDataSourceInput is used internally by genqlient
 type __DeleteDataSourceInput struct {
@@ -57923,6 +64908,14 @@ func (v *__GetAccessRequestAccessControlListInput) GetSearch() *string { return 
 func (v *__GetAccessRequestAccessControlListInput) GetFilter() *AccessRequestAccessControlListFilterInput {
 	return v.Filter
 }
+
+// __GetAccessRequestCurrentPermissionsInput is used internally by genqlient
+type __GetAccessRequestCurrentPermissionsInput struct {
+	Id string `json:"id"`
+}
+
+// GetId returns __GetAccessRequestCurrentPermissionsInput.Id, and is useful for accessing the field via an interface.
+func (v *__GetAccessRequestCurrentPermissionsInput) GetId() string { return v.Id }
 
 // __GetAccessRequestInput is used internally by genqlient
 type __GetAccessRequestInput struct {
@@ -58187,6 +65180,46 @@ func (v *__ListAccessRequestsInput) GetFilter() *AccessRequestFilterInput { retu
 
 // GetOrder returns __ListAccessRequestsInput.Order, and is useful for accessing the field via an interface.
 func (v *__ListAccessRequestsInput) GetOrder() []AccessRequestOrderByInput { return v.Order }
+
+// __ListCommentThreadInput is used internally by genqlient
+type __ListCommentThreadInput struct {
+	CommentId string                `json:"commentId"`
+	After     *string               `json:"after,omitempty"`
+	Limit     *int                  `json:"limit,omitempty"`
+	Order     []CommentOrderByInput `json:"order,omitempty"`
+}
+
+// GetCommentId returns __ListCommentThreadInput.CommentId, and is useful for accessing the field via an interface.
+func (v *__ListCommentThreadInput) GetCommentId() string { return v.CommentId }
+
+// GetAfter returns __ListCommentThreadInput.After, and is useful for accessing the field via an interface.
+func (v *__ListCommentThreadInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __ListCommentThreadInput.Limit, and is useful for accessing the field via an interface.
+func (v *__ListCommentThreadInput) GetLimit() *int { return v.Limit }
+
+// GetOrder returns __ListCommentThreadInput.Order, and is useful for accessing the field via an interface.
+func (v *__ListCommentThreadInput) GetOrder() []CommentOrderByInput { return v.Order }
+
+// __ListCommentsInput is used internally by genqlient
+type __ListCommentsInput struct {
+	EntityId string                `json:"entityId"`
+	After    *string               `json:"after,omitempty"`
+	Limit    *int                  `json:"limit,omitempty"`
+	Order    []CommentOrderByInput `json:"order,omitempty"`
+}
+
+// GetEntityId returns __ListCommentsInput.EntityId, and is useful for accessing the field via an interface.
+func (v *__ListCommentsInput) GetEntityId() string { return v.EntityId }
+
+// GetAfter returns __ListCommentsInput.After, and is useful for accessing the field via an interface.
+func (v *__ListCommentsInput) GetAfter() *string { return v.After }
+
+// GetLimit returns __ListCommentsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__ListCommentsInput) GetLimit() *int { return v.Limit }
+
+// GetOrder returns __ListCommentsInput.Order, and is useful for accessing the field via an interface.
+func (v *__ListCommentsInput) GetOrder() []CommentOrderByInput { return v.Order }
 
 // __ListDataObjectAccessControlsInput is used internally by genqlient
 type __ListDataObjectAccessControlsInput struct {
@@ -58529,6 +65562,14 @@ func (v *__UpdateAccessControlInput) GetAp() AccessControlInput { return v.Ap }
 
 // GetOverrideLocks returns __UpdateAccessControlInput.OverrideLocks, and is useful for accessing the field via an interface.
 func (v *__UpdateAccessControlInput) GetOverrideLocks() *bool { return v.OverrideLocks }
+
+// __UpdateCommentInput is used internally by genqlient
+type __UpdateCommentInput struct {
+	Input CommentUpdateInput `json:"input"`
+}
+
+// GetInput returns __UpdateCommentInput.Input, and is useful for accessing the field via an interface.
+func (v *__UpdateCommentInput) GetInput() CommentUpdateInput { return v.Input }
 
 // __UpdateDataSourceInput is used internally by genqlient
 type __UpdateDataSourceInput struct {
@@ -59124,6 +66165,515 @@ func AddValidationReport(
 	return data_, err_
 }
 
+// The mutation executed by AddWhoToAccessControlFromAccessRequest.
+const AddWhoToAccessControlFromAccessRequest_Operation = `
+mutation AddWhoToAccessControlFromAccessRequest ($accessControlId: ID!, $accessRequestId: ID!, $toAdd: [WhoItemInput!]) {
+	addWhoToAccessControlFromAccessRequest(accessControlId: $accessControlId, accessRequestId: $accessRequestId, toAdd: $toAdd) {
+		__typename
+		... AccessControlFromAccessRequest
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment AccessControlFromAccessRequest on AccessControlFromAccessRequest {
+	accessControl {
+		... AccessControl
+	}
+	accessRequest {
+		... AccessRequest
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment AccessControl on AccessControl {
+	id
+	createdAt
+	modifiedAt
+	name
+	namingHint
+	state
+	action
+	category {
+		... GrantCategory
+	}
+	description
+	policyRule
+	external
+	roleAssetLink {
+		assetId
+	}
+	whatAbacRules {
+		... WhatAbacRule
+	}
+	whoAbacRules {
+		... WhoAbacRule
+	}
+	filterCriteria {
+		__typename
+		... FilterCriteriaLevel1
+	}
+	notInternalizable
+	complete
+	locks {
+		... AccessControlLockData
+	}
+	syncData {
+		... SyncData
+	}
+	whatUnknown
+	whoUnknown
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment WhatAbacRule on WhatAbacRule {
+	id
+	permissions
+	globalPermissions
+	doTypes
+	ruleJson
+}
+fragment WhoAbacRule on WhoAbacRule {
+	id
+	promiseDuration
+	type
+	ruleJson
+}
+fragment FilterCriteriaLevel1 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel2
+		}
+	}
+}
+fragment AccessControlLockData on AccessControlLockData {
+	lockKey
+	details {
+		... AccessControlLockDetails
+	}
+}
+fragment SyncData on SyncData {
+	dataSource {
+		... DataSource
+	}
+	accessControlType {
+		type
+	}
+	actualName
+	maskType {
+		... MaskType
+	}
+	syncStatus
+}
+fragment FilterCriteriaLeaf on DataComparisonExpression {
+	__typename
+	... on BinaryExpressionLiteralBool {
+		value
+	}
+	... on DataComparisonExpressionComparison {
+		comparisonOperator: operator
+		leftOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+		rightOperand {
+			__typename
+			... FilterCriteriaOperand
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... on BinaryExpressionLiteralBool {
+				value
+			}
+			... on DataComparisonExpressionComparison {
+				comparisonOperator: operator
+				leftOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+				rightOperand {
+					__typename
+					... FilterCriteriaOperand
+				}
+			}
+		}
+	}
+}
+fragment FilterCriteriaLevel2 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel3
+		}
+	}
+}
+fragment AccessControlLockDetails on AccessControlLockDetails {
+	reason
+}
+fragment DataSource on DataSource {
+	id
+	name
+	type
+	description
+	createdAt
+	modifiedAt
+	description
+	parent {
+		id
+	}
+	edgeSiteInfo {
+		__typename
+		... on DataSourceLinkedEdgeSiteInfo {
+			edgeSiteId
+			edgeConnectionId
+		}
+	}
+}
+fragment MaskType on MaskType {
+	externalId
+	displayName
+	description
+	dataTypes
+}
+fragment FilterCriteriaOperand on DataComparisonExpressionOperand {
+	__typename
+	... on DataComparisonExpressionReference {
+		entityType
+		entityId
+		tagKey
+		tagValue
+	}
+	... on DataComparisonExpressionBinaryLiteral {
+		boolValue: value
+	}
+	... on DataComparisonExpressionIntLiteral {
+		intValue: value
+	}
+	... on DataComparisonExpressionFloatLiteral {
+		floatValue: value
+	}
+	... on DataComparisonExpressionStringLiteral {
+		stringValue: value
+	}
+	... on DataComparisonExpressionTimestampLiteral {
+		timestampValue: value
+	}
+}
+fragment FilterCriteriaLevel3 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel4
+		}
+	}
+}
+fragment FilterCriteriaLevel4 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLevel5
+		}
+	}
+}
+fragment FilterCriteriaLevel5 on DataComparisonExpression {
+	... FilterCriteriaLeaf
+	... on DataComparisonExpressionAggregator {
+		aggregatorOperator: operator
+		operands {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+	... on DataComparisonExpressionUnaryExpression {
+		unaryOperator: operator
+		operand {
+			__typename
+			... FilterCriteriaLeaf
+		}
+	}
+}
+`
+
+func AddWhoToAccessControlFromAccessRequest(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	accessControlId string,
+	accessRequestId string,
+	toAdd []WhoItemInput,
+) (data_ *AddWhoToAccessControlFromAccessRequestResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "AddWhoToAccessControlFromAccessRequest",
+		Query:  AddWhoToAccessControlFromAccessRequest_Operation,
+		Variables: &__AddWhoToAccessControlFromAccessRequestInput{
+			AccessControlId: accessControlId,
+			AccessRequestId: accessRequestId,
+			ToAdd:           toAdd,
+		},
+	}
+
+	data_ = &AddWhoToAccessControlFromAccessRequestResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CancelAccessRequest.
+const CancelAccessRequest_Operation = `
+mutation CancelAccessRequest ($input: CancelAccessRequestInput!) {
+	cancelAccessRequest(input: $input) {
+		__typename
+		... AccessRequest
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func CancelAccessRequest(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CancelAccessRequestInput,
+) (data_ *CancelAccessRequestResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CancelAccessRequest",
+		Query:  CancelAccessRequest_Operation,
+		Variables: &__CancelAccessRequestInput{
+			Input: input,
+		},
+	}
+
+	data_ = &CancelAccessRequestResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CloseAccessRequest.
+const CloseAccessRequest_Operation = `
+mutation CloseAccessRequest ($input: CloseAccessRequestInput!) {
+	closeAccessRequest(input: $input) {
+		__typename
+		... AccessRequest
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func CloseAccessRequest(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CloseAccessRequestInput,
+) (data_ *CloseAccessRequestResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CloseAccessRequest",
+		Query:  CloseAccessRequest_Operation,
+		Variables: &__CloseAccessRequestInput{
+			Input: input,
+		},
+	}
+
+	data_ = &CloseAccessRequestResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CompleteAccessRequestApproval.
+const CompleteAccessRequestApproval_Operation = `
+mutation CompleteAccessRequestApproval ($accessRequestId: ID!, $decision: ApprovalDecision!) {
+	completeAccessRequestApproval(accessRequestId: $accessRequestId, decision: $decision) {
+		__typename
+		... AccessRequest
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment AccessRequest on AccessRequest {
+	id
+	createdAt
+	modifiedAt
+	closedAt
+	name
+	description
+	status
+	outcome
+	processingSteps
+	implementationExpiresAt
+	anyExpirationAllowed
+	workflowInstanceId
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func CompleteAccessRequestApproval(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	accessRequestId string,
+	decision ApprovalDecision,
+) (data_ *CompleteAccessRequestApprovalResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CompleteAccessRequestApproval",
+		Query:  CompleteAccessRequestApproval_Operation,
+		Variables: &__CompleteAccessRequestApprovalInput{
+			AccessRequestId: accessRequestId,
+			Decision:        decision,
+		},
+	}
+
+	data_ = &CompleteAccessRequestApprovalResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The mutation executed by CreateAccessControl.
 const CreateAccessControl_Operation = `
 mutation CreateAccessControl ($ap: AccessControlInput!) {
@@ -59473,6 +67023,133 @@ func CreateAccessRequest(
 	}
 
 	data_ = &CreateAccessRequestResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CreateComment.
+const CreateComment_Operation = `
+mutation CreateComment ($input: CommentInput!) {
+	createComment(input: $input) {
+		__typename
+		... Comment
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment Comment on Comment {
+	id
+	entityId
+	entityType
+	createdBy {
+		... User
+	}
+	createdAt
+	modifiedAt
+	threadId
+	messageValue: message {
+		__typename
+		... on UserMessage {
+			message
+		}
+		... on AccessRequestStatusUpdate {
+			status
+			outcome
+		}
+		... on AccessRequestApprovalDecisionUpdate {
+			performedBy {
+				... User
+			}
+			decision
+			reason
+		}
+		... on AccessRequestImplementationUpdate {
+			options {
+				__typename
+				... AccessControlSummary
+				... DataObject
+			}
+			implementedThrough {
+				... AccessControlSummary
+			}
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessControlSummary on AccessControl {
+	id
+	name
+	action
+	state
+	category {
+		... GrantCategory
+	}
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func CreateComment(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CommentInput,
+) (data_ *CreateCommentResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CreateComment",
+		Query:  CreateComment_Operation,
+		Variables: &__CreateCommentInput{
+			Input: input,
+		},
+	}
+
+	data_ = &CreateCommentResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -60556,6 +68233,55 @@ func DeleteAccessControl(
 	}
 
 	data_ = &DeleteAccessControlResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by DeleteComment.
+const DeleteComment_Operation = `
+mutation DeleteComment ($id: ID!) {
+	deleteComment(id: $id) {
+		__typename
+		... on DeleteComment {
+			success
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func DeleteComment(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *DeleteCommentResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "DeleteComment",
+		Query:  DeleteComment_Operation,
+		Variables: &__DeleteCommentInput{
+			Id: id,
+		},
+	}
+
+	data_ = &DeleteCommentResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -62305,6 +70031,61 @@ func GetAccessRequestAccessControlList(
 	return data_, err_
 }
 
+// The query executed by GetAccessRequestCurrentPermissions.
+const GetAccessRequestCurrentPermissions_Operation = `
+query GetAccessRequestCurrentPermissions ($id: ID!) {
+	accessRequest(id: $id) {
+		__typename
+		... on AccessRequest {
+			currentPermissions {
+				... ApplicationPermission
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment ApplicationPermission on ApplicationPermission {
+	scope
+	action
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+`
+
+func GetAccessRequestCurrentPermissions(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+) (data_ *GetAccessRequestCurrentPermissionsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetAccessRequestCurrentPermissions",
+		Query:  GetAccessRequestCurrentPermissions_Operation,
+		Variables: &__GetAccessRequestCurrentPermissionsInput{
+			Id: id,
+		},
+	}
+
+	data_ = &GetAccessRequestCurrentPermissionsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by GetAccessRequestUserList.
 const GetAccessRequestUserList_Operation = `
 query GetAccessRequestUserList ($id: ID!, $after: String, $limit: Int, $search: String) {
@@ -63932,6 +71713,311 @@ func ListAccessRequests(
 	}
 
 	data_ = &ListAccessRequestsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by ListCommentThread.
+const ListCommentThread_Operation = `
+query ListCommentThread ($commentId: ID!, $after: String, $limit: Int, $order: [CommentOrderByInput!]) {
+	comment(id: $commentId) {
+		__typename
+		... on Comment {
+			entityId
+			thread(after: $after, limit: $limit, order: $order) {
+				__typename
+				... CommentConnection
+				... PermissionDeniedError
+				... NotFoundError
+				... InvalidInputError
+			}
+		}
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment CommentConnection on CommentConnection {
+	pageInfo {
+		... PageInfo
+	}
+	edges {
+		cursor
+		node {
+			... Comment
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment Comment on Comment {
+	id
+	entityId
+	entityType
+	createdBy {
+		... User
+	}
+	createdAt
+	modifiedAt
+	threadId
+	messageValue: message {
+		__typename
+		... on UserMessage {
+			message
+		}
+		... on AccessRequestStatusUpdate {
+			status
+			outcome
+		}
+		... on AccessRequestApprovalDecisionUpdate {
+			performedBy {
+				... User
+			}
+			decision
+			reason
+		}
+		... on AccessRequestImplementationUpdate {
+			options {
+				__typename
+				... AccessControlSummary
+				... DataObject
+			}
+			implementedThrough {
+				... AccessControlSummary
+			}
+		}
+	}
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessControlSummary on AccessControl {
+	id
+	name
+	action
+	state
+	category {
+		... GrantCategory
+	}
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func ListCommentThread(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	commentId string,
+	after *string,
+	limit *int,
+	order []CommentOrderByInput,
+) (data_ *ListCommentThreadResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "ListCommentThread",
+		Query:  ListCommentThread_Operation,
+		Variables: &__ListCommentThreadInput{
+			CommentId: commentId,
+			After:     after,
+			Limit:     limit,
+			Order:     order,
+		},
+	}
+
+	data_ = &ListCommentThreadResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by ListComments.
+const ListComments_Operation = `
+query ListComments ($entityId: ID!, $after: String, $limit: Int, $order: [CommentOrderByInput!]) {
+	comments(entityId: $entityId, after: $after, limit: $limit, order: $order) {
+		__typename
+		... CommentConnection
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment CommentConnection on CommentConnection {
+	pageInfo {
+		... PageInfo
+	}
+	edges {
+		cursor
+		node {
+			... Comment
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment PageInfo on PageInfo {
+	hasNextPage
+	startCursor
+}
+fragment Comment on Comment {
+	id
+	entityId
+	entityType
+	createdBy {
+		... User
+	}
+	createdAt
+	modifiedAt
+	threadId
+	messageValue: message {
+		__typename
+		... on UserMessage {
+			message
+		}
+		... on AccessRequestStatusUpdate {
+			status
+			outcome
+		}
+		... on AccessRequestApprovalDecisionUpdate {
+			performedBy {
+				... User
+			}
+			decision
+			reason
+		}
+		... on AccessRequestImplementationUpdate {
+			options {
+				__typename
+				... AccessControlSummary
+				... DataObject
+			}
+			implementedThrough {
+				... AccessControlSummary
+			}
+		}
+	}
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessControlSummary on AccessControl {
+	id
+	name
+	action
+	state
+	category {
+		... GrantCategory
+	}
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func ListComments(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	entityId string,
+	after *string,
+	limit *int,
+	order []CommentOrderByInput,
+) (data_ *ListCommentsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "ListComments",
+		Query:  ListComments_Operation,
+		Variables: &__ListCommentsInput{
+			EntityId: entityId,
+			After:    after,
+			Limit:    limit,
+			Order:    order,
+		},
+	}
+
+	data_ = &ListCommentsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -66183,6 +74269,133 @@ func UpdateAccessControl(
 	}
 
 	data_ = &UpdateAccessControlResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by UpdateComment.
+const UpdateComment_Operation = `
+mutation UpdateComment ($input: CommentUpdateInput!) {
+	updateComment(input: $input) {
+		__typename
+		... Comment
+		... PermissionDeniedError
+		... NotFoundError
+		... InvalidInputError
+	}
+}
+fragment Comment on Comment {
+	id
+	entityId
+	entityType
+	createdBy {
+		... User
+	}
+	createdAt
+	modifiedAt
+	threadId
+	messageValue: message {
+		__typename
+		... on UserMessage {
+			message
+		}
+		... on AccessRequestStatusUpdate {
+			status
+			outcome
+		}
+		... on AccessRequestApprovalDecisionUpdate {
+			performedBy {
+				... User
+			}
+			decision
+			reason
+		}
+		... on AccessRequestImplementationUpdate {
+			options {
+				__typename
+				... AccessControlSummary
+				... DataObject
+			}
+			implementedThrough {
+				... AccessControlSummary
+			}
+		}
+	}
+}
+fragment PermissionDeniedError on PermissionDeniedError {
+	message
+}
+fragment NotFoundError on NotFoundError {
+	message
+}
+fragment InvalidInputError on InvalidInputError {
+	message
+}
+fragment User on User {
+	id
+	name
+	email
+	type
+}
+fragment AccessControlSummary on AccessControl {
+	id
+	name
+	action
+	state
+	category {
+		... GrantCategory
+	}
+}
+fragment DataObject on DataObject {
+	id
+	name
+	fullName
+	type
+	dataType
+	deleted
+	description
+	assignedCatalogSystemId
+	dataSource {
+		id
+	}
+	applicablePermissions {
+		... Permission
+	}
+}
+fragment GrantCategory on GrantCategory {
+	id
+	name
+	namePlural
+	isSystem
+	isDefault
+}
+fragment Permission on Permission {
+	name
+	description
+}
+`
+
+func UpdateComment(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CommentUpdateInput,
+) (data_ *UpdateCommentResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "UpdateComment",
+		Query:  UpdateComment_Operation,
+		Variables: &__UpdateCommentInput{
+			Input: input,
+		},
+	}
+
+	data_ = &UpdateCommentResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
