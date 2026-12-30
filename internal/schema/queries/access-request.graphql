@@ -21,3 +21,149 @@ mutation CreateAccessRequest($input: AccessRequestInput!) {
         ... InvalidInputError
     }
 }
+
+fragment AccessRequestDetails on AccessRequest {
+    ... AccessRequest
+    createdBy {
+        ... User
+    }
+    implementationAssignees {
+        __typename
+        ... on User {
+            ... User
+        }
+        ... AccessControlSummary
+    }
+}
+
+fragment AccessRequestWhatItem on AccessRequestWhatItem {
+    outcome
+    dataObject {
+        permissions
+        globalPermissions
+        dataObject {
+            ... DataObject
+        }
+    }
+    accessControl {
+        __typename
+        ... AccessControlSummary
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query GetAccessRequest($id: ID!) {
+    accessRequest(id: $id) {
+        __typename
+        ... AccessRequestDetails
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query ListAccessRequests($after: String, $limit: Int, $filter: AccessRequestFilterInput, $order: [AccessRequestOrderByInput!]) {
+    accessRequests(after: $after, limit: $limit, filter: $filter, order: $order) {
+        __typename
+        ... on AccessRequestConnection {
+            pageInfo {
+                ... PageInfo
+            }
+            edges {
+                cursor
+                node {
+                    ... AccessRequestDetails
+                }
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query GetAccessRequestWhatList($id: ID!, $after: String, $limit: Int, $filter: AccessRequestWhatItemFilterByInput) {
+    accessRequest(id: $id) {
+        __typename
+        ... on AccessRequest {
+            whatList(after: $after, limit: $limit, filter: $filter) {
+                __typename
+                ... on AccessRequestWhatItemConnection {
+                    pageInfo {
+                        ... PageInfo
+                    }
+                    edges {
+                        cursor
+                        node {
+                            ... AccessRequestWhatItem
+                        }
+                    }
+                }
+                ... PermissionDeniedError
+                ... NotFoundError
+                ... InvalidInputError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query GetAccessRequestUserList($id: ID!, $after: String, $limit: Int, $search: String) {
+    accessRequest(id: $id) {
+        __typename
+        ... on AccessRequest {
+            userList(after: $after, limit: $limit, search: $search, order: [{name: Asc}]) {
+                __typename
+                ... on UserConnection {
+                    pageInfo {
+                        ... PageInfo
+                    }
+                    edges {
+                        cursor
+                        node {
+                            ... User
+                        }
+                    }
+                }
+                ... PermissionDeniedError
+                ... NotFoundError
+                ... InvalidInputError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}
+
+query GetAccessRequestAccessControlList($id: ID!, $after: String, $limit: Int, $search: String, $filter: AccessRequestAccessControlListFilterInput) {
+    accessRequest(id: $id) {
+        __typename
+        ... on AccessRequest {
+            accessControlList(after: $after, limit: $limit, search: $search, filter: $filter, order: [{name: Asc}]) {
+                __typename
+                ... on AccessControlConnection {
+                    pageInfo {
+                        ... PageInfo
+                    }
+                    edges {
+                        cursor
+                        node {
+                            ... AccessControlSummary
+                        }
+                    }
+                }
+                ... PermissionDeniedError
+                ... NotFoundError
+                ... InvalidInputError
+            }
+        }
+        ... PermissionDeniedError
+        ... NotFoundError
+        ... InvalidInputError
+    }
+}

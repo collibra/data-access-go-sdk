@@ -1,9 +1,9 @@
 .PHONY: gql fetch-schema fetch-local-schema fix-lint lint build test test-changed test-coverage install-tools betty-build
 
 ifeq ($(GITHUB_ACTIONS),true)
-  	gotestsum := go run gotest.tools/gotestsum@latest --format github-actions --format-hide-empty-pkg --debug
+gotestsum := go run gotest.tools/gotestsum@latest --format github-actions --format-hide-empty-pkg --debug
 else
-	gotestsum := go run gotest.tools/gotestsum@latest --format testname --debug
+gotestsum := go run gotest.tools/gotestsum@latest --format testname --debug
 endif
 
 gql:
@@ -37,12 +37,13 @@ test-coverage:
 # Runs only the tests a change can affect (see .script/changed-tests.sh).
 # One `go test` call per line the script prints: <-run regex, or - for none><TAB><packages>.
 TEST_BASE ?= origin/main
+RACE ?= -race
 test-changed:
 	@plan="$$(BASE=$(TEST_BASE) .script/changed-tests.sh)" || exit 1; \
 	if [ -z "$$plan" ]; then echo "test-changed: no test is affected by this change"; exit 0; fi; \
 	printf '%s\n' "$$plan" | while IFS="$$(printf '\t')" read -r run pkgs; do \
-		if [ "$$run" != "-" ]; then $(gotestsum) -- -race -mod=readonly -run "$$run" $$pkgs || exit 1; \
-		else $(gotestsum) -- -race -mod=readonly $$pkgs || exit 1; fi; \
+		if [ "$$run" != "-" ]; then $(gotestsum) -- $(RACE) -mod=readonly -run "$$run" $$pkgs || exit 1; \
+		else $(gotestsum) -- $(RACE) -mod=readonly $$pkgs || exit 1; fi; \
 	done
 
 GOLANGCI_LINT_VERSION ?= v2.15.0
@@ -61,4 +62,6 @@ betty-build: install-tools
 	"$(BETTY_TOOLS_BIN)/golangci-lint" version
 	$(MAKE) build
 	$(MAKE) lint
-	$(MAKE) test-changed
+	@race=-race; \
+	if [ "$$(go env CGO_ENABLED)" != "1" ]; then race=; echo "betty-build: cgo is off (no C compiler?), so the tests run without -race; CI runs them with it"; fi; \
+	$(MAKE) test-changed RACE="$$race"
