@@ -35110,6 +35110,9 @@ type JobInput struct {
 	Status       *JobStatus `json:"status,omitempty"`
 	Errors       []string   `json:"errors,omitempty"`
 	EdgeJobId    *uuid.UUID `json:"edgeJobId,omitempty"`
+	// Set to false when a failed job would fail again, such as on an invalid configuration.
+	// Its export is then not retried. Defaults to true.
+	Retryable *bool `json:"retryable,omitempty" doc:"Set to false when a failed job would fail again, such as on an invalid configuration. Its export is then not retried. Defaults to true."`
 }
 
 // GetDataSourceId returns JobInput.DataSourceId, and is useful for accessing the field via an interface.
@@ -35126,6 +35129,9 @@ func (v *JobInput) GetErrors() []string { return v.Errors }
 
 // GetEdgeJobId returns JobInput.EdgeJobId, and is useful for accessing the field via an interface.
 func (v *JobInput) GetEdgeJobId() *uuid.UUID { return v.EdgeJobId }
+
+// GetRetryable returns JobInput.Retryable, and is useful for accessing the field via an interface.
+func (v *JobInput) GetRetryable() *bool { return v.Retryable }
 
 type JobStatus string
 
